@@ -10,6 +10,8 @@ Private document management for WordPress teams, with protected storage and gran
 
 English · [Italiano](README.it.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md)
 
+Product page: [mikesoft.it/teamvault](https://mikesoft.it/teamvault).
+
 Mikesoft TeamVault adds a private document workspace inside the WordPress admin for teams, agencies, partners, and back-office operations that need controlled access to shared files. Documents are stored outside the Media Library and delivered through authenticated WordPress handlers instead of public media URLs. This repository is the public source mirror: installations and updates come from [WordPress.org](https://wordpress.org/plugins/mikesoft-teamvault/), and user support runs through the [official support forum](https://wordpress.org/support/plugin/mikesoft-teamvault/).
 
 Mikesoft TeamVault is an independent plugin; it is not affiliated with, sponsored by, or endorsed by WordPress, Automattic, or the WordPress Foundation.
