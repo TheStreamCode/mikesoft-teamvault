@@ -15,6 +15,8 @@ Private document workspace for WordPress: protected storage, groups, per-folder 
 
 Mikesoft TeamVault adds a private document workspace inside the WordPress admin for teams, agencies, partners, and back-office operations that need controlled access to shared files.
 
+Product page: https://mikesoft.it/teamvault
+
 Instead of exposing documents through normal Media Library URLs, TeamVault keeps files in protected storage and delivers access through authenticated WordPress workflows.
 
 TeamVault is a strong fit for:
