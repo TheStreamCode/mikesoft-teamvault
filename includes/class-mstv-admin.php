@@ -4,6 +4,8 @@ defined('ABSPATH') || exit;
 
 class MSTV_Admin
 {
+    private const SUPPORT_URL = 'https://buymeacoffee.com/mikesoft';
+
     private MSTV_Settings $settings;
 
     public function __construct(MSTV_Settings $settings)
@@ -243,6 +245,16 @@ class MSTV_Admin
             'manage_options',
             'mikesoft-teamvault-logs',
             [$this, 'render_logs_page']
+        );
+
+        // External slug: core renders the raw URL as the menu href, so the entry
+        // opens the support page directly. Keep it last and optional.
+        add_submenu_page(
+            'mikesoft-teamvault',
+            __('Buy me a coffee', 'mikesoft-teamvault'),
+            __('Buy me a coffee', 'mikesoft-teamvault'),
+            MSTV_Capabilities::CAP_MANAGE,
+            self::SUPPORT_URL
         );
     }
 
