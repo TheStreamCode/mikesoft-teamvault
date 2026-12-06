@@ -85,6 +85,14 @@ function esc_textarea($text)
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
+function wp_kses($content, $allowed_html = [], $allowed_protocols = [])
+{
+    // The test harness does not need the full KSES sanitizer; the icon helper
+    // escapes its attributes and uses a fixed path allowlist. Real WordPress
+    // runs the full wp_kses() implementation at the view output point.
+    return (string) $content;
+}
+
 function wp_json_encode($data, $flags = 0)
 {
     $encoded = json_encode($data, $flags);
@@ -777,6 +785,7 @@ require_once __DIR__ . '/../includes/class-mstv-settings.php';
 require_once __DIR__ . '/../includes/class-mstv-permissions.php';
 require_once __DIR__ . '/../includes/class-mstv-auth.php';
 require_once __DIR__ . '/../includes/class-mstv-helpers.php';
+require_once __DIR__ . '/../includes/class-mstv-icons.php';
 require_once __DIR__ . '/../includes/class-mstv-filesystem.php';
 require_once __DIR__ . '/../includes/class-mstv-storage.php';
 require_once __DIR__ . '/../includes/class-mstv-maintenance.php';

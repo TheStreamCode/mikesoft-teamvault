@@ -4,14 +4,15 @@ defined('ABSPATH') || exit;
 ?>
 <div class="wrap pdm-governance-wrap">
     <div class="mstv-notifications-app" id="mstv-notifications-app">
-        <div class="mstv-governance-header">
-            <div>
-                <h1 class="mstv-governance-title"><?php esc_html_e('Email notifications', 'mikesoft-teamvault'); ?></h1>
-                <p class="mstv-governance-subtitle">
-                    <?php esc_html_e('Get an email when documents are uploaded, downloaded, or deleted, or when access is denied. Emails are sent to the recipients you choose.', 'mikesoft-teamvault'); ?>
-                </p>
-            </div>
-        </div>
+        <?php
+        $mstv_page_title = __('Email notifications', 'mikesoft-teamvault');
+        $mstv_page_description = __('Get an email when documents are uploaded, downloaded, or deleted, or when access is denied. Emails are sent to the recipients you choose.', 'mikesoft-teamvault');
+        $mstv_page_accent = 'peach';
+        $mstv_page_class = 'mstv-governance-header';
+        $mstv_page_title_class = 'mstv-governance-title';
+        $mstv_page_desc_class = 'mstv-governance-subtitle';
+        include __DIR__ . '/partials/page-header.php';
+        ?>
 
         <div class="mstv-notifications-body">
             <div class="pdm-loading">

@@ -55,6 +55,7 @@ composer validate --strict
 composer audit --locked
 composer ci
 node --check assets/js/admin-app-helpers.js
+node --check assets/js/admin-app-icons.js
 node --check assets/js/admin-app-core.js
 node --check assets/js/admin-app-governance.js
 node --check assets/js/admin-app.js

@@ -4,18 +4,20 @@ defined('ABSPATH') || exit;
 ?>
 <div class="wrap pdm-governance-wrap">
     <div class="mstv-groups-app" id="mstv-groups-app">
-        <div class="mstv-governance-header">
-            <div>
-                <h1 class="mstv-governance-title"><?php esc_html_e('TeamVault Groups', 'mikesoft-teamvault'); ?></h1>
-                <p class="mstv-governance-subtitle">
-                    <?php esc_html_e('Organize users into departments or teams, then grant folder access to a whole group at once.', 'mikesoft-teamvault'); ?>
-                </p>
-            </div>
-            <button type="button" class="pdm-btn pdm-btn-primary" id="mstv-groups-new">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                <span><?php esc_html_e('New group', 'mikesoft-teamvault'); ?></span>
-            </button>
-        </div>
+        <?php
+        $mstv_page_title = __('TeamVault Groups', 'mikesoft-teamvault');
+        $mstv_page_description = __('Organize users into departments or teams, then grant folder access to a whole group at once.', 'mikesoft-teamvault');
+        $mstv_page_accent = 'marigold';
+        $mstv_page_class = 'mstv-governance-header';
+        $mstv_page_title_class = 'mstv-governance-title';
+        $mstv_page_desc_class = 'mstv-governance-subtitle';
+        $mstv_page_action = [
+            'id' => 'mstv-groups-new',
+            'label' => __('New group', 'mikesoft-teamvault'),
+            'icon' => 'plus',
+        ];
+        include __DIR__ . '/partials/page-header.php';
+        ?>
 
         <div class="mstv-groups-list">
             <div class="pdm-loading">

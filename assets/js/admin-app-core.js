@@ -325,9 +325,7 @@
             const html = `
                 <div class="pdm-folder-item pdm-folder-item--root ${this.state.currentFolder === null ? 'active' : ''}" data-folder-id="">
                     <span class="pdm-folder-spacer"></span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    </svg>
+                    ${PDMIcons.svg('house', 18, '', 2)}
                     <span class="pdm-folder-name">${mstvConfig.i18n.rootFolder}</span>
                 </div>
                 ${this.buildFolderTreeHtml(this.state.folderTree)}
@@ -384,14 +382,10 @@
                     <div class="pdm-folder-item ${isActive ? 'active' : ''} ${isDeep && hasChildren ? 'collapsed' : ''}" data-folder-id="${folder.id}" data-depth="${level}">
                         ${hasChildren ? `
                             <span class="pdm-folder-toggle" title="${isDeep ? mstvConfig.i18n.expand : mstvConfig.i18n.collapse}">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M6 9l6 6 6-6"/>
-                                </svg>
+                                ${PDMIcons.svg('chevron-down', 12, '', 2)}
                             </span>
                         ` : '<span class="pdm-folder-spacer"></span>'}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder', 18, '', 2)}
                         <span class="pdm-folder-name">${this.escapeHtml(folder.name)}</span>
                         ${this.folderRulesBadge(folder)}
                         ${isDeep && childrenCount > 0 ? `<span class="pdm-folder-count">+${childrenCount}</span>` : ''}
@@ -411,7 +405,7 @@
         folderRulesBadge(folder) {
             if (!folder || !folder.has_rules) return '';
             const label = mstvConfig.i18n.folderRestricted;
-            return `<span class="pdm-folder-badge" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(label)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+            return `<span class="pdm-folder-badge" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(label)}">${PDMIcons.svg('lock', 12, '', 2)}</span>`;
         },
 
         countDescendants(folder) {
@@ -430,9 +424,7 @@
 
             let html = `
                 <a href="#" class="pdm-breadcrumb-item ${this.state.currentFolder === null ? 'current' : ''}" data-folder-id="">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    </svg>
+                    ${PDMIcons.svg('house', 16, '', 2)}
                     <span>${mstvConfig.i18n.rootFolder}</span>
                 </a>
             `;
@@ -514,10 +506,7 @@
                 if (this.state.isSearchMode) {
                     this.elements.content.innerHTML = `
                         <div class="pdm-empty-state">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                            </svg>
+                            ${PDMIcons.svg('search', 64, '', 1.5)}
                             <h3>${mstvConfig.i18n.noResults}</h3>
                             <p>${mstvConfig.i18n.searchNoResultsDesc}</p>
                         </div>
@@ -528,24 +517,20 @@
                 const actions = [];
                 if (this.can('upload')) {
                     actions.push(`<button type="button" class="pdm-btn pdm-btn-primary pdm-empty-upload">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        ${PDMIcons.svg('upload', 16, '', 2)}
                         ${mstvConfig.i18n.browseFiles}
                     </button>`);
                 }
                 if (this.can('manage')) {
                     actions.push(`<button type="button" class="pdm-btn pdm-btn-secondary pdm-empty-newfolder">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                        ${PDMIcons.svg('folder-plus', 16, '', 2)}
                         ${mstvConfig.i18n.untitledFolder}
                     </button>`);
                 }
 
                 this.elements.content.innerHTML = `
                     <div class="pdm-empty-state pdm-empty-state--dropzone">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            <line x1="12" y1="11" x2="12" y2="17"/>
-                            <line x1="9" y1="14" x2="15" y2="14"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-plus', 64, '', 1.5)}
                         <h3>${mstvConfig.i18n.emptyState}</h3>
                         <p>${this.can('upload') ? mstvConfig.i18n.dragDropHere : mstvConfig.i18n.emptyStateDesc}</p>
                         ${actions.length ? `<div class="pdm-empty-actions">${actions.join('')}</div>` : ''}
@@ -572,9 +557,7 @@
                 html += `
                     <div class="pdm-item pdm-item--folder" data-type="folder" data-id="${folder.id}">
                         <div class="pdm-item-icon pdm-item-icon--folder">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            </svg>
+                            ${PDMIcons.svg('folder', 48, '', 1.5)}
                         </div>
                         <div class="pdm-item-name">${this.escapeHtml(folder.name)}${this.folderRulesBadge(folder)}</div>
                     </div>
@@ -617,9 +600,7 @@
                 html += `
                     <div class="pdm-list-item pdm-list-item--folder" data-type="folder" data-id="${folder.id}">
                         <div class="pdm-list-item-icon pdm-item-icon--folder">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            </svg>
+                            ${PDMIcons.svg('folder', 32, '', 1.5)}
                         </div>
                         <div class="pdm-list-item-info">
                             <div class="pdm-list-item-name">${this.escapeHtml(folder.name)}${this.folderRulesBadge(folder)}</div>
@@ -1262,12 +1243,10 @@
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-details-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 6L6 18M6 6l12 12"/>
-                            </svg>
+                            ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview">
+                    <div class="pdm-details-preview pdm-details-preview--${this.getFileIconClass(files.icon)}">
                         ${isAvailable && files.is_previewable && files.icon === 'image' && previewUrl
                             ? `<img src="${this.escapeHtml(previewUrl)}" alt="${this.escapeHtml(files.display_name)}">`
                             : this.getFileIconSvg(files.icon, 64)
@@ -1309,20 +1288,13 @@
                 <div class="pdm-details-actions">
                     ${files.is_previewable ? `
                         <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-preview-btn" ${isAvailable ? '' : 'disabled'}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
+                            ${PDMIcons.svg('eye', 16, '', 2)}
                             ${mstvConfig.i18n.preview}
                         </button>
                     ` : ''}
                     ${this.can('download') ? `
                     <button type="button" class="pdm-btn pdm-btn-primary pdm-details-download-btn" ${isAvailable ? '' : 'disabled'}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/>
-                            <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
+                        ${PDMIcons.svg('download', 16, '', 2)}
                         ${mstvConfig.i18n.download}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-share-btn" ${isAvailable ? '' : 'disabled'}>
@@ -1346,30 +1318,17 @@
                         ${mstvConfig.i18n.versionHistory}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        ${PDMIcons.svg('pencil', 16, '', 2)}
                         ${mstvConfig.i18n.rename}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-move-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="5 9 2 12 5 15"/>
-                            <polyline points="9 5 12 2 15 5"/>
-                            <polyline points="15 19 12 22 9 19"/>
-                            <polyline points="19 9 22 12 19 15"/>
-                            <line x1="2" y1="12" x2="22" y2="12"/>
-                            <line x1="12" y1="2" x2="12" y2="22"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-input', 16, '', 2)}
                         ${mstvConfig.i18n.move}
                     </button>
                     ` : ''}
                     ${this.can('delete') ? `
                     <button type="button" class="pdm-btn pdm-btn-danger pdm-details-delete-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
+                        ${PDMIcons.svg('trash-2', 16, '', 2)}
                         ${mstvConfig.i18n.delete}
                     </button>
                     ` : ''}
@@ -1418,12 +1377,10 @@
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-details-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 6L6 18M6 6l12 12"/>
-                            </svg>
+                            ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview">
+                    <div class="pdm-details-preview pdm-details-preview--folder">
                         ${this.getFileIconSvg('folder', 64)}
                     </div>
                     <div class="pdm-details-name">${this.escapeHtml(folder.name)}</div>
@@ -1451,44 +1408,26 @@
                 </div>
                 <div class="pdm-details-actions">
                     <button type="button" class="pdm-btn pdm-btn-primary pdm-details-open-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-open', 16, '', 2)}
                         ${mstvConfig.i18n.open}
                     </button>
                     ${this.folderCanManageRules(folder) ? `
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-permissions-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
+                        ${PDMIcons.svg('lock', 16, '', 2)}
                         ${mstvConfig.i18n.permissions}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        ${PDMIcons.svg('pencil', 16, '', 2)}
                         ${mstvConfig.i18n.rename}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-move-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="5 9 2 12 5 15"/>
-                            <polyline points="9 5 12 2 15 5"/>
-                            <polyline points="15 19 12 22 9 19"/>
-                            <polyline points="19 9 22 12 19 15"/>
-                            <line x1="2" y1="12" x2="22" y2="12"/>
-                            <line x1="12" y1="2" x2="12" y2="22"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-input', 16, '', 2)}
                         ${mstvConfig.i18n.move}
                     </button>
                     ` : ''}
                     ${this.folderCan(folder, 'delete') ? `
                     <button type="button" class="pdm-btn pdm-btn-danger pdm-details-delete-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
+                        ${PDMIcons.svg('trash-2', 16, '', 2)}
                         ${mstvConfig.i18n.delete}
                     </button>
                     ` : ''}
@@ -1678,9 +1617,7 @@
                     <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
                     <div class="pdm-move-tree">
                         <div class="pdm-move-item ${files.folder_id === null ? 'current' : ''}" data-folder-id="">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            </svg>
+                            ${PDMIcons.svg('house', 18, '', 2)}
                             <span>${mstvConfig.i18n.rootFolder}</span>
                         </div>
                         ${folderTreeHtml}
@@ -1730,9 +1667,7 @@
                     <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
                     <div class="pdm-move-tree">
                         <div class="pdm-move-item ${currentParentId === null ? 'current' : ''}" data-folder-id="">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            </svg>
+                            ${PDMIcons.svg('house', 18, '', 2)}
                             <span>${mstvConfig.i18n.rootFolder}</span>
                         </div>
                         ${folderTreeHtml}
@@ -1780,9 +1715,7 @@
                 const isCurrent = folder.id === currentFolderId;
                 let html = `
                     <div class="pdm-move-item ${isCurrent ? 'current' : ''}" data-folder-id="${folder.id}" style="padding-left: ${12 + level * 20}px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder', 18, '', 2)}
                         <span>${this.escapeHtml(folder.name)}</span>
                     </div>
                 `;
@@ -2345,10 +2278,7 @@
             this.closeDetails();
             this.elements.details.innerHTML = `
                 <div class="pdm-details-empty">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="11" cy="11" r="8"/>
-                        <path d="m21 21-4.35-4.35"/>
-                    </svg>
+                    ${PDMIcons.svg('search', 48, '', 1.5)}
                     <p>${mstvConfig.i18n.selectItem}</p>
                 </div>
             `;
@@ -2417,20 +2347,17 @@
             toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
             toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
 
-            const iconSvg = type === 'success' 
-                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+            const iconSvg = type === 'success'
+                ? PDMIcons.svg('circle-check', 20)
                 : type === 'error'
-                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+                ? PDMIcons.svg('circle-x', 20)
+                : PDMIcons.svg('info', 20);
 
             toast.innerHTML = `
                 <span class="pdm-toast-icon pdm-toast-icon--${type}">${iconSvg}</span>
                 <span class="pdm-toast-message">${this.escapeHtml(message)}</span>
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-toast-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
+                    ${PDMIcons.svg('x', 16)}
                 </button>
             `;
 
@@ -2497,12 +2424,12 @@
 
         contextMenuIcon(name) {
             const icons = {
-                open: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-                preview: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
-                download: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
-                rename: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-                move: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
-                delete: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+                open: PDMIcons.svg('folder-open', 16),
+                preview: PDMIcons.svg('eye', 16),
+                download: PDMIcons.svg('download', 16),
+                rename: PDMIcons.svg('pencil', 16),
+                move: PDMIcons.svg('folder-input', 16),
+                delete: PDMIcons.svg('trash-2', 16)
             };
 
             return icons[name] || '';
@@ -2626,32 +2553,22 @@
 
         getFileIconSvg(icon, size = 48) {
             if (icon === 'folder') {
-                return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                </svg>`;
+                return PDMIcons.svg('folder', size, '', 1.5);
             }
 
-            // Recognizable, brand-coloured document badge with the format label,
-            // matching the familiar file-type icon style used by mainstream file managers.
-            const sheet = (color, label) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-                    <path d="M12 4h14l10 10v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="${color}"/>
-                    <path d="M26 4l10 10H26z" fill="#ffffff" fill-opacity="0.3"/>
-                    <text x="22" y="34" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,Helvetica,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="#ffffff">${label}</text>
-                </svg>`;
-
             const svgs = {
-                'pdf': sheet('#e0392b', 'PDF'),
-                'word': sheet('#2a5699', 'DOC'),
-                'excel': sheet('#1e7145', 'XLS'),
-                'powerpoint': sheet('#d14524', 'PPT'),
-                'csv': sheet('#12924f', 'CSV'),
-                'text': sheet('#5a6b7b', 'TXT'),
-                'code': sheet('#3b4a57', '&lt;/&gt;'),
-                'archive': sheet('#f0a01e', 'ZIP'),
-                'audio': sheet('#8e44ad', 'AUD'),
-                'video': sheet('#5b6cc0', 'VID'),
-                'image': sheet('#7d57c2', 'IMG'),
-                'default': sheet('#8c98a4', 'FILE'),
+                'pdf': PDMIcons.svg('file-text', size, '', 1.5),
+                'word': PDMIcons.svg('file-pen', size, '', 1.5),
+                'excel': PDMIcons.svg('file-spreadsheet', size, '', 1.5),
+                'powerpoint': PDMIcons.svg('file-text', size, '', 1.5),
+                'csv': PDMIcons.svg('file-spreadsheet', size, '', 1.5),
+                'text': PDMIcons.svg('file-text', size, '', 1.5),
+                'code': PDMIcons.svg('file-code', size, '', 1.5),
+                'archive': PDMIcons.svg('file-archive', size, '', 1.5),
+                'audio': PDMIcons.svg('file-audio', size, '', 1.5),
+                'video': PDMIcons.svg('file-video', size, '', 1.5),
+                'image': PDMIcons.svg('file-image', size, '', 1.5),
+                'default': PDMIcons.svg('file', size, '', 1.5),
             };
 
             return svgs[icon] || svgs['default'];

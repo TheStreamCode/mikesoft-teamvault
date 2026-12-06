@@ -4,14 +4,15 @@ defined('ABSPATH') || exit;
 ?>
 <div class="wrap pdm-governance-wrap">
     <div class="mstv-reports-app" id="mstv-reports-app">
-        <div class="mstv-governance-header">
-            <div>
-                <h1 class="mstv-governance-title"><?php esc_html_e('Access reports', 'mikesoft-teamvault'); ?></h1>
-                <p class="mstv-governance-subtitle">
-                    <?php esc_html_e('See who viewed or downloaded documents, grouped by user, file, or folder. Export the full activity log to CSV for compliance.', 'mikesoft-teamvault'); ?>
-                </p>
-            </div>
-        </div>
+        <?php
+        $mstv_page_title = __('Access reports', 'mikesoft-teamvault');
+        $mstv_page_description = __('See who viewed or downloaded documents, grouped by user, file, or folder. Export the full activity log to CSV for compliance.', 'mikesoft-teamvault');
+        $mstv_page_accent = 'sky';
+        $mstv_page_class = 'mstv-governance-header';
+        $mstv_page_title_class = 'mstv-governance-title';
+        $mstv_page_desc_class = 'mstv-governance-subtitle';
+        include __DIR__ . '/partials/page-header.php';
+        ?>
 
         <div class="mstv-reports-filters">
             <label class="mstv-filter">

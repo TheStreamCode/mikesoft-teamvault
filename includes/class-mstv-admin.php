@@ -248,13 +248,14 @@ class MSTV_Admin
 
     /**
      * Monochrome folder glyph for the admin menu, sized to the 20x20 canvas
-     * WordPress uses for native menu icons. Filled (not stroked) with the default
-     * admin icon color so it matches core menus even before CSS recoloring applies.
+     * WordPress uses for native menu icons. The path is Lucide's folder icon
+     * (ISC), stroked with the default admin icon color so it matches core menus
+     * even before CSS recoloring applies.
      */
     private function menu_icon_svg(): string
     {
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="#a7aaad">'
-            . '<path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h3.29a1.5 1.5 0 0 1 1.06.44L9.2 5.6h7.3A1.5 1.5 0 0 1 18 7.1v7.4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5v-9z"/>'
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            . MSTV_Icons::inner('folder')
             . '</svg>';
     }
 

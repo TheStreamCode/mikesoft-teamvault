@@ -38,6 +38,18 @@ $mstv_allowed_users = is_array($mstv_allowed_users) ? $mstv_allowed_users : [];
 $mstv_current_storage_path = $settings->get_storage_path();
 $mstv_roles_with_capability = MSTV_Capabilities::get_roles_with_capability();
 $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
+
+$mstv_settings_nav = [
+    ['id' => 'mstv-settings-language', 'label' => __('Interface language', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-access', 'label' => __('User Access', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-files', 'label' => __('Files', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-preview', 'label' => __('Preview', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-log', 'label' => __('Log', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-trash', 'label' => __('Trash', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-versioning', 'label' => __('Versioning', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-maintenance', 'label' => __('Maintenance', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-uninstall', 'label' => __('Uninstall', 'mikesoft-teamvault')],
+];
 ?>
 <div class="pdm-wrapper pdm-settings-wrapper">
     <?php if (!empty($mstv_settings_saved)) : ?>
@@ -97,16 +109,31 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
         </div>
     <?php endif; ?>
 
-    <div class="pdm-settings-header">
-        <h1 class="pdm-settings-title"><?php esc_html_e('TeamVault Settings', 'mikesoft-teamvault'); ?></h1>
-        <p class="pdm-settings-desc"><?php esc_html_e('Configure the plugin options for private document management.', 'mikesoft-teamvault'); ?></p>
-    </div>
+    <?php
+    $mstv_page_title = __('TeamVault Settings', 'mikesoft-teamvault');
+    $mstv_page_description = __('Configure the plugin options for private document management.', 'mikesoft-teamvault');
+    $mstv_page_accent = 'peach';
+    $mstv_page_class = 'pdm-settings-header';
+    $mstv_page_title_class = 'pdm-settings-title';
+    $mstv_page_desc_class = 'pdm-settings-desc';
+    include __DIR__ . '/partials/page-header.php';
+    ?>
 
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pdm-settings-form">
-        <input type="hidden" name="action" value="mstv_save_settings">
-        <?php wp_nonce_field('mstv_settings_nonce', 'mstv_settings_nonce'); ?>
+    <div class="tv-settings-layout">
+        <nav class="tv-settings-nav" aria-label="<?php echo esc_attr__('TeamVault Settings', 'mikesoft-teamvault'); ?>">
+            <?php foreach ($mstv_settings_nav as $mstv_nav_item) : ?>
+                <a href="#<?php echo esc_attr($mstv_nav_item['id']); ?>">
+                    <?php echo esc_html($mstv_nav_item['label']); ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
 
-        <div class="pdm-settings-section">
+        <div class="tv-settings-main">
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pdm-settings-form">
+                <input type="hidden" name="action" value="mstv_save_settings">
+                <?php wp_nonce_field('mstv_settings_nonce', 'mstv_settings_nonce'); ?>
+
+        <section class="pdm-settings-section tv-card" id="mstv-settings-language">
             <h2 class="pdm-section-title"><?php esc_html_e('Interface language', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -123,9 +150,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <option value="de" <?php selected($mstv_interface_language, 'de'); ?>><?php esc_html_e('German', 'mikesoft-teamvault'); ?></option>
                 </select>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-access">
             <h2 class="pdm-section-title"><?php esc_html_e('User Access', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -163,7 +190,7 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                             <div class="pdm-user-tag" data-user-id="<?php echo esc_attr($mstv_user_id); ?>">
                                 <span class="pdm-user-name"><?php echo esc_html($mstv_user->display_name . ' (' . $mstv_user->user_login . ')'); ?></span>
                                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-remove-user" title="<?php echo esc_attr__('Remove', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Remove', 'mikesoft-teamvault'); ?>">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 14]), MSTV_Icons::allowed_html()); ?>
                                 </button>
                                 <input type="hidden" name="mstv_allowed_users[]" value="<?php echo esc_attr($mstv_user_id); ?>">
                             </div>
@@ -175,9 +202,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <?php esc_html_e('No users selected', 'mikesoft-teamvault'); ?>
                 </p>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-files">
             <h2 class="pdm-section-title"><?php esc_html_e('Files', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -218,9 +245,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
 <?php endif; ?>
                 >
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-preview">
             <h2 class="pdm-section-title"><?php esc_html_e('Preview', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -236,9 +263,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                 </label>
                 <p class="pdm-field-desc"><?php esc_html_e('If enabled, PDFs will be displayed directly in the browser. Some browsers may not support this feature.', 'mikesoft-teamvault'); ?></p>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-log">
             <h2 class="pdm-section-title"><?php esc_html_e('Log', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -254,9 +281,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                 </label>
                 <p class="pdm-field-desc"><?php esc_html_e('Record upload, download, delete and move operations for files.', 'mikesoft-teamvault'); ?></p>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-trash">
             <h2 class="pdm-section-title"><?php esc_html_e('Trash', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -284,9 +311,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <option value="0" <?php selected($mstv_trash_retention_days, 0); ?>><?php esc_html_e('Never', 'mikesoft-teamvault'); ?></option>
                 </select>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-versioning">
             <h2 class="pdm-section-title"><?php esc_html_e('Versioning', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -315,9 +342,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <?php endforeach; ?>
                 </select>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-maintenance">
             <h2 class="pdm-section-title"><?php esc_html_e('Maintenance', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -351,9 +378,9 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     </button>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="pdm-settings-section pdm-settings-section--danger">
+        <section class="pdm-settings-section pdm-settings-section--danger tv-card tv-card--danger" id="mstv-settings-uninstall">
             <h2 class="pdm-section-title"><?php esc_html_e('Uninstall', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -372,24 +399,24 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <?php esc_html_e('If enabled, uninstalling the plugin will remove all files, folders, logs and settings. This action is irreversible.', 'mikesoft-teamvault'); ?>
                 </p>
             </div>
-        </div>
+        </section>
 
         <div class="pdm-settings-actions">
             <?php submit_button(__('Save Settings', 'mikesoft-teamvault'), 'primary pdm-btn pdm-btn-primary', 'submit', false); ?>
         </div>
     </form>
 
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="mstv-cleanup-orphans-form">
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="mstv-cleanup-orphans-form" class="pdm-maintenance-form-source">
         <input type="hidden" name="action" value="mstv_cleanup_orphans">
         <?php wp_nonce_field('mstv_cleanup_orphans', 'mstv_cleanup_orphans_nonce'); ?>
     </form>
 
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="mstv-reindex-storage-form">
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="mstv-reindex-storage-form" class="pdm-maintenance-form-source">
         <input type="hidden" name="action" value="mstv_reindex_storage">
         <?php wp_nonce_field('mstv_reindex_storage', 'mstv_reindex_storage_nonce'); ?>
     </form>
 
-    <div class="pdm-settings-info">
+    <div class="pdm-settings-info tv-card tv-card--midnight">
         <h3><?php esc_html_e('Information', 'mikesoft-teamvault'); ?></h3>
         <ul>
             <li><strong><?php esc_html_e('Plugin version:', 'mikesoft-teamvault'); ?></strong> <?php echo esc_html(MSTV_VERSION); ?></li>
@@ -405,5 +432,7 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                 — <?php esc_html_e('TeamVault is free and all governance features are included at no cost. Sponsorships keep development going.', 'mikesoft-teamvault'); ?>
             </li>
         </ul>
+    </div>
+        </div>
     </div>
 </div>
