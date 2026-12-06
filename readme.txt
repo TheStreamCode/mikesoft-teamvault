@@ -166,6 +166,8 @@ For end-user support, use the WordPress.org support forum for Mikesoft TeamVault
 
 For direct contact, email teamvault@mikesoft.it.
 
+If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/mikesoft) or [sponsor its maintenance on GitHub](https://github.com/sponsors/TheStreamCode). Both are optional: the plugin stays free and every governance feature is included.
+
 == Screenshots ==
 
 1. File manager: folder tree, private file cards with type-aware icons and image thumbnails, and the details panel with inline preview.

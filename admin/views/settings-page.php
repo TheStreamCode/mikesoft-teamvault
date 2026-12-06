@@ -429,6 +429,10 @@ $mstv_settings_nav = [
                 <a href="https://github.com/sponsors/TheStreamCode" target="_blank" rel="noopener noreferrer">
                     <?php esc_html_e('Sponsor TeamVault on GitHub', 'mikesoft-teamvault'); ?> &hearts;
                 </a>
+                &middot;
+                <a href="https://buymeacoffee.com/mikesoft" target="_blank" rel="noopener noreferrer">
+                    <?php esc_html_e('Buy me a coffee', 'mikesoft-teamvault'); ?>
+                </a>
                 — <?php esc_html_e('TeamVault is free and all governance features are included at no cost. Sponsorships keep development going.', 'mikesoft-teamvault'); ?>
             </li>
         </ul>

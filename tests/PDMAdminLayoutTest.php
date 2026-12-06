@@ -163,6 +163,31 @@ final class PDMAdminLayoutTest extends TestCase
         );
     }
 
+    public function test_menu_offers_the_support_link_after_the_activity_log(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__) . '/includes/class-mstv-admin.php');
+
+        self::assertStringContainsString(
+            "private const SUPPORT_URL = 'https://buymeacoffee.com/mikesoft';",
+            $source,
+            'The support URL must be an HTTPS constant.'
+        );
+
+        $start = strpos($source, 'public function add_menu');
+        $end = strpos($source, 'private function menu_icon_svg');
+
+        self::assertIsInt($start);
+        self::assertIsInt($end);
+
+        $menu = substr($source, (int) $start, (int) $end - (int) $start);
+        $logs = strpos($menu, "'mikesoft-teamvault-logs'");
+        $support = strpos($menu, 'self::SUPPORT_URL');
+
+        self::assertIsInt($logs);
+        self::assertIsInt($support);
+        self::assertLessThan($support, $logs, 'The support link must come after the Activity Log.');
+    }
+
     private function view(string $file): string
     {
         return (string) file_get_contents(dirname(__DIR__) . '/admin/views/' . $file);

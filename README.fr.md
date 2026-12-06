@@ -174,4 +174,4 @@ GPL-2.0-or-later - voir [`LICENSE`](LICENSE).
 
 ---
 
-Maintained by [Michael Gasperini (Mikesoft)](https://mikesoft.it). Si ce projet vous est utile, envisagez de [soutenir sa maintenance](https://github.com/sponsors/TheStreamCode).
+Maintained by [Michael Gasperini (Mikesoft)](https://mikesoft.it). Si ce projet vous est utile, envisagez de [m'offrir un café](https://buymeacoffee.com/mikesoft) ou de [soutenir sa maintenance](https://github.com/sponsors/TheStreamCode).
