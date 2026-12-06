@@ -136,6 +136,13 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                 </div>
             </div>
 
+            <div class="pdm-bulk-bar pdm-hidden" id="pdm-bulk-bar">
+                <span class="pdm-bulk-count" id="pdm-bulk-count" aria-live="polite"></span>
+                <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-download"><?php esc_html_e('Download', 'mikesoft-teamvault'); ?></button>
+                <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-move"><?php esc_html_e('Move', 'mikesoft-teamvault'); ?></button>
+                <button type="button" class="pdm-btn pdm-btn-danger" id="pdm-bulk-delete"><?php esc_html_e('Delete', 'mikesoft-teamvault'); ?></button>
+            </div>
+
             <div class="pdm-content" id="pdm-content">
                 <div class="pdm-loading">
                     <div class="pdm-spinner"></div>

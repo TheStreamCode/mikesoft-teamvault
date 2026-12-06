@@ -2911,8 +2911,11 @@ body.pdm-admin-page .pdm-settings-wrapper > * {
     margin-right: auto;
 }
 
-body.pdm-admin-page .pdm-governance-wrap > * {
+body.pdm-admin-page .pdm-governance-wrap > *,
+body.pdm-admin-page .pdm-logs-wrapper > * {
     max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* ---- Shared page headers ------------------------------------ */
@@ -4282,5 +4285,221 @@ body.pdm-admin-page .pdm-toast-container {
         width: 44px;
         height: 40px;
         min-height: 40px;
+    }
+}
+
+/* Bulk selection */
+.pdm-bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    background: var(--pdm-color-primary-soft);
+    border-bottom: 1px solid var(--pdm-color-border);
+}
+
+.pdm-bulk-count {
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pdm-color-primary-text);
+}
+
+.pdm-item--files {
+    position: relative;
+}
+
+.pdm-item-select {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: inline-flex;
+    padding: 4px;
+    background: var(--pdm-color-bg-secondary);
+    border: 1px solid var(--pdm-color-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.pdm-item-select input {
+    margin: 0;
+    cursor: pointer;
+}
+
+.pdm-item-select input:focus-visible {
+    outline: 2px solid var(--pdm-color-primary);
+    outline-offset: 2px;
+}
+
+.pdm-item--selected {
+    border-color: var(--pdm-color-primary);
+    box-shadow: 0 0 0 1px var(--pdm-color-primary);
+}
+
+.pdm-content-list .pdm-item-select {
+    position: static;
+    margin-right: 8px;
+}
+
+/* File versions */
+.pdm-version-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.pdm-version-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pdm-color-border);
+    font-size: 13px;
+}
+
+.pdm-version-row:last-child {
+    border-bottom: 0;
+}
+
+.pdm-version-number {
+    font-weight: 600;
+    min-width: 32px;
+    color: var(--pdm-color-primary-text);
+}
+
+.pdm-version-meta {
+    color: var(--pdm-color-text-secondary);
+}
+
+.pdm-version-row .pdm-btn {
+    margin-left: auto;
+}
+
+/* Shared page primitives */
+body.pdm-admin-page .mstv-governance-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pdm-table-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pdm-table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.pdm-table-responsive + .pdm-field {
+    margin-top: 16px;
+}
+
+.pdm-file-field {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    padding: 10px 12px;
+    border: 1px dashed var(--pdm-color-border-strong);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-color-bg);
+    color: var(--pdm-color-text);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+}
+
+.pdm-file-field:focus {
+    outline: none;
+    border-color: var(--pdm-color-primary);
+    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
+}
+
+.pdm-file-field::file-selector-button {
+    margin-right: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--pdm-color-border);
+    border-radius: var(--pdm-radius-sm);
+    background: var(--pdm-color-bg-secondary);
+    color: var(--pdm-color-text);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.pdm-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.pdm-search-row .pdm-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mstv-folder-select {
+    min-width: 260px;
+    max-width: 420px;
+}
+
+.pdm-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.pdm-status--active {
+    background: var(--pdm-color-success-light);
+    color: var(--pdm-color-success-text);
+}
+
+.pdm-status--revoked {
+    background: var(--pdm-color-danger-light);
+    color: var(--pdm-color-danger-text);
+}
+
+.pdm-status--expired,
+.pdm-status--exhausted {
+    background: var(--pdm-color-warning-light);
+    color: var(--pdm-color-warning-text);
+}
+
+@media (max-width: 782px) {
+    .pdm-bulk-bar {
+        padding: 10px 16px;
+    }
+
+    .pdm-search-row {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
+    }
+
+    .pdm-table-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mstv-folder-select {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
     }
 }

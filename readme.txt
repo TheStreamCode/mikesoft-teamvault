@@ -36,6 +36,13 @@ What you can do with TeamVault:
 * Set per-user or per-group storage quotas
 * Review access reports and export the activity log to CSV
 * Send email notifications on key document events, with folder-aware recipients
+* Restore deleted files from a trash with configurable retention
+* Move, delete, or download several files at once
+* Restore a TeamVault ZIP export, including folder names and checksums
+* Share a single file through an expiring, revocable link with an optional password
+* Copy attachments from the Media Library into the vault
+* Keep optional local versions when a file is replaced
+* Automate maintenance with WP-CLI commands
 
 Why use TeamVault instead of the Media Library?
 
@@ -98,6 +105,8 @@ Sites upgraded from older releases should review existing role capabilities and 
 = Are file URLs public? =
 
 TeamVault is designed to avoid normal public Media Library URLs by routing access through authenticated WordPress workflows. The exact storage protection still depends on the server environment and the generated storage rules.
+
+Share links are the only public entry point, and they are always opt-in: an authorized user creates a link for one file with an optional expiry date, download limit, and password, and can revoke it at any time. Share links are never generated automatically.
 
 Apache/LiteSpeed can enforce the generated `.htaccess`, IIS can enforce `web.config`, and Nginx requires an equivalent deny rule for `/wp-content/uploads/private-documents/`. For high-sensitivity deployments, use a custom storage path outside the public webroot.
 
@@ -166,6 +175,17 @@ For direct contact, email teamvault@mikesoft.it.
 7. Settings: interface language, allowed file types, maximum upload size, and preview options.
 
 == Changelog ==
+
+= Unreleased =
+* Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
+* Feature: bulk move, delete, and ZIP download for selected files, with per-file results.
+* Feature: ZIP export restore. Exports now include a teamvault-export.json manifest, and imports validate paths, size, and compression ratio before extracting.
+* Feature: Media Library import. Attachments are copied and validated; originals stay in the Media Library.
+* Feature: share links for single files with expiry, optional password, download limit, rate limiting, and immediate revocation. Tokens are stored only as SHA-256 hashes.
+* Feature: optional local file versioning. Previous versions are kept when a replacement is uploaded, with configurable retention and quota accounting.
+* Feature: WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
+* Security: shared maintenance service, versioned schema migrations for the new tables, and regression tests for the new permission, path, and output surfaces.
+* Translations: added the new interface strings in Italian, French, Spanish, and German.
 
 = 3.5.1 =
 * Compatibility: tested with WordPress 7.2 RC1 and updated the "Tested up to" value to 7.2. No runtime changes were required for WordPress 7.2.

@@ -52,6 +52,7 @@ final class PDMRestRouteRegistrationTest extends TestCase
                 'DELETE' => 'verify_delete_request',
             ],
             'mstv/v1/folders/(?P<id>\d+)/move' => ['POST' => 'verify_write_request'],
+            'mstv/v1/files/bulk' => ['POST' => 'verify_write_request'],
             'mstv/v1/files/upload' => ['POST' => 'verify_write_request'],
             'mstv/v1/files/(?P<id>\d+)' => [
                 'PATCH' => 'verify_write_request',
@@ -60,6 +61,20 @@ final class PDMRestRouteRegistrationTest extends TestCase
             'mstv/v1/files/(?P<id>\d+)/move' => ['POST' => 'verify_write_request'],
             'mstv/v1/files/(?P<id>\d+)/download' => ['GET' => 'verify_read_request'],
             'mstv/v1/files/(?P<id>\d+)/preview' => ['GET' => 'verify_read_request'],
+            'mstv/v1/files/(?P<id>\d+)/share' => ['POST' => 'verify_read_request'],
+            'mstv/v1/shares' => ['GET' => 'verify_read_request'],
+            'mstv/v1/shares/(?P<id>\d+)' => ['DELETE' => 'verify_write_request'],
+            'mstv/v1/files/(?P<id>\d+)/versions' => [
+                'GET' => 'verify_read_request',
+                'POST' => 'verify_write_request',
+            ],
+            'mstv/v1/versions/(?P<id>\d+)/restore' => ['POST' => 'verify_write_request'],
+            'mstv/v1/trash' => [
+                'GET' => 'verify_read_request',
+                'DELETE' => 'verify_admin_request',
+            ],
+            'mstv/v1/trash/(?P<id>\d+)/restore' => ['POST' => 'verify_write_request'],
+            'mstv/v1/trash/(?P<id>\d+)' => ['DELETE' => 'verify_admin_request'],
             'mstv/v1/search' => ['GET' => 'verify_read_request'],
             'mstv/v1/settings' => [
                 'GET' => 'verify_admin_request',

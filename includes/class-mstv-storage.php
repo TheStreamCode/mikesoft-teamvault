@@ -39,6 +39,11 @@ class MSTV_Storage
         ];
     }
 
+    public function invalidate_usage_cache(): void
+    {
+        $this->invalidate_storage_usage_cache();
+    }
+
     private function get_plugin_used_bytes(MSTV_Repository_Files $filesRepo): int
     {
         $cachedValue = get_transient($this->get_storage_usage_cache_key());
@@ -698,7 +703,7 @@ class MSTV_Storage
             return false;
         }
 
-        return in_array($item, ['.htaccess', 'web.config', 'index.php', '.mstv-storage', '.mstv-trash'], true);
+        return in_array($item, ['.htaccess', 'web.config', 'index.php', '.mstv-storage', '.mstv-trash', '.mstv-versions'], true);
     }
 
     private function is_reindexable_file(string $relativePath, string $extension, string $mimeType): bool

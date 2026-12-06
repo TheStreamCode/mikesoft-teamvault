@@ -263,6 +263,7 @@
         startExport(options = {}) {
             const mode = options.mode || 'all';
             const folderIds = Array.isArray(options.folderIds) ? options.folderIds : [];
+            const fileIds = Array.isArray(options.fileIds) ? options.fileIds : [];
             const actionUrl = this.normalizeSameOriginUrl(mstvConfig.actionUrl);
 
             if (!actionUrl) {
@@ -271,6 +272,13 @@
             }
 
             this.showToast(mstvConfig.i18n.exporting, 'info');
+
+            const exportConfig = {
+                selection: ['mstv_export_selection', 'mstv_export_selection_nonce', mstvConfig.exportSelectionNonce],
+                files: ['mstv_export_files', 'mstv_export_files_nonce', mstvConfig.exportFilesNonce],
+                all: ['mstv_export_all', 'mstv_stream_nonce', mstvConfig.streamNonce],
+            };
+            const [actionName, nonceName, nonceValue] = exportConfig[mode] || exportConfig.all;
 
             const form = document.createElement('form');
             form.method = 'POST';
@@ -281,13 +289,13 @@
             const actionInput = document.createElement('input');
             actionInput.type = 'hidden';
             actionInput.name = 'action';
-            actionInput.value = mode === 'selection' ? 'mstv_export_selection' : 'mstv_export_all';
+            actionInput.value = actionName;
             form.appendChild(actionInput);
 
             const nonceInput = document.createElement('input');
             nonceInput.type = 'hidden';
-            nonceInput.name = mode === 'selection' ? 'mstv_export_selection_nonce' : 'mstv_stream_nonce';
-            nonceInput.value = mode === 'selection' ? mstvConfig.exportSelectionNonce : mstvConfig.streamNonce;
+            nonceInput.name = nonceName;
+            nonceInput.value = nonceValue;
             form.appendChild(nonceInput);
 
             if (mode === 'selection') {
@@ -297,6 +305,16 @@
                     folderInput.name = 'folder_ids[]';
                     folderInput.value = String(selectedFolderId);
                     form.appendChild(folderInput);
+                });
+            }
+
+            if (mode === 'files') {
+                fileIds.forEach((selectedFileId) => {
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'hidden';
+                    fileInput.name = 'file_ids[]';
+                    fileInput.value = String(selectedFileId);
+                    form.appendChild(fileInput);
                 });
             }
 

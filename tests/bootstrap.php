@@ -15,6 +15,8 @@ if ( ! defined( 'MSTV_PLUGIN_URL' ) ) {
     define( 'MSTV_PLUGIN_URL', 'https://example.test/wp-content/plugins/mikesoft-teamvault/' );
 }
 define('MINUTE_IN_SECONDS', 60);
+define('HOUR_IN_SECONDS', 3600);
+define('DAY_IN_SECONDS', 86400);
 
 $GLOBALS['pdm_test_options'] = [];
 $GLOBALS['pdm_test_current_user_can'] = false;
@@ -222,6 +224,26 @@ function sanitize_title($title)
     $title = preg_replace('/[^a-z0-9]+/', '-', $title);
 
     return trim((string) $title, '-');
+}
+
+function sanitize_key($key)
+{
+    return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key));
+}
+
+function is_wp_error($thing)
+{
+    return $thing instanceof WP_Error;
+}
+
+function wp_mkdir_p($target)
+{
+    return is_dir($target) || mkdir($target, 0777, true);
+}
+
+function home_url($path = '')
+{
+    return 'https://example.test' . (string) $path;
 }
 
 function absint($value)
@@ -757,9 +779,19 @@ require_once __DIR__ . '/../includes/class-mstv-auth.php';
 require_once __DIR__ . '/../includes/class-mstv-helpers.php';
 require_once __DIR__ . '/../includes/class-mstv-filesystem.php';
 require_once __DIR__ . '/../includes/class-mstv-storage.php';
+require_once __DIR__ . '/../includes/class-mstv-maintenance.php';
+require_once __DIR__ . '/../includes/class-mstv-archive-guard.php';
+require_once __DIR__ . '/../includes/class-mstv-import.php';
+require_once __DIR__ . '/../includes/class-mstv-media-import.php';
 require_once __DIR__ . '/../includes/class-mstv-validator.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-files.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-folders.php';
+require_once __DIR__ . '/../includes/class-mstv-repository-trash.php';
+require_once __DIR__ . '/../includes/class-mstv-repository-share-links.php';
+require_once __DIR__ . '/../includes/class-mstv-repository-file-versions.php';
+require_once __DIR__ . '/../includes/class-mstv-trash.php';
+require_once __DIR__ . '/../includes/class-mstv-share-links.php';
+require_once __DIR__ . '/../includes/class-mstv-file-versions.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-logs.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-groups.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-permissions.php';
@@ -768,6 +800,7 @@ require_once __DIR__ . '/../includes/class-mstv-reindex-lock.php';
 require_once __DIR__ . '/../includes/class-mstv-hooks.php';
 require_once __DIR__ . '/../includes/class-mstv-notifications.php';
 require_once __DIR__ . '/../includes/trait-mstv-binary-stream.php';
+require_once __DIR__ . '/../includes/class-mstv-share-handler.php';
 require_once __DIR__ . '/../includes/class-mstv-download.php';
 require_once __DIR__ . '/../includes/class-mstv-preview.php';
 require_once __DIR__ . '/../includes/class-mstv-export.php';

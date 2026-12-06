@@ -19,11 +19,18 @@ class MSTV_Admin
         add_action('admin_post_mstv_save_settings', [$this, 'handle_save_settings']);
         add_action('admin_post_mstv_cleanup_orphans', [$this, 'handle_cleanup_orphans']);
         add_action('admin_post_mstv_reindex_storage', [$this, 'handle_reindex_storage']);
+        add_action('admin_post_mstv_trash_restore', [$this, 'handle_trash_restore']);
+        add_action('admin_post_mstv_trash_purge', [$this, 'handle_trash_purge']);
+        add_action('admin_post_mstv_trash_empty', [$this, 'handle_trash_empty']);
         add_action('admin_post_mstv_download_file', [$this, 'handle_download_file']);
         add_action('admin_post_mstv_preview_file', [$this, 'handle_preview_file']);
         add_action('admin_post_mstv_export_all', [$this, 'handle_export_all']);
         add_action('admin_post_mstv_export_folder', [$this, 'handle_export_folder']);
         add_action('admin_post_mstv_export_selection', [$this, 'handle_export_selection']);
+        add_action('admin_post_mstv_export_files', [$this, 'handle_export_files']);
+        add_action('admin_post_mstv_import_zip', [$this, 'handle_import_zip']);
+        add_action('admin_post_mstv_import_media', [$this, 'handle_import_media']);
+        add_action('admin_post_mstv_share_revoke', [$this, 'handle_share_revoke']);
         add_action('admin_post_mstv_export_audit_csv', [$this, 'handle_export_audit_csv']);
         add_action('admin_notices', [$this, 'render_storage_security_notice']);
         add_action('wp_ajax_mstv_dismiss_storage_notice', [$this, 'handle_dismiss_storage_notice']);
@@ -155,6 +162,33 @@ class MSTV_Admin
             MSTV_Capabilities::CAP_MANAGE,
             'mikesoft-teamvault',
             [$this, 'render_file_manager_page']
+        );
+
+        add_submenu_page(
+            'mikesoft-teamvault',
+            __('Shared links', 'mikesoft-teamvault'),
+            __('Shared links', 'mikesoft-teamvault'),
+            'manage_options',
+            'mikesoft-teamvault-shares',
+            [$this, 'render_shares_page']
+        );
+
+        add_submenu_page(
+            'mikesoft-teamvault',
+            __('Trash', 'mikesoft-teamvault'),
+            __('Trash', 'mikesoft-teamvault'),
+            'manage_options',
+            'mikesoft-teamvault-trash',
+            [$this, 'render_trash_page']
+        );
+
+        add_submenu_page(
+            'mikesoft-teamvault',
+            __('Import', 'mikesoft-teamvault'),
+            __('Import', 'mikesoft-teamvault'),
+            'manage_options',
+            'mikesoft-teamvault-import',
+            [$this, 'render_import_page']
         );
 
         add_submenu_page(
@@ -352,6 +386,99 @@ class MSTV_Admin
         include MSTV_PLUGIN_DIR . 'admin/views/logs-page.php';
     }
 
+    public function render_shares_page(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $notice = get_transient('mstv_share_notice_' . get_current_user_id());
+
+        if (is_array($notice)) {
+            delete_transient('mstv_share_notice_' . get_current_user_id());
+        }
+
+        $links = new MSTV_Share_Links($this->settings, new MSTV_Repository_Share_Links(), new MSTV_Repository_Files());
+        $filesRepo = new MSTV_Repository_Files();
+        $mstv_shares = [];
+
+        foreach ($links->list_for_user(get_current_user_id(), true, 500) as $link) {
+            $file = $filesRepo->find((int) $link->file_id);
+            $status = 'active';
+
+            if (!empty($link->revoked_at)) {
+                $status = 'revoked';
+            } elseif (!empty($link->expires_at) && (string) $link->expires_at <= gmdate('Y-m-d H:i:s')) {
+                $status = 'expired';
+            } elseif ($link->max_downloads !== null && $link->max_downloads !== '' && (int) $link->download_count >= (int) $link->max_downloads) {
+                $status = 'exhausted';
+            }
+
+            $mstv_shares[] = [
+                'id' => (int) $link->id,
+                'file_name' => $file ? (string) $file->display_name : __('Deleted file', 'mikesoft-teamvault'),
+                'status' => $status,
+                'expires_at' => $link->expires_at,
+                'max_downloads' => $link->max_downloads,
+                'download_count' => (int) $link->download_count,
+                'created_at' => (string) $link->created_at,
+                'note' => (string) $link->note,
+            ];
+        }
+
+        $mstv_share_notice = is_array($notice) ? $notice : null;
+
+        include MSTV_PLUGIN_DIR . 'admin/views/shares-page.php';
+    }
+
+    public function handle_share_revoke(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $nonce = isset($_POST['mstv_share_revoke_nonce']) ? sanitize_text_field(wp_unslash($_POST['mstv_share_revoke_nonce'])) : '';
+
+        if (!$nonce || !wp_verify_nonce($nonce, 'mstv_share_revoke')) {
+            wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
+        }
+
+        $shareId = isset($_POST['share_id']) ? absint(wp_unslash($_POST['share_id'])) : 0;
+        $links = new MSTV_Share_Links($this->settings, new MSTV_Repository_Share_Links(), new MSTV_Repository_Files());
+        $revoked = $links->revoke($shareId, get_current_user_id(), true);
+
+        set_transient('mstv_share_notice_' . get_current_user_id(), [
+            'type' => $revoked ? 'success' : 'error',
+            'message' => $revoked
+                ? __('Link revoked.', 'mikesoft-teamvault')
+                : __('Unable to save the changes. Please try again.', 'mikesoft-teamvault'),
+        ], MINUTE_IN_SECONDS);
+
+        wp_safe_redirect(admin_url('admin.php?page=mikesoft-teamvault-shares'));
+        exit;
+    }
+
+    public function render_trash_page(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $trash = $this->trash();
+        $notice = get_transient('mstv_trash_notice_' . get_current_user_id());
+
+        if (is_array($notice)) {
+            delete_transient('mstv_trash_notice_' . get_current_user_id());
+        }
+
+        $mstv_trash_entries = $trash->list_entries(200, 0);
+        $mstv_trash_total = $trash->count();
+        $mstv_trash_retention_days = $trash->retention_days();
+        $mstv_trash_notice = is_array($notice) ? $notice : null;
+
+        include MSTV_PLUGIN_DIR . 'admin/views/trash-page.php';
+    }
+
     public function handle_save_settings(): void
     {
         if (!$this->current_user_can_admin()) {
@@ -414,6 +541,27 @@ class MSTV_Admin
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_validate_boolean sanitizes the value per WP plugin review requirement.
         update_option('mstv_log_enabled', wp_validate_boolean(wp_unslash($_POST['mstv_log_enabled'] ?? false)));
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_validate_boolean sanitizes the value per WP plugin review requirement.
+        update_option('mstv_trash_enabled', wp_validate_boolean(wp_unslash($_POST['mstv_trash_enabled'] ?? false)));
+
+        $trashRetention = isset($_POST['mstv_trash_retention_days'])
+            ? absint(wp_unslash($_POST['mstv_trash_retention_days']))
+            : 30;
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_validate_boolean sanitizes the value per WP plugin review requirement.
+        update_option(
+            MSTV_Trash::OPTION_RETENTION_DAYS,
+            in_array($trashRetention, MSTV_Trash::RETENTION_CHOICES, true) ? $trashRetention : 30
+        );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_validate_boolean sanitizes the value per WP plugin review requirement.
+        update_option(MSTV_File_Versions::OPTION_ENABLED, wp_validate_boolean(wp_unslash($_POST['mstv_versioning_enabled'] ?? false)));
+
+        $versionRetention = isset($_POST['mstv_versioning_retention'])
+            ? absint(wp_unslash($_POST['mstv_versioning_retention']))
+            : 5;
+        update_option(
+            MSTV_File_Versions::OPTION_RETENTION,
+            in_array($versionRetention, MSTV_File_Versions::RETENTION_CHOICES, true) ? $versionRetention : 5
+        );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_validate_boolean sanitizes the value per WP plugin review requirement.
         update_option('mstv_remove_data_on_uninstall', wp_validate_boolean(wp_unslash($_POST['mstv_remove_data_on_uninstall'] ?? false)));
 
         $savedMessage = __('Settings saved successfully.', 'mikesoft-teamvault');
@@ -443,9 +591,7 @@ class MSTV_Admin
             wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
         }
 
-        $deletedCount = $this->cleanup_orphaned_files();
-
-        delete_transient('mstv_orphan_count_' . get_current_blog_id());
+        $deletedCount = $this->maintenance()->cleanup_orphans();
 
         set_transient('mstv_cleanup_orphans_' . get_current_user_id(), [
             'deleted_count' => $deletedCount,
@@ -466,11 +612,84 @@ class MSTV_Admin
             wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
         }
 
-        $result = $this->reindex_storage_records();
+        $result = $this->maintenance()->reindex_storage(get_current_user_id());
 
         set_transient('mstv_reindex_storage_' . get_current_user_id(), $result, MINUTE_IN_SECONDS);
 
         wp_safe_redirect(admin_url('admin.php?page=mikesoft-teamvault-settings'));
+        exit;
+    }
+
+    public function handle_trash_restore(): void
+    {
+        $this->guard_trash_action();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by guard_trash_action().
+        $trashId = isset($_POST['trash_id']) ? absint(wp_unslash($_POST['trash_id'])) : 0;
+        $result = $this->trash()->restore($trashId);
+
+        $this->trash_notice(
+            $result['success'] ? 'success' : 'error',
+            $result['success']
+                ? __('The item was restored.', 'mikesoft-teamvault')
+                : (string) ($result['error'] ?? __('Unable to restore the item.', 'mikesoft-teamvault'))
+        );
+
+        $this->trash_redirect();
+    }
+
+    public function handle_trash_purge(): void
+    {
+        $this->guard_trash_action();
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by guard_trash_action().
+        $trashId = isset($_POST['trash_id']) ? absint(wp_unslash($_POST['trash_id'])) : 0;
+        $result = $this->trash()->purge($trashId);
+
+        $this->trash_notice(
+            $result['success'] ? 'success' : 'error',
+            $result['success']
+                ? __('The item was permanently deleted.', 'mikesoft-teamvault')
+                : (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault'))
+        );
+
+        $this->trash_redirect();
+    }
+
+    public function handle_trash_empty(): void
+    {
+        $this->guard_trash_action();
+
+        $this->trash()->empty_all();
+
+        $this->trash_notice('success', __('The trash was emptied.', 'mikesoft-teamvault'));
+        $this->trash_redirect();
+    }
+
+    private function guard_trash_action(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $nonce = isset($_POST['mstv_trash_nonce']) ? sanitize_text_field(wp_unslash($_POST['mstv_trash_nonce'])) : '';
+
+        if (!$nonce || !wp_verify_nonce($nonce, 'mstv_trash_action')) {
+            wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
+        }
+    }
+
+    private function trash_notice(string $type, string $message): void
+    {
+        set_transient('mstv_trash_notice_' . get_current_user_id(), [
+            'type' => $type,
+            'message' => $message,
+        ], MINUTE_IN_SECONDS);
+    }
+
+    private function trash_redirect(): void
+    {
+        wp_safe_redirect(admin_url('admin.php?page=mikesoft-teamvault-trash'));
         exit;
     }
 
@@ -543,6 +762,209 @@ class MSTV_Admin
         $services = $this->build_files_services();
         $export = new MSTV_Export($services['storage'], $services['files_repo'], $services['folder_repo'], $services['auth'], $services['permissions']);
         $export->export_selection($folderIds);
+    }
+
+    public function render_import_page(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $notice = get_transient('mstv_import_notice_' . get_current_user_id());
+
+        if (is_array($notice)) {
+            delete_transient('mstv_import_notice_' . get_current_user_id());
+        }
+
+        $mstv_import_notice = is_array($notice) ? $notice : null;
+        $mstv_import_folders = (new MSTV_Repository_Folders())->find_all_with_hierarchy();
+
+        $services = $this->build_files_services();
+        $mediaImport = new MSTV_Media_Import(
+            $this->settings,
+            $services['storage'],
+            $services['folder_repo'],
+            $services['files_repo'],
+            new MSTV_Validator($this->settings),
+            new MSTV_Quota($this->settings, $services['files_repo'], new MSTV_Repository_Groups(), new MSTV_Repository_Trash(), new MSTV_Repository_File_Versions())
+        );
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination and search on an admin page.
+        $mstv_media_page = isset($_GET['mstv_media_page']) ? max(1, absint(wp_unslash($_GET['mstv_media_page']))) : 1;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search on an admin page.
+        $mstv_media_search = isset($_GET['mstv_media_search']) ? sanitize_text_field(wp_unslash($_GET['mstv_media_search'])) : '';
+        $mstv_media_result = $mediaImport->list_attachments($mstv_media_page, 25, $mstv_media_search);
+        $mstv_media_items = $mstv_media_result['items'];
+        $mstv_media_total = $mstv_media_result['total'];
+        $mstv_media_per_page = $mstv_media_result['per_page'];
+        $mstv_media_pages = max(1, (int) ceil($mstv_media_total / max(1, $mstv_media_per_page)));
+
+        include MSTV_PLUGIN_DIR . 'admin/views/import-page.php';
+    }
+
+    public function handle_import_media(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $nonce = isset($_POST['mstv_import_media_nonce']) ? sanitize_text_field(wp_unslash($_POST['mstv_import_media_nonce'])) : '';
+
+        if (!$nonce || !wp_verify_nonce($nonce, 'mstv_import_media')) {
+            wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
+        }
+
+        $attachmentIds = [];
+
+        if (isset($_POST['attachment_ids']) && is_array($_POST['attachment_ids'])) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each element is sanitized with sanitize_text_field and then cast to int with absint.
+            $attachmentIds = array_map('absint', array_map('sanitize_text_field', wp_unslash($_POST['attachment_ids'])));
+        }
+
+        $targetFolder = isset($_POST['target_folder_id']) ? absint(wp_unslash($_POST['target_folder_id'])) : 0;
+        $services = $this->build_files_services();
+        $import = new MSTV_Media_Import(
+            $this->settings,
+            $services['storage'],
+            $services['folder_repo'],
+            $services['files_repo'],
+            new MSTV_Validator($this->settings),
+            new MSTV_Quota($this->settings, $services['files_repo'], new MSTV_Repository_Groups(), new MSTV_Repository_Trash(), new MSTV_Repository_File_Versions())
+        );
+
+        $result = $import->import_attachments(
+            $attachmentIds,
+            $targetFolder > 0 ? $targetFolder : null,
+            get_current_user_id()
+        );
+
+        if (is_wp_error($result)) {
+            $this->import_notice('error', $result->get_error_message());
+            $this->import_redirect();
+        }
+
+        $this->import_notice('success', sprintf(
+            /* translators: 1: restored files, 2: skipped entries. */
+            __('Import completed: %1$d files restored, %2$d skipped.', 'mikesoft-teamvault'),
+            (int) $result['restored'],
+            (int) $result['skipped']
+        ));
+
+        $this->import_redirect();
+    }
+
+    public function handle_import_zip(): void
+    {
+        if (!$this->current_user_can_admin()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $nonce = isset($_POST['mstv_import_zip_nonce']) ? sanitize_text_field(wp_unslash($_POST['mstv_import_zip_nonce'])) : '';
+
+        if (!$nonce || !wp_verify_nonce($nonce, 'mstv_import_zip')) {
+            wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
+        }
+
+        if (empty($_FILES['mstv_import_zip']) || !is_array($_FILES['mstv_import_zip'])) {
+            $this->import_notice('error', __('No ZIP file was uploaded.', 'mikesoft-teamvault'));
+            $this->import_redirect();
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- File arrays are passed to wp_handle_upload, which validates the upload.
+        $file = $_FILES['mstv_import_zip'];
+
+        if ((int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $this->import_notice('error', __('No ZIP file was uploaded.', 'mikesoft-teamvault'));
+            $this->import_redirect();
+        }
+
+        $checkedType = wp_check_filetype((string) ($file['name'] ?? ''));
+
+        if (strtolower((string) ($checkedType['ext'] ?? '')) !== 'zip') {
+            $this->import_notice('error', __('The uploaded file must be a ZIP archive.', 'mikesoft-teamvault'));
+            $this->import_redirect();
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+
+        $uploaded = wp_handle_upload($file, [
+            'test_form' => false,
+            'mimes' => ['zip' => 'application/zip'],
+        ]);
+
+        if (!is_array($uploaded) || isset($uploaded['error'])) {
+            $this->import_notice('error', __('The uploaded file must be a ZIP archive.', 'mikesoft-teamvault'));
+            $this->import_redirect();
+        }
+
+        $targetFolder = isset($_POST['target_folder_id']) ? absint(wp_unslash($_POST['target_folder_id'])) : 0;
+        $services = $this->build_files_services();
+        $import = new MSTV_Import(
+            $this->settings,
+            $services['storage'],
+            $services['folder_repo'],
+            $services['files_repo'],
+            new MSTV_Validator($this->settings)
+        );
+
+        $result = $import->import_zip(
+            (string) $uploaded['file'],
+            $targetFolder > 0 ? $targetFolder : null,
+            get_current_user_id()
+        );
+
+        wp_delete_file((string) $uploaded['file']);
+
+        if (is_wp_error($result)) {
+            $this->import_notice('error', $result->get_error_message());
+            $this->import_redirect();
+        }
+
+        $this->import_notice('success', sprintf(
+            /* translators: 1: restored files, 2: skipped entries. */
+            __('Import completed: %1$d files restored, %2$d skipped.', 'mikesoft-teamvault'),
+            (int) $result['restored'],
+            (int) $result['skipped']
+        ));
+
+        $this->import_redirect();
+    }
+
+    private function import_notice(string $type, string $message): void
+    {
+        set_transient('mstv_import_notice_' . get_current_user_id(), [
+            'type' => $type,
+            'message' => $message,
+        ], MINUTE_IN_SECONDS);
+    }
+
+    private function import_redirect(): void
+    {
+        wp_safe_redirect(admin_url('admin.php?page=mikesoft-teamvault-import'));
+        exit;
+    }
+
+    public function handle_export_files(): void
+    {
+        if (!$this->current_user_can_manage()) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'mikesoft-teamvault'));
+        }
+
+        $nonce = isset($_POST['mstv_export_files_nonce']) ? sanitize_text_field(wp_unslash($_POST['mstv_export_files_nonce'])) : '';
+        if (!$nonce || !wp_verify_nonce($nonce, 'mstv_export_files')) {
+            wp_die(esc_html__('Invalid security token.', 'mikesoft-teamvault'));
+        }
+
+        $fileIds = [];
+
+        if (isset($_POST['file_ids']) && is_array($_POST['file_ids'])) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each element is sanitized with sanitize_text_field and then cast to int with absint.
+            $fileIds = array_map('absint', array_map('sanitize_text_field', wp_unslash($_POST['file_ids'])));
+        }
+
+        $services = $this->build_files_services();
+        $export = new MSTV_Export($services['storage'], $services['files_repo'], $services['folder_repo'], $services['auth'], $services['permissions']);
+        $export->export_file_ids($fileIds);
     }
 
     public function handle_export_audit_csv(): void
@@ -670,55 +1092,31 @@ class MSTV_Admin
 
     private function count_orphaned_files(): int
     {
-        $cacheKey = 'mstv_orphan_count_' . get_current_blog_id();
-        $cached = get_transient($cacheKey);
-
-        if ($cached !== false) {
-            return (int) $cached;
-        }
-
-        $services = $this->build_files_services();
-        $filesystem = $services['storage']->get_filesystem();
-        $count = 0;
-
-        foreach ($services['files_repo']->find_all() as $file) {
-            if (!$filesystem->is_file((string) $file->relative_path)) {
-                $count++;
-            }
-        }
-
-        set_transient($cacheKey, $count, 5 * MINUTE_IN_SECONDS);
-
-        return $count;
+        return $this->maintenance()->count_orphaned_files();
     }
 
-    private function cleanup_orphaned_files(): int
-    {
-        $services = $this->build_files_services();
-        $filesystem = $services['storage']->get_filesystem();
-        $deletedCount = 0;
-
-        foreach ($services['files_repo']->find_all() as $file) {
-            if ($filesystem->is_file((string) $file->relative_path)) {
-                continue;
-            }
-
-            if ($services['files_repo']->delete((int) $file->id)) {
-                $deletedCount++;
-            }
-        }
-
-        return $deletedCount;
-    }
-
-    private function reindex_storage_records(): array
+    private function maintenance(): MSTV_Maintenance
     {
         $services = $this->build_files_services();
 
-        return $services['storage']->reindex_storage_records(
-            $services['folder_repo'],
+        return new MSTV_Maintenance(
+            $this->settings,
+            $services['storage'],
             $services['files_repo'],
-            get_current_user_id()
+            $services['folder_repo']
+        );
+    }
+
+    private function trash(): MSTV_Trash
+    {
+        $services = $this->build_files_services();
+
+        return new MSTV_Trash(
+            $this->settings,
+            $services['storage'],
+            $services['files_repo'],
+            $services['folder_repo'],
+            new MSTV_Repository_Trash()
         );
     }
 

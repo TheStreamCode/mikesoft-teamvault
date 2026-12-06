@@ -180,6 +180,80 @@ add_action('mstv_access_denied', function (int $userId, ?int $folderId, string $
 }, 10, 3);
 ```
 
+### `mstv_maintenance_started`
+
+Runs before a shared maintenance operation starts.
+
+Parameters:
+
+- `string $operation` (currently `cleanup_orphans` or `reindex_storage`)
+
+```php
+add_action('mstv_maintenance_started', function (string $operation): void {
+    error_log('TeamVault maintenance started: ' . $operation);
+});
+```
+
+### `mstv_maintenance_completed`
+
+Runs after a shared maintenance operation finishes.
+
+Parameters:
+
+- `string $operation`
+- `array $result` (operation-specific counts; includes `success` and `error` for `reindex_storage`)
+
+```php
+add_action('mstv_maintenance_completed', function (string $operation, array $result): void {
+    error_log('TeamVault maintenance finished: ' . $operation . ' ' . wp_json_encode($result));
+}, 10, 2);
+```
+
+### `mstv_file_updated`
+
+Runs after a file binary is replaced by a new version or an older version is restored.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with at least `display_name` and either `version_id` (new version saved) or `restored_version_id`.
+
+### `mstv_file_trashed`
+
+Runs after a file is moved to the trash.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with `display_name`, `folder_id`, and `trash_id`.
+
+### `mstv_file_restored`
+
+Runs after a trashed file is restored into the vault.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with `display_name` and `folder_id`.
+
+### `mstv_trash_purged`
+
+Runs after a trashed file is permanently deleted.
+
+Parameters:
+
+- `int $trashId`
+- `array $trashData` with `original_file_id` and `display_name`.
+
+### `mstv_share_accessed`
+
+Runs when a public share link is redeemed and the download starts.
+
+Parameters:
+
+- `int $shareId`
+- `int $fileId`
+
 ## Filters
 
 ### `mstv_allowed_extensions`

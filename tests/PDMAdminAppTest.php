@@ -287,9 +287,9 @@ final class PDMAdminAppTest extends TestCase
             'Modal confirm buttons must share a double-submit guard.'
         );
         self::assertSame(
-            3,
+            6,
             substr_count($source, 'this.bindModalConfirm(async'),
-            'The text-prompt factory plus the two move modals must route their confirm handlers through the guard.'
+            'Every modal that submits must route its confirm handler through the shared guard.'
         );
         self::assertStringContainsString(
             'showTextPromptModal({ title, initial',

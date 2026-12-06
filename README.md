@@ -41,6 +41,12 @@ Manual alternative: download the release package from [WordPress.org](https://wo
 - Per-user and per-group storage quotas, enforced before upload.
 - Access reports, activity logging, CSV export, and folder-aware email notifications for upload, download, delete, and denied-access events.
 - ZIP export plus orphan cleanup and storage reindex maintenance tools.
+- Trash with configurable retention, restore, and permanent deletion.
+- Bulk move, delete, and ZIP download for selected files.
+- ZIP export restore with an embedded manifest, path validation, and checksum verification.
+- Media Library import that copies attachments without touching the originals.
+- Opt-in share links for single files with expiry, optional password, download limits, and revocation.
+- Optional local file versioning with configurable retention.
 - English, Italian, French, Spanish, and German admin interfaces.
 
 All governance capabilities are included in the free plugin.

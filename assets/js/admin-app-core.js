@@ -13,6 +13,7 @@
             isSearchMode: false,
             selectedFile: null,
             selectedFolder: null,
+            selectedFiles: new Set(),
             draggedItem: null,
             viewMode: 'grid',
             sortBy: 'display_name',
@@ -78,6 +79,11 @@
                 viewListBtn: document.getElementById('pdm-view-list'),
                 uploadBtn: document.getElementById('pdm-upload-btn'),
                 exportBtn: document.getElementById('pdm-export-btn'),
+                bulkBar: document.getElementById('pdm-bulk-bar'),
+                bulkCount: document.getElementById('pdm-bulk-count'),
+                bulkDownloadBtn: document.getElementById('pdm-bulk-download'),
+                bulkMoveBtn: document.getElementById('pdm-bulk-move'),
+                bulkDeleteBtn: document.getElementById('pdm-bulk-delete'),
                 uploadOverlay: document.getElementById('pdm-upload-overlay'),
                 fileInput: document.getElementById('pdm-file-input'),
                 details: document.getElementById('pdm-details'),
@@ -133,6 +139,9 @@
             this.elements.viewListBtn?.addEventListener('click', () => this.setViewMode('list'));
             this.elements.uploadBtn?.addEventListener('click', () => this.showUploadOverlay());
             this.elements.exportBtn?.addEventListener('click', () => this.showExportModal());
+            this.elements.bulkDeleteBtn?.addEventListener('click', () => this.bulkDeleteFiles());
+            this.elements.bulkMoveBtn?.addEventListener('click', () => this.bulkMoveFiles());
+            this.elements.bulkDownloadBtn?.addEventListener('click', () => this.bulkDownloadFiles());
             this.elements.uploadOverlay?.addEventListener('click', (e) => {
                 if (e.target === this.elements.uploadOverlay) this.hideUploadOverlay();
             });
@@ -481,6 +490,14 @@
         },
 
         renderContent() {
+            const visibleFileIds = new Set(this.state.files.map(file => file.id));
+            this.state.selectedFiles.forEach(id => {
+                if (!visibleFileIds.has(id)) {
+                    this.state.selectedFiles.delete(id);
+                }
+            });
+            this.updateBulkBar();
+
             if (this.state.isLoading) {
                 this.elements.content.innerHTML = `
                     <div class="pdm-loading">
@@ -575,6 +592,9 @@
                 
                 html += `
                     <div class="pdm-item pdm-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                        <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
+                            <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
+                        </label>
                         <div class="pdm-item-icon pdm-item-icon--${this.getFileIconClass(files.icon)}">
                             ${iconContent}
                         </div>
@@ -618,6 +638,9 @@
                 
                 html += `
                     <div class="pdm-list-item pdm-list-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                        <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
+                            <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
+                        </label>
                         <div class="pdm-list-item-icon pdm-item-icon--${this.getFileIconClass(files.icon)}">
                             ${iconContent}
                         </div>
@@ -828,6 +851,364 @@
                     this.showMoveFileModal(id);
                 });
             });
+
+            this.elements.content.querySelectorAll('.pdm-file-select').forEach(checkbox => {
+                checkbox.addEventListener('click', (e) => e.stopPropagation());
+                checkbox.addEventListener('change', () => {
+                    const id = parseInt(checkbox.value, 10);
+                    const item = checkbox.closest('.pdm-item, .pdm-list-item');
+
+                    if (checkbox.checked) {
+                        this.state.selectedFiles.add(id);
+                        item?.classList.add('pdm-item--selected');
+                    } else {
+                        this.state.selectedFiles.delete(id);
+                        item?.classList.remove('pdm-item--selected');
+                    }
+
+                    this.updateBulkBar();
+                });
+            });
+        },
+
+        updateBulkBar() {
+            const count = this.state.selectedFiles.size;
+
+            if (!this.elements.bulkBar) {
+                return;
+            }
+
+            this.elements.bulkBar.classList.toggle('pdm-hidden', count === 0);
+
+            if (this.elements.bulkCount) {
+                this.elements.bulkCount.textContent = `${count} ${mstvConfig.i18n.selected}`;
+            }
+        },
+
+        selectedFileIds() {
+            return Array.from(this.state.selectedFiles);
+        },
+
+        async bulkDeleteFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            const confirmed = await this.confirmDialog(mstvConfig.i18n.confirmDelete, {
+                danger: true,
+                confirmLabel: mstvConfig.i18n.delete,
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                const response = await this.apiPost('files/bulk', { action: 'delete', ids });
+                const failed = Number(response.failed || 0);
+
+                this.state.selectedFiles.clear();
+                this.updateBulkBar();
+                this.showToast(
+                    failed > 0
+                        ? `${Number(response.succeeded || 0)}/${ids.length} ${mstvConfig.i18n.files}`
+                        : mstvConfig.i18n.deleteSuccess,
+                    failed > 0 ? 'error' : 'success'
+                );
+                await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+            } catch (error) {
+                this.showToast(this.apiErrorMessage(error, 'deleteError'), 'error');
+            }
+        },
+
+        bulkMoveFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            const html = `
+                <div class="pdm-field">
+                    <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
+                    <div class="pdm-move-tree">
+                        <div class="pdm-move-item" data-folder-id="">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            </svg>
+                            <span>${mstvConfig.i18n.rootFolder}</span>
+                        </div>
+                        ${this.buildMoveTreeHtml(this.state.folderTree, null, 0)}
+                    </div>
+                </div>
+            `;
+
+            const footer = `
+                <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm" disabled>${mstvConfig.i18n.confirm}</button>
+            `;
+
+            this.showModal(mstvConfig.i18n.move, html, footer);
+
+            let selectedFolderId = null;
+
+            this.elements.modal.querySelectorAll('.pdm-move-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    this.elements.modal.querySelectorAll('.pdm-move-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    el.classList.add('active');
+
+                    selectedFolderId = el.dataset.folderId ? parseInt(el.dataset.folderId, 10) : null;
+                    this.elements.modal.querySelector('.pdm-modal-confirm')?.removeAttribute('disabled');
+                });
+            });
+
+            this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+            this.bindModalConfirm(async () => {
+                try {
+                    const response = await this.apiPost('files/bulk', {
+                        action: 'move',
+                        ids,
+                        target_folder_id: selectedFolderId,
+                    });
+                    const failed = Number(response.failed || 0);
+
+                    this.state.selectedFiles.clear();
+                    this.updateBulkBar();
+                    this.showToast(
+                        failed > 0
+                            ? `${Number(response.succeeded || 0)}/${ids.length} ${mstvConfig.i18n.files}`
+                            : mstvConfig.i18n.moveSuccess,
+                        failed > 0 ? 'error' : 'success'
+                    );
+                    await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                } catch (error) {
+                    this.showToast(this.apiErrorMessage(error, 'moveError'), 'error');
+                }
+            });
+        },
+
+        bulkDownloadFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            this.startExport({ mode: 'files', fileIds: ids });
+        },
+
+        async showVersionsModal(fileId) {
+            try {
+                const response = await this.apiGet(`files/${fileId}/versions`);
+                const versions = Array.isArray(response.items) ? response.items : [];
+                const rows = versions.length
+                    ? versions.map(version => `
+                        <div class="pdm-version-row" data-version-id="${version.id}">
+                            <span class="pdm-version-number">v${version.version_no}</span>
+                            <span class="pdm-version-meta">${this.formatBytes(Number(version.file_size || 0))} · ${this.escapeHtml(String(version.created_at || ''))}</span>
+                            <button type="button" class="pdm-btn pdm-btn-secondary pdm-btn-sm pdm-version-restore" data-version-id="${version.id}">
+                                ${mstvConfig.i18n.versionRestore}
+                            </button>
+                        </div>
+                    `).join('')
+                    : `<p class="pdm-perm-empty">${mstvConfig.i18n.versionNone}</p>`;
+
+                const html = `
+                    <div class="pdm-field">
+                        <div class="pdm-version-list">${rows}</div>
+                    </div>
+                    <div class="pdm-field">
+                        <label class="pdm-field-label" for="pdm-version-file">${mstvConfig.i18n.versionUpload}</label>
+                        <input type="file" id="pdm-version-file" class="pdm-file-field">
+                    </div>
+                `;
+                const footer = `
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                    <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm">${mstvConfig.i18n.versionUpload}</button>
+                `;
+
+                this.showModal(mstvConfig.i18n.versionHistory, html, footer);
+                this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+                this.elements.modal.querySelectorAll('.pdm-version-restore').forEach(button => {
+                    button.addEventListener('click', async () => {
+                        const versionId = parseInt(button.dataset.versionId, 10);
+
+                        if (!versionId) {
+                            return;
+                        }
+
+                        const confirmed = await this.confirmDialog(mstvConfig.i18n.versionRestoreConfirm, {
+                            danger: true,
+                            confirmLabel: mstvConfig.i18n.versionRestore,
+                        });
+
+                        if (!confirmed) {
+                            return;
+                        }
+
+                        button.disabled = true;
+
+                        try {
+                            await this.apiPost(`versions/${versionId}/restore`, {});
+                            this.showToast(mstvConfig.i18n.versionRestored, 'success');
+                            this.hideModal();
+                            await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                        } catch (error) {
+                            this.showToast(this.apiErrorMessage(error, 'versionError'), 'error');
+                            button.disabled = false;
+                        }
+                    });
+                });
+
+                this.bindModalConfirm(async () => {
+                    const input = this.elements.modal.querySelector('#pdm-version-file');
+                    const file = input && input.files ? input.files[0] : null;
+
+                    if (!file) {
+                        return;
+                    }
+
+                    const body = new FormData();
+                    body.append('file', file);
+
+                    try {
+                        const upload = await fetch(this.buildApiUrl(`files/${fileId}/versions`), {
+                            method: 'POST',
+                            headers: { 'X-WP-Nonce': mstvConfig.restNonce },
+                            body,
+                        });
+                        const data = await upload.json().catch(() => ({}));
+
+                        if (!upload.ok) {
+                            throw new Error(data && data.message ? String(data.message) : 'version error');
+                        }
+
+                        this.showToast(mstvConfig.i18n.versionSaved, 'success');
+                        this.hideModal();
+                        await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                    } catch (error) {
+                        this.showToast(mstvConfig.i18n.versionError, 'error');
+                    }
+                });
+            } catch (error) {
+                this.showToast(this.apiErrorMessage(error, 'versionError'), 'error');
+            }
+        },
+
+        shareFile(fileId) {
+            const files = this.state.files.find(f => f.id === fileId);
+
+            if (!files) {
+                return;
+            }
+
+            const option = (value, label) => `<option value="${value}">${label}</option>`;
+            const html = `
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-expiry">${mstvConfig.i18n.shareExpiration}</label>
+                    <select class="pdm-select" id="pdm-share-expiry">
+                        ${option(0, mstvConfig.i18n.shareNever)}
+                        ${option(1, mstvConfig.i18n.shareHour)}
+                        ${option(24, mstvConfig.i18n.shareDay)}
+                        ${option(168, mstvConfig.i18n.shareWeek)}
+                        ${option(720, mstvConfig.i18n.shareMonth)}
+                    </select>
+                </div>
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-password">${mstvConfig.i18n.sharePassword}</label>
+                    <input type="password" class="pdm-input" id="pdm-share-password" autocomplete="new-password">
+                </div>
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-max">${mstvConfig.i18n.shareMaxDownloads}</label>
+                    <input type="number" class="pdm-input" id="pdm-share-max" min="1" step="1">
+                </div>
+                <div class="pdm-field pdm-hidden" id="pdm-share-result">
+                    <label class="pdm-field-label" for="pdm-share-url">${mstvConfig.i18n.shareCopy}</label>
+                    <input type="text" class="pdm-input" id="pdm-share-url" readonly>
+                </div>
+            `;
+            const footer = `
+                <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm">${mstvConfig.i18n.shareCreate}</button>
+            `;
+
+            this.showModal(mstvConfig.i18n.share, html, footer);
+            this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+            let created = false;
+            let createdUrl = '';
+
+            this.bindModalConfirm(async () => {
+                const confirm = this.elements.modal.querySelector('.pdm-modal-confirm');
+
+                if (created) {
+                    if (createdUrl && navigator.clipboard) {
+                        try {
+                            await navigator.clipboard.writeText(createdUrl);
+                        } catch (error) {
+                            // Clipboard access can be denied; the URL stays selectable.
+                        }
+                    }
+
+                    this.showToast(mstvConfig.i18n.shareCopied, 'success');
+                    return;
+                }
+
+                const expiry = parseInt(this.elements.modal.querySelector('#pdm-share-expiry')?.value || '0', 10) || 0;
+                const password = this.elements.modal.querySelector('#pdm-share-password')?.value || '';
+                const maxValue = parseInt(this.elements.modal.querySelector('#pdm-share-max')?.value || '', 10);
+
+                try {
+                    const response = await this.apiPost(`files/${fileId}/share`, {
+                        expires_in: expiry,
+                        password,
+                        max_downloads: Number.isFinite(maxValue) && maxValue > 0 ? maxValue : null,
+                    });
+
+                    const urlInput = this.elements.modal.querySelector('#pdm-share-url');
+                    const result = this.elements.modal.querySelector('#pdm-share-result');
+
+                    created = true;
+                    createdUrl = String(response.url || '');
+
+                    if (urlInput) {
+                        urlInput.value = createdUrl;
+                    }
+
+                    result?.classList.remove('pdm-hidden');
+
+                    ['#pdm-share-expiry', '#pdm-share-password', '#pdm-share-max'].forEach(selector => {
+                        this.elements.modal.querySelector(selector)?.closest('.pdm-field')?.classList.add('pdm-hidden');
+                    });
+
+                    if (confirm) {
+                        confirm.disabled = false;
+                        confirm.textContent = mstvConfig.i18n.shareCopyLink;
+                    }
+
+                    const cancel = this.elements.modal.querySelector('.pdm-modal-cancel');
+
+                    if (cancel) {
+                        cancel.textContent = mstvConfig.i18n.close;
+                    }
+
+                    urlInput?.select();
+
+                    if (navigator.clipboard && createdUrl) {
+                        navigator.clipboard.writeText(createdUrl).catch(() => {});
+                    }
+
+                    this.showToast(mstvConfig.i18n.shareCreated, 'success');
+                } catch (error) {
+                    this.showToast(this.apiErrorMessage(error, 'shareError'), 'error');
+                }
+            });
         },
 
         selectFile(fileId) {
@@ -944,8 +1325,26 @@
                         </svg>
                         ${mstvConfig.i18n.download}
                     </button>
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-share-btn" ${isAvailable ? '' : 'disabled'}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="18" cy="5" r="3"/>
+                            <circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                        ${mstvConfig.i18n.share}
+                    </button>
                     ` : ''}
                     ${this.can('manage') ? `
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-versions-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v5h5"/>
+                            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+                            <polyline points="12 7 12 12 15 15"/>
+                        </svg>
+                        ${mstvConfig.i18n.versionHistory}
+                    </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -987,8 +1386,16 @@
                 this.downloadFile(files.id);
             });
 
+            this.elements.details.querySelector('.pdm-details-share-btn')?.addEventListener('click', () => {
+                this.shareFile(files.id);
+            });
+
             this.elements.details.querySelector('.pdm-details-rename-btn')?.addEventListener('click', () => {
                 this.showRenameFileModal(files.id);
+            });
+
+            this.elements.details.querySelector('.pdm-details-versions-btn')?.addEventListener('click', () => {
+                this.showVersionsModal(files.id);
             });
 
             this.elements.details.querySelector('.pdm-details-move-btn')?.addEventListener('click', () => {
@@ -2432,6 +2839,9 @@
             toggle(this.elements.uploadBtn, this.can('upload'));
             toggle(this.elements.newFolderBtn, this.can('manage'));
             toggle(this.elements.exportBtn, this.can('download'));
+            toggle(this.elements.bulkDownloadBtn, this.can('download'));
+            toggle(this.elements.bulkMoveBtn, this.can('manage'));
+            toggle(this.elements.bulkDeleteBtn, this.can('delete'));
         },
 
         async openFolderPermissions(folderId, folderName) {

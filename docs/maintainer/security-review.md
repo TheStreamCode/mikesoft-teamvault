@@ -76,3 +76,28 @@ No critical issue remains open in this cycle. The findings below were fixed in t
 - The notification filter resolves access per recipient and folder, which adds one cached permission lookup per event recipient; very large selected-recipient sets are bounded by the notification configuration and were not benchmarked at extreme scale.
 - The uniqueness migration scans folders and files once during the upgrade; very large libraries pay a one-time upgrade cost that was not benchmarked at extreme scale.
 - The Studio staging site uses SQLite, which cannot execute the MySQL `GET_LOCK` advisory lock used for quota enforcement. Uploads were smoke-tested with quotas disabled; the quota lock path remains covered by unit tests but was not exercised against MySQL in this cycle.
+
+## Unreleased Maintenance Review — 2026-12-05
+
+### Scope and Method
+
+This addendum covers the unreleased changes: shared maintenance service, trash with retention, bulk file actions, ZIP export/restore with an embedded manifest, Media Library import, public share links, WP-CLI commands, and optional local file versioning. It combines manual source review with the PHPUnit suite (292 tests, 1070 assertions) on PHP 8.4, Composer validation and audit, PHP lint, JavaScript syntax checks, and the Node helper tests. WordPress Plugin Check and live browser QA were **not** run in this cycle.
+
+### Controls Introduced
+
+- Share links: 32-byte random tokens stored only as SHA-256 hashes, constant-time password verification with `password_verify`, per-IP and per-token rate limiting through transients, an atomic conditional `UPDATE` that enforces expiry and download limits, generic 404 responses for unknown or invalid links, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, and `X-Content-Type-Options: nosniff`. Links are revoked automatically when the file is deleted.
+- Share link creation requires the `download` folder action; revocation requires the creator or `manage_options`.
+- Trash: deletion keeps the existing staged binary inside the private storage root; restore re-validates the destination through `get_verified_path()`; permanent deletion and emptying the trash require `manage_options` in the admin page. Trashed bytes remain in the quota so the limit cannot be bypassed by deleting.
+- ZIP import: entry names are validated against absolute paths, drive letters, NUL bytes, and `..`; archives are rejected over 10,000 entries, over the configurable uncompressed size limit, or with a compression ratio above 100:1. Files are streamed to a temporary path, scanned by `MSTV_Validator`, and deduplicated by checksum.
+- Media Library import: copies attachments after extension, MIME-pair, size, and quota checks; originals are never modified or deleted.
+- Versioning: versions live under `.mstv-versions/`, are excluded from reindexing, are counted against quotas, and are removed when the file is deleted. A replacement snapshots the current binary before overwriting, and the overwrite is written through a temporary file and `rename()`.
+- New tables are created by option-guarded schema migrations; existing tables are not altered.
+- All new documented translation strings are present in Italian, French, Spanish, and German, enforced by `PdmI18nCoverageTest`.
+
+### Residual Risks
+
+- The public share endpoint (`template_redirect` + streamed download) has service-level tests but no automated HTTP-level test; it was not exercised in a browser in this cycle.
+- The share endpoint returns 404 for expired, revoked, and unknown tokens, which avoids enumeration but also removes a distinguishable "expired" signal for recipients.
+- ZIP import and Media Library import run as an administrator; they enforce per-file validation and quota for Media Library, while ZIP import intentionally skips quotas because it is an administrative restore path.
+- The versioning UI depends on the REST upload route; `is_uploaded_file()` rejects non-upload sources, so automated tests cover the service rather than the HTTP upload path.
+- Plugin Check and a real WordPress installation are still required before release; the unreleased code has not been exercised against WordPress 7.2 in this cycle.

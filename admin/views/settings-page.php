@@ -9,6 +9,16 @@ $mstv_allowed_extensions = implode(',', $settings->get_allowed_extensions());
 $mstv_max_file_size = $settings->get_effective_max_file_size();
 $mstv_pdf_preview_enabled = (bool) get_option('mstv_pdf_preview_enabled', true);
 $mstv_log_enabled = (bool) get_option('mstv_log_enabled', true);
+$mstv_trash_enabled = (bool) get_option('mstv_trash_enabled', true);
+$mstv_trash_retention_days = (int) get_option('mstv_trash_retention_days', 30);
+if (!in_array($mstv_trash_retention_days, MSTV_Trash::RETENTION_CHOICES, true)) {
+    $mstv_trash_retention_days = 30;
+}
+$mstv_versioning_enabled = (bool) get_option(MSTV_File_Versions::OPTION_ENABLED, false);
+$mstv_versioning_retention = (int) get_option(MSTV_File_Versions::OPTION_RETENTION, 5);
+if (!in_array($mstv_versioning_retention, MSTV_File_Versions::RETENTION_CHOICES, true)) {
+    $mstv_versioning_retention = 5;
+}
 $mstv_remove_data_on_uninstall = (bool) get_option('mstv_remove_data_on_uninstall', false);
 $mstv_settings_saved = get_transient('mstv_settings_saved_' . get_current_user_id());
 $mstv_settings_error = get_transient('mstv_settings_error_' . get_current_user_id());
@@ -243,6 +253,67 @@ $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
                     <span class="pdm-checkbox-text"><?php esc_html_e('Enable activity log', 'mikesoft-teamvault'); ?></span>
                 </label>
                 <p class="pdm-field-desc"><?php esc_html_e('Record upload, download, delete and move operations for files.', 'mikesoft-teamvault'); ?></p>
+            </div>
+        </div>
+
+        <div class="pdm-settings-section">
+            <h2 class="pdm-section-title"><?php esc_html_e('Trash', 'mikesoft-teamvault'); ?></h2>
+
+            <div class="pdm-field">
+                <label class="pdm-checkbox-label">
+                    <input
+                        type="checkbox"
+                        id="mstv_trash_enabled"
+                        name="mstv_trash_enabled"
+                        value="1"
+                        <?php checked($mstv_trash_enabled, true); ?>
+                    >
+                    <span class="pdm-checkbox-text"><?php esc_html_e('Enable trash', 'mikesoft-teamvault'); ?></span>
+                </label>
+                <p class="pdm-field-desc"><?php esc_html_e('Keep deleted files recoverable for a limited time.', 'mikesoft-teamvault'); ?></p>
+            </div>
+
+            <div class="pdm-field">
+                <label class="pdm-field-label" for="mstv_trash_retention_days">
+                    <?php esc_html_e('Retention (days)', 'mikesoft-teamvault'); ?>
+                </label>
+                <select id="mstv_trash_retention_days" name="mstv_trash_retention_days" class="pdm-select">
+                    <option value="7" <?php selected($mstv_trash_retention_days, 7); ?>>7</option>
+                    <option value="30" <?php selected($mstv_trash_retention_days, 30); ?>>30</option>
+                    <option value="90" <?php selected($mstv_trash_retention_days, 90); ?>>90</option>
+                    <option value="0" <?php selected($mstv_trash_retention_days, 0); ?>><?php esc_html_e('Never', 'mikesoft-teamvault'); ?></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="pdm-settings-section">
+            <h2 class="pdm-section-title"><?php esc_html_e('Versioning', 'mikesoft-teamvault'); ?></h2>
+
+            <div class="pdm-field">
+                <label class="pdm-checkbox-label">
+                    <input
+                        type="checkbox"
+                        id="mstv_versioning_enabled"
+                        name="mstv_versioning_enabled"
+                        value="1"
+                        <?php checked($mstv_versioning_enabled, true); ?>
+                    >
+                    <span class="pdm-checkbox-text"><?php esc_html_e('Enable versioning', 'mikesoft-teamvault'); ?></span>
+                </label>
+                <p class="pdm-field-desc"><?php esc_html_e('Keep previous versions when a file is replaced.', 'mikesoft-teamvault'); ?></p>
+            </div>
+
+            <div class="pdm-field">
+                <label class="pdm-field-label" for="mstv_versioning_retention">
+                    <?php esc_html_e('Versions to keep', 'mikesoft-teamvault'); ?>
+                </label>
+                <select id="mstv_versioning_retention" name="mstv_versioning_retention" class="pdm-select">
+                    <?php foreach (MSTV_File_Versions::RETENTION_CHOICES as $mstv_retention_choice) : ?>
+                        <option value="<?php echo esc_attr((string) $mstv_retention_choice); ?>" <?php selected($mstv_versioning_retention, $mstv_retention_choice); ?>>
+                            <?php echo esc_html((string) $mstv_retention_choice); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
         </div>
 
