@@ -12,9 +12,60 @@ if (!function_exists('mstv_get_action_label')) {
             'rename' => __('Rename', 'mikesoft-teamvault'),
             'move' => __('Move', 'mikesoft-teamvault'),
             'create' => __('Create', 'mikesoft-teamvault'),
+            'preview' => __('Preview', 'mikesoft-teamvault'),
+            'export' => __('Export', 'mikesoft-teamvault'),
+            'trash' => __('Trash', 'mikesoft-teamvault'),
+            'restore' => __('Restore', 'mikesoft-teamvault'),
+            'purge' => __('Delete permanently', 'mikesoft-teamvault'),
+            'import' => __('Import', 'mikesoft-teamvault'),
+            'share_created' => __('Share link created', 'mikesoft-teamvault'),
+            'share_revoked' => __('Share link revoked', 'mikesoft-teamvault'),
+            'share_access' => __('Share link used', 'mikesoft-teamvault'),
+            'version_created' => __('Version created', 'mikesoft-teamvault'),
+            'version_restored' => __('Version restored', 'mikesoft-teamvault'),
         ];
 
-        return $labels[$action] ?? $action;
+        return $labels[$action] ?? str_replace('_', ' ', $action);
+    }
+}
+
+if (!function_exists('mstv_format_log_context')) {
+    /**
+     * Render a log context row as readable "key: value" pairs instead of raw JSON.
+     *
+     * @param array<string,mixed> $context
+     */
+    function mstv_format_log_context(array $context): string
+    {
+        $labels = [
+            'filename' => __('File', 'mikesoft-teamvault'),
+            'display_name' => __('File', 'mikesoft-teamvault'),
+            'name' => __('Name', 'mikesoft-teamvault'),
+            'folder' => __('Folder', 'mikesoft-teamvault'),
+            'from_folder' => __('From folder', 'mikesoft-teamvault'),
+            'to_folder' => __('To folder', 'mikesoft-teamvault'),
+            'files' => __('Files', 'mikesoft-teamvault'),
+            'count' => __('Count', 'mikesoft-teamvault'),
+            'share_id' => __('Share link', 'mikesoft-teamvault'),
+            'version_id' => __('Version', 'mikesoft-teamvault'),
+        ];
+
+        $parts = [];
+
+        foreach ($context as $key => $value) {
+            if (is_array($value)) {
+                $value = implode(', ', array_map('strval', array_filter($value, 'is_scalar')));
+            }
+
+            if (!is_scalar($value) || (string) $value === '') {
+                continue;
+            }
+
+            $label = $labels[(string) $key] ?? ucfirst(str_replace('_', ' ', (string) $key));
+            $parts[] = $label . ': ' . (string) $value;
+        }
+
+        return $parts === [] ? '-' : implode(' · ', $parts);
     }
 }
 
@@ -39,21 +90,28 @@ if (!function_exists('mstv_get_log_target_label')) {
 }
 ?>
 <div class="pdm-wrapper pdm-logs-wrapper">
-    <div class="pdm-logs-header">
-        <h1 class="pdm-logs-title"><?php esc_html_e('Activity Log', 'mikesoft-teamvault'); ?></h1>
-        <p class="pdm-logs-desc"><?php esc_html_e('History of operations performed on private documents.', 'mikesoft-teamvault'); ?></p>
-    </div>
+    <?php
+    $mstv_page_title = __('Activity Log', 'mikesoft-teamvault');
+    $mstv_page_description = __('History of operations performed on private documents.', 'mikesoft-teamvault');
+    $mstv_page_accent = 'sky';
+    $mstv_page_class = 'pdm-logs-header';
+    $mstv_page_title_class = 'pdm-logs-title';
+    $mstv_page_desc_class = 'pdm-logs-desc';
+    include __DIR__ . '/partials/page-header.php';
+    ?>
 
     <div class="pdm-logs-toolbar">
         <div class="pdm-pagination-summary">
             <?php if ($mstv_pagination['total_items'] > 0) : ?>
-                <?php echo esc_html(sprintf(
-                                        /* translators: 1: first entry shown, 2: last entry shown, 3: total entries. */
-                                        __('Showing %1$d-%2$d of %3$d entries', 'mikesoft-teamvault'),
-                                        (int) $mstv_pagination['from_item'],
-                                        (int) $mstv_pagination['to_item'],
-                                        (int) $mstv_pagination['total_items']
-                                    )); ?>
+                <?php
+                echo esc_html(sprintf(
+                    /* translators: 1: first entry shown, 2: last entry shown, 3: total entries. */
+                    __('Showing %1$d-%2$d of %3$d entries', 'mikesoft-teamvault'),
+                    (int) $mstv_pagination['from_item'],
+                    (int) $mstv_pagination['to_item'],
+                    (int) $mstv_pagination['total_items']
+                ));
+                ?>
             <?php else : ?>
                 <?php echo esc_html(__('No entries', 'mikesoft-teamvault')); ?>
             <?php endif; ?>
@@ -77,13 +135,7 @@ if (!function_exists('mstv_get_log_target_label')) {
     <div class="pdm-logs-content">
         <?php if (empty($mstv_logs)) : ?>
             <div class="pdm-empty-state">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                    <polyline points="10 9 9 9 8 9"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('scroll-text', ['size' => 64, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
                 <h3><?php esc_html_e('No logs available', 'mikesoft-teamvault'); ?></h3>
                 <p><?php esc_html_e('Document operations will be recorded here.', 'mikesoft-teamvault'); ?></p>
             </div>
@@ -122,7 +174,7 @@ if (!function_exists('mstv_get_log_target_label')) {
                                 </td>
                                 <td>
                                     <?php if (!empty($mstv_context)) : ?>
-                                        <span class="pdm-log-context"><?php echo esc_html(wp_json_encode($mstv_context, JSON_UNESCAPED_UNICODE)); ?></span>
+                                        <span class="pdm-log-context"><?php echo esc_html(mstv_format_log_context($mstv_context)); ?></span>
                                     <?php else : ?>
                                         <span class="pdm-log-context">-</span>
                                     <?php endif; ?>
@@ -157,12 +209,14 @@ if (!function_exists('mstv_get_log_target_label')) {
                         <?php endif; ?>
 
                         <span class="pdm-pagination-status">
-                            <?php echo esc_html(sprintf(
-                                                        /* translators: 1: current page number, 2: total number of pages. */
-                                                        __('Page %1$d of %2$d', 'mikesoft-teamvault'),
-                                                        (int) $mstv_pagination['page'],
-                                                        (int) $mstv_pagination['total_pages']
-                                                    )); ?>
+                            <?php
+                            echo esc_html(sprintf(
+                                /* translators: 1: current page number, 2: total number of pages. */
+                                __('Page %1$d of %2$d', 'mikesoft-teamvault'),
+                                (int) $mstv_pagination['page'],
+                                (int) $mstv_pagination['total_pages']
+                            ));
+                            ?>
                         </span>
 
                         <?php if ($mstv_pagination['has_next']) : ?>

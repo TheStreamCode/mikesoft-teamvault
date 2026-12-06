@@ -5,7 +5,7 @@ Tags: documents, secure, collaboration, privacy, file-manager
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 3.5.1
+Stable tag: 3.6.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,13 @@ What you can do with TeamVault:
 * Set per-user or per-group storage quotas
 * Review access reports and export the activity log to CSV
 * Send email notifications on key document events, with folder-aware recipients
+* Restore deleted files from a trash with configurable retention
+* Move, delete, or download several files at once
+* Restore a TeamVault ZIP export, including folder names and checksums
+* Share a single file through an expiring, revocable link with an optional password
+* Copy attachments from the Media Library into the vault
+* Keep optional local versions when a file is replaced
+* Automate maintenance with WP-CLI commands
 
 Why use TeamVault instead of the Media Library?
 
@@ -70,7 +77,7 @@ Key features:
 * ZIP export for folders or the full library
 * Activity logging for uploads, downloads, previews, moves, and deletions
 * Maintenance tools for orphan cleanup and storage reindex
-* Storage widget focused on the space used by TeamVault files
+* Storage widget with TeamVault usage and automatic hosting account quota detection (cPanel/CloudLinux), with volume fallback
 * Interface available in English, Italian, French, Spanish, and German, automatically matched to the WordPress language
 
 == Installation ==
@@ -100,6 +107,8 @@ Sites upgraded from older releases should review existing role capabilities and 
 = Are file URLs public? =
 
 TeamVault is designed to avoid normal public Media Library URLs by routing access through authenticated WordPress workflows. The exact storage protection still depends on the server environment and the generated storage rules.
+
+Share links are the only public entry point, and they are always opt-in: an authorized user creates a link for one file with an optional expiry date, download limit, and password, and can revoke it at any time. Share links are never generated automatically.
 
 Apache/LiteSpeed can enforce the generated `.htaccess`, IIS can enforce `web.config`, and Nginx requires an equivalent deny rule for `/wp-content/uploads/private-documents/`. For high-sensitivity deployments, use a custom storage path outside the public webroot.
 
@@ -145,7 +154,7 @@ Yes. Inline PDF preview can be enabled or disabled in the settings.
 
 = What does the storage widget show? =
 
-The sidebar widget shows only the space used by TeamVault files. On many shared hosting platforms, PHP cannot reliably read the account quota shown by the hosting panel, so the plugin avoids showing misleading total or available values.
+The sidebar widget shows the space used by TeamVault files, calculated from the files registered in the database (missing files are skipped and duplicate paths counted once). It also shows capacity and available space. On cPanel and CloudLinux the plugin reads the account quota through the UAPI `Quota::get_quota_info` call (using the full `/usr/local/cpanel/bin/uapi` path that CloudLinux requires); on other Linux panels that enforce operating-system quotas, such as Plesk, DirectAdmin, CWP, or ISPConfig, it reads the standard `quota` command. When the account quota is available, those values are labelled as account values. Otherwise, including on Windows/IIS and on hosts where PHP cannot run shell commands, the plugin falls back to the server volume values, labelled as volume-level. On a Windows server with a single data volume, the volume value is normally the real available space. Automatic detection requires PHP `exec()` or `shell_exec()` and the host quota tools.
 
 = What happens on uninstall? =
 
@@ -161,13 +170,27 @@ For direct contact, email teamvault@mikesoft.it.
 
 1. File manager: folder tree, private file cards with type-aware icons and image thumbnails, and the details panel with inline preview.
 2. Per-folder access control: grant view, upload, download, delete, or manage rights to specific users or groups.
-3. Search across the vault by file name, with clear file-type badges for PDF, Word, Excel, PowerPoint, and more.
+3. Shared links: per-file links with an expiry date, optional password, download limit, and one-click revocation.
 4. Storage quotas: set per-user or per-group upload limits; existing files stay accessible and administrators are never limited.
 5. Groups: organize users into departments or teams, then grant folder access to a whole group at once.
-6. Activity log: a full audit trail of previews, downloads, uploads, and exports, with user, time, and IP address.
+6. Activity log: a full audit trail of uploads, downloads, previews, moves, and deletions, with user, time, and IP address.
 7. Settings: interface language, allowed file types, maximum upload size, and preview options.
 
 == Changelog ==
+
+= 3.6.0 =
+* Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
+* Feature: bulk move, delete, and ZIP download for selected files, with per-file results.
+* Feature: ZIP export restore. Exports now include a teamvault-export.json manifest, and imports validate paths, size, and compression ratio before extracting.
+* Feature: Media Library import. Attachments are copied and validated; originals stay in the Media Library.
+* Feature: share links for single files with expiry, optional password, download limit, rate limiting, and immediate revocation. Tokens are stored only as SHA-256 hashes.
+* Feature: optional local file versioning. Previous versions are kept when a replacement is uploaded, with configurable retention and quota accounting.
+* Feature: WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
+* Feature: the storage panel reports the hosting account quota when the server exposes it and breaks usage down into vault, other usage, and free space.
+* Admin UI: a refreshed interface across every screen, with one left-aligned content canvas, responsive tables, double-click preview in the File Manager, and readable Activity Log details.
+* Security: shared maintenance service, versioned schema migrations for the new tables, and regression tests for the new permission, path, and output surfaces.
+* Security: uninstalling with data removal now drops every plugin table and option, and trash restore, purge, and retention events appear in the activity log.
+* Translations: added the new interface strings in Italian, French, Spanish, and German.
 
 = 3.5.1 =
 * Compatibility: tested with WordPress 7.2 RC1 and updated the "Tested up to" value to 7.2. No runtime changes were required for WordPress 7.2.
@@ -336,6 +359,10 @@ For direct contact, email teamvault@mikesoft.it.
 For the full release history, see `changelog.txt` in the plugin package.
 
 == Upgrade Notice ==
+
+= 3.6.0 =
+
+Adds a trash with retention, bulk actions, ZIP export restore, Media Library import, per-file share links, file versioning, WP-CLI commands and a refreshed admin interface. Existing files stay in place; new tables are created on update. No configuration changes are required.
 
 = 3.5.1 =
 

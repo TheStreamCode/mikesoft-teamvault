@@ -13,9 +13,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             <div class="pdm-sidebar-header">
                 <img class="pdm-sidebar-logo" src="<?php echo esc_url($mstv_logo_src); ?>" alt="TeamVault">
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost" id="pdm-new-folder-btn" title="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
+                    <?php echo wp_kses(MSTV_Icons::svg('plus', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
                 </button>
             </div>
             <div class="pdm-sidebar-search">
@@ -29,13 +27,42 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             </div>
             <div class="pdm-storage-indicator" id="pdm-storage-indicator">
                 <div class="pdm-storage-title"><?php esc_html_e('Storage', 'mikesoft-teamvault'); ?></div>
+                <div class="pdm-storage-bar">
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--teamvault" id="pdm-storage-bar-teamvault" style="width: 0%;"></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--other" id="pdm-storage-bar-other" style="width: 0%;"></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--free" id="pdm-storage-bar-free" style="width: 0%;"></div>
+                </div>
+                <div class="pdm-storage-legend" aria-hidden="true">
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--teamvault"></span>
+                        <span><?php esc_html_e('TeamVault', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--other"></span>
+                        <span><?php esc_html_e('Other usage', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--free"></span>
+                        <span><?php esc_html_e('Available', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                </div>
                 <span class="screen-reader-text" id="pdm-storage-summary" aria-live="polite"></span>
                 <div class="pdm-storage-stats">
                     <div class="pdm-storage-stat">
                         <span class="pdm-storage-stat-value" id="pdm-storage-teamvault">--</span>
                         <span class="pdm-storage-stat-label"><?php esc_html_e('Used by TeamVault', 'mikesoft-teamvault'); ?></span>
                     </div>
+                    <div class="pdm-storage-stat">
+                        <span class="pdm-storage-stat-value" id="pdm-storage-free">--</span>
+                        <span class="pdm-storage-stat-label" id="pdm-storage-free-label"><?php esc_html_e('Available (volume)', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-stat">
+                        <span class="pdm-storage-stat-value" id="pdm-storage-total">--</span>
+                        <span class="pdm-storage-stat-label" id="pdm-storage-total-label"><?php esc_html_e('Capacity (volume)', 'mikesoft-teamvault'); ?></span>
+                    </div>
                 </div>
+                <p class="pdm-storage-note" id="pdm-storage-note-volume"><?php esc_html_e('Capacity and available space refer to the whole server volume and may be larger than your hosting account quota.', 'mikesoft-teamvault'); ?></p>
+                <p class="pdm-storage-note" id="pdm-storage-note-account" hidden><?php esc_html_e('Account quota values; other usage includes WordPress, email, databases, and other account files.', 'mikesoft-teamvault'); ?></p>
             </div>
         </div>
 
@@ -43,15 +70,11 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             <div class="pdm-toolbar">
                 <div class="pdm-toolbar-left">
                     <button type="button" class="pdm-btn pdm-btn-ghost pdm-sidebar-toggle" id="pdm-sidebar-toggle" aria-label="<?php echo esc_attr__('Folders', 'mikesoft-teamvault'); ?>">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 12h18M3 6h18M3 18h18"/>
-                        </svg>
+                        <?php echo wp_kses(MSTV_Icons::svg('menu', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
                     </button>
                     <nav class="pdm-breadcrumb" id="pdm-breadcrumb">
                         <a href="#" class="pdm-breadcrumb-item" data-folder-id="">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            </svg>
+                            <?php echo wp_kses(MSTV_Icons::svg('house', ['size' => 16]), MSTV_Icons::allowed_html()); ?>
                             <span><?php esc_html_e('Home', 'mikesoft-teamvault'); ?></span>
                         </a>
                     </nav>
@@ -59,9 +82,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                 <div class="pdm-toolbar-right">
                     <div class="pdm-toolbar-filters">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-filters-toggle" id="pdm-filters-toggle" title="<?php echo esc_attr__('Filter', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Filter', 'mikesoft-teamvault'); ?>" aria-expanded="false" aria-controls="pdm-filters-dropdown">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-                            </svg>
+                            <?php echo wp_kses(MSTV_Icons::svg('filter', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         </button>
                         <div class="pdm-toolbar-filters-dropdown" id="pdm-filters-dropdown">
                             <div class="pdm-toolbar-filters-row">
@@ -90,9 +111,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                             <option value="file_size"><?php esc_html_e('Size', 'mikesoft-teamvault'); ?></option>
                         </select>
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost" id="pdm-sort-order" title="<?php echo esc_attr__('Order', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Order', 'mikesoft-teamvault'); ?>">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M11 5h10M11 9h7M11 13h4M3 17l4 4 4-4M7 3v18"/>
-                            </svg>
+                            <?php echo wp_kses(MSTV_Icons::svg('arrow-up-down', ['size' => 16]), MSTV_Icons::allowed_html()); ?>
                         </button>
                     </div>
                     <div class="pdm-page-size-control">
@@ -106,34 +125,28 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                     </div>
                     <div class="pdm-view-toggle">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost active" id="pdm-view-grid" title="<?php echo esc_attr__('Grid view', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Grid view', 'mikesoft-teamvault'); ?>">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="3" width="7" height="7"/>
-                                <rect x="14" y="3" width="7" height="7"/>
-                                <rect x="3" y="14" width="7" height="7"/>
-                                <rect x="14" y="14" width="7" height="7"/>
-                            </svg>
+                            <?php echo wp_kses(MSTV_Icons::svg('layout-grid', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         </button>
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost" id="pdm-view-list" title="<?php echo esc_attr__('List view', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('List view', 'mikesoft-teamvault'); ?>">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
-                            </svg>
+                            <?php echo wp_kses(MSTV_Icons::svg('list', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         </button>
                     </div>
                     <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-export-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/>
-                            <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
+                        <?php echo wp_kses(MSTV_Icons::svg('download', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         <span><?php esc_html_e('Export', 'mikesoft-teamvault'); ?></span>
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-primary" id="pdm-upload-btn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-                        </svg>
+                        <?php echo wp_kses(MSTV_Icons::svg('upload', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         <span><?php esc_html_e('Upload', 'mikesoft-teamvault'); ?></span>
                     </button>
                 </div>
+            </div>
+
+            <div class="pdm-bulk-bar pdm-hidden" id="pdm-bulk-bar">
+                <span class="pdm-bulk-count" id="pdm-bulk-count" aria-live="polite"></span>
+                <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-download"><?php esc_html_e('Download', 'mikesoft-teamvault'); ?></button>
+                <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-move"><?php esc_html_e('Move', 'mikesoft-teamvault'); ?></button>
+                <button type="button" class="pdm-btn pdm-btn-danger" id="pdm-bulk-delete"><?php esc_html_e('Delete', 'mikesoft-teamvault'); ?></button>
             </div>
 
             <div class="pdm-content" id="pdm-content">
@@ -146,10 +159,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
 
         <div class="pdm-details" id="pdm-details" aria-live="polite">
             <div class="pdm-details-empty">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.35-4.35"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('search', ['size' => 48, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
                 <p><?php esc_html_e('Select a file or folder to view details', 'mikesoft-teamvault'); ?></p>
             </div>
         </div>
@@ -158,9 +168,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
     <div class="pdm-upload-overlay" id="pdm-upload-overlay">
         <div class="pdm-upload-dropzone">
             <div class="pdm-upload-icon">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('upload-cloud', ['size' => 64, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
             </div>
             <p class="pdm-upload-text"><?php esc_html_e('Drag files here to upload them', 'mikesoft-teamvault'); ?></p>
             <p class="pdm-upload-subtext"><?php esc_html_e('or', 'mikesoft-teamvault'); ?></p>
@@ -175,9 +183,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             <div class="pdm-modal-header">
                 <h3 class="pdm-modal-title" id="pdm-modal-title"></h3>
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-modal-close" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M18 6L6 18M6 6l12 12"/>
-                    </svg>
+                    <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
                 </button>
             </div>
             <div class="pdm-modal-body" id="pdm-modal-body"></div>
@@ -191,16 +197,12 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
         <div class="pdm-preview-backdrop"></div>
         <div class="pdm-preview-content">
             <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-preview-close" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M18 6L6 18M6 6l12 12"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 24]), MSTV_Icons::allowed_html()); ?>
             </button>
             <div class="pdm-preview-container" id="pdm-preview-container"></div>
             <div class="pdm-preview-toolbar">
                 <button type="button" class="pdm-btn pdm-btn-secondary pdm-preview-download" id="pdm-preview-download">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                    </svg>
+                    <?php echo wp_kses(MSTV_Icons::svg('download', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                     <span><?php esc_html_e('Download', 'mikesoft-teamvault'); ?></span>
                 </button>
             </div>

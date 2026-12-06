@@ -1,90 +1,133 @@
+/* ============================================================
+   TeamVault Paper: admin design system
+   Warm paper canvas, white sheets, hairline borders, one blue
+   action per screen, editorial type at dashboard scale, accent
+   hues used as punctuation. All component hooks use the
+   compatibility `pdm-` prefix.
+
+   Icon paths embedded in this file are from Lucide (ISC).
+   See assets/icons/LICENSE for the license and attribution.
+   ============================================================ */
+
 :root {
-    --pdm-color-primary: #2563eb;
-    --pdm-color-primary-hover: #1d4ed8;
-    --pdm-color-primary-light: #dbeafe;
-    --pdm-color-primary-soft: #eff6ff;
-    /* Darker primary for tinted badges where #2563eb falls below AA on #dbeafe. */
-    --pdm-color-primary-text: #1e40af;
-    --pdm-color-secondary: #64748b;
-    --pdm-color-success: #22c55e;
-    --pdm-color-success-light: #dcfce7;
-    --pdm-color-danger: #ef4444;
-    --pdm-color-danger-light: #fee2e2;
-    --pdm-color-warning: #f59e0b;
-    --pdm-color-warning-light: #fef3c7;
-    /* Accessible text variants for chips on tinted backgrounds. */
-    --pdm-color-success-text: #15803d;
-    --pdm-color-danger-text: #b91c1c;
-    --pdm-color-warning-text: #b45309;
-    --pdm-color-bg: #f6f8fb;
-    --pdm-color-bg-secondary: #ffffff;
-    --pdm-color-border: #e3e8ef;
-    --pdm-color-border-strong: #cbd5e1;
-    --pdm-color-text: #0f172a;
-    --pdm-color-text-secondary: #475569;
-    /* WCAG AA (>=4.5:1) for informational text on white and on --pdm-color-bg. */
-    --pdm-color-text-muted: #5b6575;
-    --pdm-shadow-sm: 0 1px 1px 0 rgb(15 23 42 / 0.04), 0 1px 2px 0 rgb(15 23 42 / 0.05);
-    --pdm-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 2px 6px -1px rgb(15 23 42 / 0.08);
-    --pdm-shadow-md: 0 4px 10px -2px rgb(15 23 42 / 0.1), 0 2px 4px -2px rgb(15 23 42 / 0.06);
-    --pdm-shadow-lg: 0 18px 40px -12px rgb(15 23 42 / 0.2);
-    --pdm-radius-sm: 6px;
+    /* Paper and ink */
+    --pdm-paper: #f6f5f4;
+    --pdm-paper-deep: #efece9;
+    --pdm-paper-soft: #fbfaf9;
+    --pdm-surface: #ffffff;
+    --pdm-ink: #000000;
+    --pdm-ink-soft: #111111;
+    --pdm-graphite: #615d59;
+    --pdm-stone: #696969;
+    --pdm-line: rgba(0, 0, 0, 0.08);
+    --pdm-line-strong: rgba(0, 0, 0, 0.16);
+
+    /* Action */
+    --pdm-blue: #0075de;
+    --pdm-blue-hover: #0068cc;
+    --pdm-blue-text: #005fb8;
+    --pdm-blue-on-dark: #a9d6ff;
+    --pdm-sky-tint: #e6f3fe;
+    --pdm-sky-wash: #62aef0;
+    --pdm-violet: #7b5ad6;
+
+    /* Accent cast */
+    --pdm-marigold: #ffb110;
+    --pdm-saffron: #e89d01;
+    --pdm-coral: #f64932;
+    --pdm-vermillion: #e32d14;
+    --pdm-signal-blue: #097fe8;
+    --pdm-mocha: #b18164;
+    --pdm-midnight: #02093a;
+    --pdm-peach: #f6d5b8;
+
+    /* Functional tints (WCAG AA text pairs) */
+    --pdm-success-tint: #e8f3e9;
+    --pdm-success-text: #2f7a4f;
+    --pdm-warning-tint: #fff1cc;
+    --pdm-warning-text: #9a6200;
+    --pdm-danger-tint: #fde6e2;
+    --pdm-danger-text: #a82a16;
+    --pdm-danger-ink: #7a2113;
+    --pdm-danger-strong: #8f2212;
+    --pdm-info-tint: #e6f3fe;
+    --pdm-info-text: #005fae;
+
+    /* Compatibility aliases consumed by the existing UI */
+    --pdm-color-primary: var(--pdm-blue);
+    --pdm-color-primary-hover: var(--pdm-blue-hover);
+    --pdm-color-primary-light: var(--pdm-sky-tint);
+    --pdm-color-primary-soft: var(--pdm-sky-tint);
+    --pdm-color-primary-text: var(--pdm-blue-text);
+    --pdm-color-secondary: var(--pdm-graphite);
+    --pdm-color-success: var(--pdm-success-text);
+    --pdm-color-success-light: var(--pdm-success-tint);
+    --pdm-color-success-text: var(--pdm-success-text);
+    --pdm-color-danger: var(--pdm-danger-text);
+    --pdm-color-danger-light: var(--pdm-danger-tint);
+    --pdm-color-danger-text: var(--pdm-danger-text);
+    --pdm-color-warning: var(--pdm-warning-text);
+    --pdm-color-warning-light: var(--pdm-warning-tint);
+    --pdm-color-warning-text: var(--pdm-warning-text);
+    --pdm-color-bg: var(--pdm-paper);
+    --pdm-color-bg-secondary: var(--pdm-surface);
+    --pdm-color-border: var(--pdm-line);
+    --pdm-color-border-strong: var(--pdm-line-strong);
+    --pdm-color-text: var(--pdm-ink);
+    --pdm-color-text-secondary: var(--pdm-graphite);
+    --pdm-color-text-muted: var(--pdm-graphite);
+
+    /* Curves and depth: cards stay flat; overlays may float. */
+    --pdm-radius-sm: 4px;
     --pdm-radius: 8px;
     --pdm-radius-lg: 12px;
-    --pdm-radius-xl: 16px;
-    --pdm-transition: all 0.15s ease;
-    --pdm-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --pdm-radius-xl: 12px;
+    --pdm-shadow-sm: 0 1px 1px rgba(2, 9, 58, 0.04);
+    --pdm-shadow: 0 2px 6px rgba(2, 9, 58, 0.06);
+    --pdm-shadow-md: 0 4px 12px rgba(2, 9, 58, 0.1);
+    --pdm-shadow-lg: 0 18px 40px -12px rgba(2, 9, 58, 0.28);
+    --pdm-transition: 200ms ease;
+
+    /* Type */
+    --pdm-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --pdm-font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
     --pdm-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace;
-    --pdm-sidebar-width: 260px;
-    --pdm-details-width: 320px;
+
+    /* Layout */
+    --pdm-sidebar-width: 272px;
+    --pdm-details-width: 340px;
     --pdm-toolbar-height: 60px;
     --pdm-admin-bar-offset: 32px;
-    /* Core admin content padding; the plugin screens bleed over it edge to edge. */
     --pdm-admin-content-pad: 20px;
-    --pdm-page-pad-y: 28px;
-    --pdm-page-pad-x: 32px;
-    --pdm-content-max: 780px;
+    --pdm-page-pad-y: 32px;
+    --pdm-page-pad-x: 36px;
+    --pdm-page-max: 1200px;
 }
 
 @media (max-width: 782px) {
     :root {
         --pdm-admin-bar-offset: 46px;
         --pdm-admin-content-pad: 10px;
-        --pdm-page-pad-y: 22px;
+        --pdm-page-pad-y: 24px;
         --pdm-page-pad-x: 20px;
     }
 }
 
-.pdm-wrapper {
-    margin: 20px 0 -20px -20px;
-    font-family: var(--pdm-font-sans);
-    color: var(--pdm-color-text);
-    background: var(--pdm-color-bg);
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-.pdm-app {
-    display: flex;
-    min-height: calc(100vh - 100px);
-    position: relative;
+/* ============================================================
+   WordPress admin chrome
+   ============================================================ */
+
+body.pdm-admin-page {
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
 }
 
-.pdm-sidebar {
-    width: var(--pdm-sidebar-width);
-    background: var(--pdm-color-bg-secondary);
-    border-right: 1px solid var(--pdm-color-border);
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-}
-
-/*
- * TeamVault owns its admin screens: drop the WordPress chrome bands (the footer row
- * and the gray gaps it leaves above and below the plugin panels) from every page.
- * The File Manager goes one step further and fills the whole viewport below the admin
- * bar, so its storage panel sits on the bottom edge.
- */
 body.pdm-admin-page #wpfooter {
     display: none;
 }
@@ -95,6 +138,9 @@ body.pdm-admin-page #wpbody-content {
 
 body.pdm-admin-page .pdm-wrapper {
     margin: 0;
+    font-family: var(--pdm-font-sans);
+    color: var(--pdm-ink);
+    background: var(--pdm-paper);
 }
 
 body.toplevel_page_mikesoft-teamvault #wpbody-content {
@@ -106,8 +152,6 @@ body.toplevel_page_mikesoft-teamvault #wpbody-content {
     box-sizing: border-box;
 }
 
-/* Admin notices (including the persistent storage warning) keep their natural
-   height above the app; the workspace then fills exactly the remaining viewport. */
 body.toplevel_page_mikesoft-teamvault #wpbody-content > .notice,
 body.toplevel_page_mikesoft-teamvault #wpbody-content > .updated,
 body.toplevel_page_mikesoft-teamvault #wpbody-content > .error {
@@ -119,92 +163,588 @@ body.toplevel_page_mikesoft-teamvault .pdm-wrapper {
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-}
-
-body.toplevel_page_mikesoft-teamvault .pdm-app {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
+    margin-left: calc(-1 * var(--pdm-admin-content-pad));
 }
 
 body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     max-height: none;
 }
 
+body.toplevel_page_mikesoft-teamvault .pdm-app {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* Non-file-manager screens share the paper page canvas. */
+body.pdm-admin-page .pdm-settings-wrapper,
+body.pdm-admin-page .pdm-logs-wrapper,
+body.pdm-admin-page .pdm-governance-wrap {
+    box-sizing: border-box;
+    margin: 0 0 0 calc(-1 * var(--pdm-admin-content-pad));
+    padding: var(--pdm-page-pad-y) var(--pdm-page-pad-x) calc(var(--pdm-page-pad-y) + 28px);
+    background: var(--pdm-paper);
+    min-height: calc(100vh - var(--pdm-admin-bar-offset));
+    font-family: var(--pdm-font-sans);
+    color: var(--pdm-ink);
+}
+
+body.pdm-admin-page .pdm-settings-wrapper > *,
+body.pdm-admin-page .pdm-logs-wrapper > *,
+body.pdm-admin-page .pdm-governance-wrap > * {
+    max-width: var(--pdm-page-max);
+    margin-left: 0;
+    margin-right: auto;
+}
+
+body.pdm-admin-page .pdm-governance-wrap.wrap {
+    margin-top: 0;
+}
+
+body.pdm-no-scroll {
+    overflow: hidden;
+}
+
+.pdm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    opacity: 0;
+    visibility: hidden;
+    background: rgba(2, 9, 58, 0.5);
+    transition: opacity 300ms ease, visibility 300ms ease;
+}
+
+.pdm-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* WordPress notices that still render above plugin screens. */
+body.pdm-admin-page .notice,
+body.pdm-admin-page .updated,
+body.pdm-admin-page .error {
+    margin: 0 0 16px;
+    border-radius: var(--pdm-radius);
+    box-shadow: none;
+}
+
+/*============================================================
+   Shared page header
+   ============================================================ */
+
+body.pdm-admin-page .tv-page-header,
+body.pdm-admin-page .pdm-settings-header,
+body.pdm-admin-page .pdm-logs-header,
+body.pdm-admin-page .mstv-governance-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 0 0 28px;
+    padding: 0 0 24px;
+    border-bottom: 1px solid var(--pdm-line);
+}
+
+body.pdm-admin-page .tv-page-header-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.pdm-admin-page .tv-page-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+body.pdm-admin-page .tv-page-mark span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--pdm-marigold);
+}
+
+body.pdm-admin-page .tv-page-mark span:nth-child(2) {
+    background: var(--pdm-coral);
+}
+
+body.pdm-admin-page .tv-page-mark span:nth-child(3) {
+    background: var(--pdm-sky-wash);
+}
+
+body.pdm-admin-page .tv-page-mark span:nth-child(4) {
+    background: var(--pdm-midnight);
+}
+
+body.pdm-admin-page .tv-page-title,
+body.pdm-admin-page .pdm-settings-title,
+body.pdm-admin-page .pdm-logs-title,
+body.pdm-admin-page .mstv-governance-title {
+    margin: 0;
+    font-family: var(--pdm-font-sans);
+    font-size: 40px;
+    line-height: 1.06;
+    font-weight: 600;
+    letter-spacing: -0.032em;
+    color: var(--pdm-ink);
+    text-wrap: balance;
+}
+
+body.pdm-admin-page .tv-title-mark {
+    display: inline-block;
+    padding: 0.02em 0.28em 0.06em;
+    margin-left: 0.04em;
+    background: var(--pdm-marigold);
+    border-radius: 999px;
+    color: var(--pdm-ink);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    animation: tv-mark-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+body.pdm-admin-page .tv-page-header--peach .tv-title-mark {
+    background: var(--pdm-peach);
+}
+
+body.pdm-admin-page .tv-page-header--sky .tv-title-mark {
+    background: var(--pdm-sky-tint);
+}
+
+body.pdm-admin-page .tv-page-header--coral .tv-title-mark {
+    background: var(--pdm-coral);
+}
+
+@keyframes tv-mark-pop {
+    from {
+        transform: scale(0.92) rotate(-2deg);
+    }
+
+    to {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+body.pdm-admin-page .tv-page-lede,
+body.pdm-admin-page .pdm-settings-desc,
+body.pdm-admin-page .pdm-logs-desc,
+body.pdm-admin-page .mstv-governance-subtitle {
+    margin: 12px 0 0;
+    max-width: 68ch;
+    font-family: var(--pdm-font-serif);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--pdm-graphite);
+}
+
+body.pdm-admin-page .tv-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+
+body.pdm-admin-page .tv-card {
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+    padding: 24px;
+    box-shadow: none;
+}
+
+body.pdm-admin-page .tv-card--paper {
+    background: var(--pdm-paper-soft);
+}
+
+body.pdm-admin-page .tv-card--danger {
+    background: var(--pdm-danger-tint);
+    border-color: rgba(227, 45, 20, 0.24);
+}
+
+body.pdm-admin-page .tv-card--midnight {
+    background: var(--pdm-midnight);
+    border-color: var(--pdm-midnight);
+    color: var(--pdm-surface);
+}
+
+body.pdm-admin-page .tv-card--midnight a {
+    color: var(--pdm-blue-on-dark);
+}
+
+body.pdm-admin-page .tv-card--midnight code {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--pdm-surface);
+}
+
+/* ============================================================
+   Icons
+   ============================================================ */
+
+body.pdm-admin-page .tv-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+.pdm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--pdm-radius);
+    background: transparent;
+    color: var(--pdm-ink);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: none;
+    text-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), border-color var(--pdm-transition), color var(--pdm-transition);
+}
+
+.pdm-btn svg {
+    flex-shrink: 0;
+}
+
+.pdm-btn-primary {
+    background: var(--pdm-blue);
+    border-color: var(--pdm-blue);
+    color: var(--pdm-surface);
+}
+
+.pdm-btn-primary:hover:not(:disabled) {
+    background: var(--pdm-blue-hover);
+    border-color: var(--pdm-blue-hover);
+    color: var(--pdm-surface);
+}
+
+.pdm-btn-secondary {
+    background: var(--pdm-surface);
+    border-color: var(--pdm-line);
+    color: var(--pdm-ink);
+}
+
+.pdm-btn-secondary:hover:not(:disabled) {
+    background: var(--pdm-paper);
+    border-color: var(--pdm-line-strong);
+    color: var(--pdm-ink);
+}
+
+.pdm-btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--pdm-graphite);
+}
+
+.pdm-btn-ghost:hover:not(:disabled) {
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
+}
+
+.pdm-btn-danger {
+    background: var(--pdm-danger-text);
+    border-color: var(--pdm-danger-text);
+    color: var(--pdm-surface);
+}
+
+.pdm-btn-danger:hover:not(:disabled) {
+    background: var(--pdm-danger-strong);
+    border-color: var(--pdm-danger-strong);
+    color: var(--pdm-surface);
+}
+
+.pdm-btn-icon {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+}
+
+.pdm-btn-sm {
+    min-height: 30px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.pdm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pdm-btn:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+.pdm-btn-secondary:focus-visible,
+.pdm-btn-ghost:focus-visible {
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   Forms
+   ============================================================ */
+
+body.pdm-admin-page .pdm-input,
+body.pdm-admin-page .pdm-textarea {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-surface);
+    color: var(--pdm-ink);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: none;
+    transition: border-color var(--pdm-transition), box-shadow var(--pdm-transition), background-color var(--pdm-transition);
+}
+
+body.pdm-admin-page .pdm-select {
+    min-height: 36px;
+    max-width: 100%;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-surface);
+    color: var(--pdm-ink);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: none;
+    cursor: pointer;
+    transition: border-color var(--pdm-transition), box-shadow var(--pdm-transition), background-color var(--pdm-transition);
+}
+
+body.pdm-admin-page .pdm-field .pdm-select {
+    width: 100%;
+}
+
+body.pdm-admin-page .pdm-input:hover,
+body.pdm-admin-page .pdm-select:hover,
+body.pdm-admin-page .pdm-textarea:hover {
+    border-color: var(--pdm-line-strong);
+}
+
+body.pdm-admin-page .pdm-input:focus,
+body.pdm-admin-page .pdm-select:focus,
+body.pdm-admin-page .pdm-textarea:focus {
+    outline: none;
+    border-color: var(--pdm-blue);
+    box-shadow: 0 0 0 3px rgba(0, 118, 222, 0.18);
+}
+
+body.pdm-admin-page .pdm-input:focus-visible,
+body.pdm-admin-page .pdm-select:focus-visible,
+body.pdm-admin-page .pdm-textarea:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+.pdm-textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.pdm-field {
+    margin-bottom: 20px;
+}
+
+.pdm-field:last-child {
+    margin-bottom: 0;
+}
+
+.pdm-field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pdm-ink);
+}
+
+.pdm-field-desc {
+    margin: 6px 0 10px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--pdm-graphite);
+}
+
+.pdm-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pdm-ink);
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), border-color var(--pdm-transition);
+}
+
+.pdm-checkbox-label:hover {
+    background: var(--pdm-surface);
+    border-color: var(--pdm-line-strong);
+}
+
+.pdm-checkbox-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--pdm-blue);
+}
+
+.pdm-checkbox-label--danger {
+    background: var(--pdm-surface);
+    border-color: rgba(227, 45, 20, 0.24);
+}
+
+.pdm-checkbox-label--danger input[type="checkbox"] {
+    accent-color: var(--pdm-danger-text);
+}
+
+.pdm-checkbox-text {
+    min-width: 0;
+}
+
+/* ============================================================
+   File Manager shell
+   ============================================================ */
+
+.pdm-app {
+    display: flex;
+    min-height: 0;
+    position: relative;
+    background: var(--pdm-paper);
+}
+
+.pdm-sidebar {
+    width: var(--pdm-sidebar-width);
+    background: var(--pdm-surface);
+    border-right: 1px solid var(--pdm-line);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
 .pdm-sidebar-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 16px 12px;
-    border-bottom: 1px solid var(--pdm-color-border);
+    gap: 12px;
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--pdm-line);
     flex-shrink: 0;
 }
 
 .pdm-sidebar-logo {
-    height: 40px;
+    height: 34px;
     width: auto;
     display: block;
 }
 
 .pdm-sidebar-search {
-    padding: 12px 16px;
+    padding: 12px 14px;
+    position: relative;
 }
 
-.pdm-sidebar-search .pdm-input {
-    width: 100%;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
+body.pdm-admin-page .pdm-sidebar-search .pdm-input {
+    height: 36px;
+    padding-left: 34px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius);
-    padding: 8px 12px;
     font-size: 13px;
-    transition: var(--pdm-transition);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23615d59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 11px center;
+    background-size: 16px;
 }
 
-.pdm-sidebar-search .pdm-input:focus {
+body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus {
     outline: none;
-    border-color: var(--pdm-color-primary);
-    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
+    border-color: var(--pdm-blue);
+    box-shadow: 0 0 0 3px rgba(0, 118, 222, 0.18);
+}
+
+body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
 }
 
 .pdm-folder-tree {
     flex: 1;
     overflow-y: auto;
-    padding: 8px;
+    padding: 8px 10px 12px;
 }
 
 .pdm-folder-item {
     display: flex;
     align-items: center;
-    padding: 8px 12px;
-    border-radius: var(--pdm-radius);
-    cursor: pointer;
-    transition: var(--pdm-transition);
-    color: var(--pdm-color-text);
-    text-decoration: none;
     gap: 8px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border-radius: var(--pdm-radius);
+    color: var(--pdm-graphite);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
 }
 
 .pdm-folder-item:hover {
-    background: var(--pdm-color-bg);
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
 }
 
 .pdm-folder-item.active {
-    background: var(--pdm-color-primary-light);
-    color: var(--pdm-color-primary);
+    background: var(--pdm-sky-tint);
+    color: var(--pdm-blue-text);
+    font-weight: 500;
+    box-shadow: inset 3px 0 0 var(--pdm-blue);
 }
 
 .pdm-folder-item svg {
     flex-shrink: 0;
-    color: var(--pdm-color-warning);
+    color: var(--pdm-saffron);
 }
 
 .pdm-folder-item.active svg {
-    color: var(--pdm-color-primary);
+    color: var(--pdm-blue-text);
+}
+
+.pdm-folder-item:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
 }
 
 .pdm-folder-item--root {
     margin-bottom: 6px;
-    border-bottom: 1px solid var(--pdm-color-border);
+    border-bottom: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius) var(--pdm-radius) 0 0;
     padding-bottom: 10px;
 }
 
@@ -215,8 +755,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 
 .pdm-folder-name {
     flex: 1;
-    font-size: 13px;
-    font-weight: 500;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -224,18 +763,26 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 
 .pdm-folder-children {
     margin-left: 20px;
-    border-left: 1px solid var(--pdm-color-border);
+    border-left: 1px solid var(--pdm-line);
     padding-left: 4px;
 }
 
 .pdm-folder-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 4px;
+    border: 0;
     border-radius: var(--pdm-radius-sm);
-    transition: var(--pdm-transition);
+    background: transparent;
+    color: var(--pdm-graphite);
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
 }
 
 .pdm-folder-toggle:hover {
-    background: var(--pdm-color-bg);
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
 }
 
 .pdm-folder-toggle.collapsed svg {
@@ -244,22 +791,27 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 
 .pdm-folder-count {
     margin-left: auto;
+    padding: 2px 6px;
+    border: 1px solid var(--pdm-line);
+    border-radius: 999px;
+    background: var(--pdm-paper);
+    color: var(--pdm-graphite);
     font-size: 10px;
     font-weight: 600;
-    color: var(--pdm-color-text-muted);
-    background: var(--pdm-color-bg);
-    padding: 2px 5px;
-    border-radius: 3px;
-    border: 1px solid var(--pdm-color-border);
+    line-height: 1.4;
 }
 
-/* Governance indicator: a folder that carries explicit permission rules. */
+.pdm-folder-count:hover {
+    background: var(--pdm-sky-tint);
+    border-color: rgba(0, 117, 222, 0.24);
+    color: var(--pdm-blue-text);
+}
+
 .pdm-folder-badge {
     display: inline-flex;
     align-items: center;
     margin-left: 5px;
-    color: var(--pdm-color-primary);
-    vertical-align: middle;
+    color: var(--pdm-blue-text);
     flex-shrink: 0;
 }
 
@@ -267,74 +819,114 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     display: block;
 }
 
-.pdm-folder-count:hover {
-    background: var(--pdm-color-primary);
-    color: white;
-    border-color: var(--pdm-color-primary);
+/* Storage panel: the one accent block in the File Manager. */
+.pdm-storage-indicator {
+    margin: 12px 12px 14px;
+    padding: 14px 16px;
+    background: var(--pdm-peach);
+    border: 1px solid var(--pdm-line);
+    border-left: 3px solid var(--pdm-marigold);
+    border-radius: var(--pdm-radius-lg);
+    flex-shrink: 0;
 }
+
+.pdm-storage-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.pdm-storage-stats {
+    display: block;
+    font-size: 12px;
+    color: var(--pdm-ink);
+}
+
+.pdm-storage-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.pdm-storage-stat-value {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--pdm-ink);
+}
+
+.pdm-storage-stat-label {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--pdm-graphite);
+}
+
+/* ============================================================
+   Main workspace and toolbar
+   ============================================================ */
 
 .pdm-main {
     flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: var(--pdm-color-bg);
+    min-height: 0;
+    background: var(--pdm-paper);
 }
 
 .pdm-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 20px;
-    background: var(--pdm-color-bg-secondary);
-    border-bottom: 1px solid var(--pdm-color-border);
-    min-height: var(--pdm-toolbar-height);
     gap: 16px;
+    min-height: var(--pdm-toolbar-height);
+    padding: 10px 20px;
+    background: var(--pdm-surface);
+    border-bottom: 1px solid var(--pdm-line);
+    flex-shrink: 0;
 }
 
-.pdm-toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
+.pdm-toolbar-left,
 .pdm-toolbar-right {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
+}
+
+.pdm-toolbar-left {
+    gap: 10px;
 }
 
 .pdm-sidebar-toggle {
     display: none !important;
 }
 
-.pdm-breadcrumb-separator {
-    color: var(--pdm-color-text-muted);
-    flex-shrink: 0;
-}
-
-.pdm-sort-dropdown {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+.pdm-toolbar-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pdm-graphite);
+    white-space: nowrap;
 }
 
 .pdm-page-size-control,
+.pdm-sort-dropdown,
 .pdm-inline-form {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.pdm-toolbar-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--pdm-color-text-secondary);
-    white-space: nowrap;
-}
-
 #pdm-sort-order svg {
-    transition: transform 0.15s ease;
+    transition: transform var(--pdm-transition);
     transform: rotate(180deg);
 }
 
@@ -342,83 +934,156 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     transform: rotate(0deg);
 }
 
-.pdm-select {
-    padding: 6px 12px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    font-size: 13px;
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-text);
-    cursor: pointer;
-    transition: var(--pdm-transition);
-}
-
-.pdm-select:focus {
-    outline: none;
-    border-color: var(--pdm-color-primary);
-}
-
 .pdm-view-toggle {
     display: flex;
-    background: var(--pdm-color-bg);
+    gap: 2px;
+    padding: 3px;
+    background: var(--pdm-paper);
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius);
-    padding: 2px;
+}
+
+.pdm-view-toggle .pdm-btn {
+    width: 34px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    color: var(--pdm-graphite);
+}
+
+.pdm-view-toggle .pdm-btn:hover:not(.active) {
+    background: var(--pdm-surface);
+    color: var(--pdm-ink);
 }
 
 .pdm-view-toggle .pdm-btn.active {
-    background: var(--pdm-color-bg-secondary);
-    box-shadow: var(--pdm-shadow-sm);
+    background: var(--pdm-surface);
+    border-color: var(--pdm-line);
+    color: var(--pdm-blue-text);
+    box-shadow: none;
 }
+
+.pdm-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--pdm-graphite);
+}
+
+.pdm-breadcrumb-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: var(--pdm-radius-sm);
+    color: var(--pdm-graphite);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
+}
+
+.pdm-breadcrumb-item:hover {
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
+}
+
+.pdm-breadcrumb-item.current {
+    color: var(--pdm-ink);
+    font-weight: 500;
+}
+
+.pdm-breadcrumb-item.truncated {
+    padding: 4px;
+}
+
+.pdm-breadcrumb-separator {
+    color: var(--pdm-graphite);
+    flex-shrink: 0;
+}
+
+/* Filter popover */
+.pdm-toolbar-filters {
+    position: relative;
+}
+
+.pdm-toolbar-filters-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    display: none;
+    min-width: 196px;
+    padding: 12px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+    box-shadow: var(--pdm-shadow-lg);
+}
+
+.pdm-toolbar-filters-dropdown.active {
+    display: block;
+}
+
+.pdm-toolbar-filters-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.pdm-toolbar-filters-row:last-child {
+    margin-bottom: 0;
+}
+
+.pdm-toolbar-filters-label {
+    min-width: 60px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pdm-graphite);
+}
+
+.pdm-toolbar-filters-select {
+    flex: 1;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-surface);
+    color: var(--pdm-ink);
+    font-size: 13px;
+}
+
+.pdm-toolbar-filters-select:focus {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   Content grid, list and pagination
+   ============================================================ */
 
 .pdm-content {
     flex: 1;
+    min-height: 0;
     padding: 20px;
     overflow-y: auto;
 }
 
 .pdm-content-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 14px;
 }
 
 .pdm-content-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-}
-
-.pdm-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--pdm-color-border);
-}
-
-.pdm-pagination-summary {
-    font-size: 13px;
-    color: var(--pdm-color-text-muted);
-}
-
-.pdm-pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.pdm-pagination-status {
-    font-size: 13px;
-    color: var(--pdm-color-text);
-    white-space: nowrap;
-}
-
-.pdm-pagination-btn[disabled] {
-    opacity: 0.45;
-    cursor: not-allowed;
-    pointer-events: none;
+    gap: 6px;
 }
 
 .pdm-item {
@@ -426,38 +1091,44 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
+    padding: 18px 14px 16px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius-lg);
     cursor: pointer;
-    transition: var(--pdm-transition);
+    transition: border-color var(--pdm-transition), background-color var(--pdm-transition), box-shadow var(--pdm-transition);
 }
 
 .pdm-item:hover {
-    border-color: var(--pdm-color-primary);
-    box-shadow: var(--pdm-shadow-md);
+    background: var(--pdm-surface);
+    border-color: var(--pdm-line-strong);
 }
 
 .pdm-item.selected {
-    border-color: var(--pdm-color-primary);
-    background: var(--pdm-color-primary-light);
+    background: var(--pdm-sky-tint);
+    border-color: var(--pdm-blue);
+    box-shadow: 0 0 0 1px var(--pdm-blue);
+}
+
+.pdm-item:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
 }
 
 .pdm-item-icon {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     overflow: hidden;
     border-radius: var(--pdm-radius);
 }
 
 .pdm-item-icon svg {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
 }
 
 .pdm-item-icon img {
@@ -468,36 +1139,38 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-item-icon--folder svg {
-    color: var(--pdm-color-warning);
+    color: var(--pdm-saffron);
 }
 
 .pdm-item-icon--pdf svg {
-    color: #dc2626;
+    color: var(--pdm-vermillion);
 }
 
 .pdm-item-icon--image svg {
-    color: #8b5cf6;
+    color: var(--pdm-violet);
 }
 
 .pdm-item-icon--document svg {
-    color: #2563eb;
+    color: var(--pdm-blue-text);
 }
 
 .pdm-item-icon--spreadsheet svg {
-    color: #16a34a;
+    color: var(--pdm-success-text);
 }
 
 .pdm-item-icon--archive svg {
-    color: #64748b;
+    color: var(--pdm-mocha);
 }
 
 .pdm-item-name {
+    width: 100%;
+    max-width: 100%;
     font-size: 13px;
     font-weight: 500;
-    text-align: center;
-    word-break: break-word;
     line-height: 1.4;
-    max-width: 100%;
+    text-align: center;
+    color: var(--pdm-ink);
+    word-break: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -505,9 +1178,9 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-item-meta {
-    font-size: 11px;
-    color: var(--pdm-color-text-muted);
     margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--pdm-graphite);
 }
 
 .pdm-item-status {
@@ -520,30 +1193,35 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-item-status--missing {
-    background: rgba(220, 38, 38, 0.08);
-    color: #b91c1c;
+    background: var(--pdm-danger-tint);
+    color: var(--pdm-danger-text);
 }
 
 .pdm-list-item {
     display: flex;
     align-items: center;
-    padding: 12px 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius);
     cursor: pointer;
-    transition: var(--pdm-transition);
-    gap: 12px;
+    transition: border-color var(--pdm-transition), background-color var(--pdm-transition);
 }
 
 .pdm-list-item:hover {
-    border-color: var(--pdm-color-primary);
-    background: var(--pdm-color-bg);
+    background: var(--pdm-paper-soft);
+    border-color: var(--pdm-line-strong);
 }
 
 .pdm-list-item.selected {
-    border-color: var(--pdm-color-primary);
-    background: var(--pdm-color-primary-light);
+    background: var(--pdm-sky-tint);
+    border-color: var(--pdm-blue);
+}
+
+.pdm-list-item:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
 }
 
 .pdm-list-item-icon {
@@ -558,8 +1236,8 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-list-item-icon svg {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
 }
 
 .pdm-list-item-icon img {
@@ -574,26 +1252,69 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-list-item-name {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
+    color: var(--pdm-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .pdm-list-item-meta {
-    font-size: 12px;
-    color: var(--pdm-color-text-secondary);
     margin-top: 2px;
+    font-size: 12px;
+    color: var(--pdm-graphite);
 }
+
+.pdm-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pdm-line);
+}
+
+.pdm-pagination-summary,
+.pdm-pagination-status {
+    font-size: 12.5px;
+    color: var(--pdm-graphite);
+}
+
+.pdm-pagination-status {
+    color: var(--pdm-ink);
+    white-space: nowrap;
+}
+
+.pdm-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pdm-pagination-btn {
+    min-height: 32px;
+}
+
+.pdm-pagination-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ============================================================
+   Details panel
+   ============================================================ */
 
 .pdm-details {
     width: var(--pdm-details-width);
-    background: var(--pdm-color-bg-secondary);
-    border-left: 1px solid var(--pdm-color-border);
+    background: var(--pdm-surface);
+    border-left: 1px solid var(--pdm-line);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    min-height: 0;
 }
 
 .pdm-details-empty {
@@ -602,29 +1323,40 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 40px 20px;
+    gap: 4px;
+    padding: 40px 24px;
     text-align: center;
-    color: var(--pdm-color-text-muted);
+    color: var(--pdm-graphite);
 }
 
 .pdm-details-empty svg {
-    margin-bottom: 16px;
-    opacity: 0.5;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
+    padding: 14px;
+    box-sizing: content-box;
+    border-radius: 999px;
+    background: var(--pdm-peach);
+    color: var(--pdm-ink);
+    opacity: 1;
 }
 
 .pdm-details-empty p {
+    max-width: 220px;
+    margin: 0;
     font-size: 13px;
+    line-height: 1.5;
 }
 
 .pdm-details-header {
-    padding: 20px;
-    border-bottom: 1px solid var(--pdm-color-border);
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--pdm-line);
 }
 
 .pdm-details-header-top {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .pdm-details-close {
@@ -634,13 +1366,14 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 .pdm-details-preview {
     width: 100%;
     aspect-ratio: 1;
-    background: var(--pdm-color-bg);
-    border-radius: var(--pdm-radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-bottom: 14px;
     overflow: hidden;
-    margin-bottom: 16px;
+    background: var(--pdm-paper);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
 }
 
 .pdm-details-preview img {
@@ -650,20 +1383,47 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-details-preview svg {
-    width: 64px;
-    height: 64px;
-    color: var(--pdm-color-text-muted);
+    width: 56px;
+    height: 56px;
+    color: var(--pdm-graphite);
+}
+
+.pdm-details-preview--folder svg {
+    color: var(--pdm-saffron);
+}
+
+.pdm-details-preview--pdf svg {
+    color: var(--pdm-vermillion);
+}
+
+.pdm-details-preview--image svg {
+    color: var(--pdm-violet);
+}
+
+.pdm-details-preview--document svg {
+    color: var(--pdm-blue-text);
+}
+
+.pdm-details-preview--spreadsheet svg {
+    color: var(--pdm-success-text);
+}
+
+.pdm-details-preview--archive svg {
+    color: var(--pdm-mocha);
 }
 
 .pdm-details-name {
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--pdm-ink);
     word-break: break-word;
 }
 
 .pdm-details-body {
     flex: 1;
-    padding: 20px;
+    padding: 18px 20px;
     overflow-y: auto;
 }
 
@@ -671,35 +1431,48 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     margin-bottom: 20px;
 }
 
+.pdm-details-section:last-child {
+    margin-bottom: 0;
+}
+
 .pdm-details-section-title {
-    font-size: 11px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
     font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--pdm-color-text-muted);
-    margin-bottom: 12px;
+    color: var(--pdm-graphite);
 }
 
 .pdm-details-row {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
     padding: 8px 0;
+    border-bottom: 1px solid var(--pdm-line);
     font-size: 13px;
 }
 
+.pdm-details-row:last-child {
+    border-bottom: 0;
+}
+
 .pdm-details-row-label {
-    color: var(--pdm-color-text-secondary);
+    color: var(--pdm-graphite);
 }
 
 .pdm-details-row-value {
+    min-width: 0;
     font-weight: 500;
+    color: var(--pdm-ink);
     text-align: right;
     word-break: break-word;
 }
 
 .pdm-details-row-value--danger {
-    color: #b91c1c;
+    color: var(--pdm-danger-text);
 }
 
 .pdm-details-notice {
@@ -713,22 +1486,19 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-details-notice--warning {
-    background: rgba(220, 38, 38, 0.08);
-    border: 1px solid rgba(220, 38, 38, 0.18);
-    color: #991b1b;
-}
-
-.pdm-details-actions .pdm-btn[disabled] {
-    opacity: 0.45;
-    cursor: not-allowed;
+    background: var(--pdm-danger-tint);
+    border: 1px solid rgba(227, 45, 20, 0.2);
+    color: var(--pdm-danger-text);
 }
 
 .pdm-details-actions {
-    padding: 20px;
-    border-top: 1px solid var(--pdm-color-border);
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    padding: 16px 20px;
+    background: var(--pdm-paper-soft);
+    border-top: 1px solid var(--pdm-line);
+    flex-shrink: 0;
 }
 
 .pdm-details-actions .pdm-btn {
@@ -737,84 +1507,34 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 
 .pdm-details-actions .pdm-btn-danger {
     flex-basis: 100%;
+    background: transparent;
+    border-color: rgba(227, 45, 20, 0.28);
+    color: var(--pdm-danger-text);
 }
 
-.pdm-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 500;
-    border-radius: var(--pdm-radius);
-    border: none;
-    cursor: pointer;
-    transition: var(--pdm-transition);
-    text-decoration: none;
-    white-space: nowrap;
+.pdm-details-actions .pdm-btn-danger:hover:not(:disabled) {
+    background: var(--pdm-danger-tint);
+    border-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
 }
 
-.pdm-btn:disabled {
-    opacity: 0.5;
+.pdm-details-actions .pdm-btn[disabled] {
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
-.pdm-btn-primary {
-    background: var(--pdm-color-primary);
-    color: white;
-}
-
-.pdm-btn-primary:hover:not(:disabled) {
-    background: var(--pdm-color-primary-hover);
-}
-
-.pdm-btn-secondary {
-    background: var(--pdm-color-bg);
-    color: var(--pdm-color-text);
-    border: 1px solid var(--pdm-color-border);
-}
-
-.pdm-btn-secondary:hover:not(:disabled) {
-    background: var(--pdm-color-border);
-}
-
-.pdm-btn-danger {
-    background: var(--pdm-color-danger);
-    color: white;
-}
-
-.pdm-btn-danger:hover:not(:disabled) {
-    background: #dc2626;
-}
-
-.pdm-btn-ghost {
-    background: transparent;
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-btn-ghost:hover:not(:disabled) {
-    background: var(--pdm-color-bg);
-    color: var(--pdm-color-text);
-}
-
-.pdm-btn-icon {
-    padding: 8px;
-}
-
-.pdm-btn-sm {
-    padding: 6px 12px;
-    font-size: 12px;
-}
+/* ============================================================
+   Upload, drag and progress
+   ============================================================ */
 
 .pdm-upload-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    z-index: 100000;
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    background: rgba(2, 9, 58, 0.55);
 }
 
 .pdm-upload-overlay.active {
@@ -822,34 +1542,53 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-upload-dropzone {
-    background: var(--pdm-color-bg-secondary);
-    border: 2px dashed var(--pdm-color-primary);
-    border-radius: var(--pdm-radius-xl);
-    padding: 60px 80px;
-    text-align: center;
     position: relative;
+    width: min(560px, calc(100vw - 32px));
+    padding: 46px 48px;
+    background: var(--pdm-surface);
+    border: 2px dashed var(--pdm-blue);
+    border-radius: var(--pdm-radius-lg);
+    box-shadow: var(--pdm-shadow-lg);
+    text-align: center;
 }
 
 .pdm-upload-dropzone.drag-over {
-    border-color: var(--pdm-color-success);
-    background: var(--pdm-color-success-light);
+    background: var(--pdm-sky-tint);
+    border-color: var(--pdm-blue-text);
 }
 
 .pdm-upload-icon {
-    color: var(--pdm-color-primary);
-    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    background: var(--pdm-peach);
+    color: var(--pdm-ink);
+}
+
+.pdm-upload-icon svg {
+    width: 34px;
+    height: 34px;
 }
 
 .pdm-upload-text {
-    font-size: 18px;
-    font-weight: 500;
-    margin-bottom: 8px;
+    margin: 0 0 6px;
+    font-family: var(--pdm-font-sans);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--pdm-ink);
 }
 
 .pdm-upload-subtext {
-    font-size: 14px;
-    color: var(--pdm-color-text-secondary);
-    margin-bottom: 16px;
+    margin: 0 0 16px;
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    color: var(--pdm-graphite);
 }
 
 .pdm-upload-dropzone input[type="file"] {
@@ -859,18 +1598,178 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     cursor: pointer;
 }
 
-.context-menu-item--disabled {
-    opacity: 0.45;
-    pointer-events: none;
+.pdm-upload-progress {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 16px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+    box-shadow: var(--pdm-shadow-lg);
+    transform: translateX(-50%);
 }
+
+.pdm-upload-progress-spinner {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border-width: 2px;
+    flex-shrink: 0;
+}
+
+.pdm-upload-progress-text {
+    max-width: 50vw;
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--pdm-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdm-upload-progress-cancel {
+    flex-shrink: 0;
+}
+
+.pdm-progress-bar {
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+    background: var(--pdm-paper-deep);
+    border-radius: 999px;
+}
+
+.pdm-progress-bar-fill {
+    height: 100%;
+    background: var(--pdm-blue);
+    transition: width 300ms ease;
+}
+
+.pdm-dragging {
+    opacity: 0.5;
+}
+
+.pdm-drop-target {
+    background: var(--pdm-sky-tint) !important;
+    border-color: var(--pdm-blue) !important;
+}
+
+.pdm-folder-item.pdm-drop-target,
+.pdm-breadcrumb-item.pdm-drop-target {
+    box-shadow: inset 0 0 0 1px var(--pdm-blue);
+}
+
+/* ============================================================
+   Empty states and loading
+   ============================================================ */
+
+.pdm-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--pdm-graphite);
+}
+
+.pdm-empty-state > svg {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 16px;
+    padding: 16px;
+    box-sizing: content-box;
+    border-radius: 999px;
+    background: var(--pdm-peach);
+    color: var(--pdm-ink);
+    opacity: 1;
+}
+
+.pdm-empty-state h3 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--pdm-ink);
+}
+
+.pdm-empty-state p {
+    max-width: 460px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.pdm-empty-state--dropzone {
+    margin: 20px;
+    background: var(--pdm-surface);
+    border: 2px dashed var(--pdm-line-strong);
+    border-radius: var(--pdm-radius-lg);
+    transition: border-color var(--pdm-transition), background-color var(--pdm-transition);
+}
+
+.pdm-empty-state--dropzone:hover {
+    border-color: var(--pdm-blue);
+    background: var(--pdm-paper-soft);
+}
+
+.pdm-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.pdm-empty-actions .pdm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdm-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 20px;
+    color: var(--pdm-graphite);
+    font-size: 13px;
+}
+
+.pdm-spinner {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 12px;
+    border: 3px solid var(--pdm-paper-deep);
+    border-top-color: var(--pdm-blue);
+    border-radius: 50%;
+    animation: pdm-spin 800ms linear infinite;
+}
+
+@keyframes pdm-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================================
+   Modals and toasts
+   ============================================================ */
 
 .pdm-modal {
     position: fixed;
     inset: 0;
+    z-index: 100000;
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
 }
 
 .pdm-modal.active {
@@ -880,17 +1779,18 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 .pdm-modal-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(2, 9, 58, 0.46);
 }
 
 .pdm-modal-content {
     position: relative;
-    background: var(--pdm-color-bg-secondary);
-    border-radius: var(--pdm-radius-lg);
     width: 100%;
-    max-width: 480px;
+    max-width: 560px;
     max-height: 90vh;
     overflow: hidden;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
     box-shadow: var(--pdm-shadow-lg);
 }
 
@@ -898,14 +1798,18 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 16px 20px;
-    border-bottom: 1px solid var(--pdm-color-border);
+    border-bottom: 1px solid var(--pdm-line);
 }
 
 .pdm-modal-title {
-    font-size: 16px;
-    font-weight: 600;
     margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--pdm-ink);
 }
 
 .pdm-modal-body {
@@ -916,118 +1820,24 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 .pdm-modal-footer {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
-    padding: 16px 20px;
-    border-top: 1px solid var(--pdm-color-border);
+    padding: 14px 20px;
+    background: var(--pdm-paper-soft);
+    border-top: 1px solid var(--pdm-line);
 }
 
-.pdm-input {
-    width: 100%;
-    padding: 10px 14px;
+.pdm-confirm-message {
     font-size: 14px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-text);
-    transition: var(--pdm-transition);
-}
-
-.pdm-input:focus {
-    outline: none;
-    border-color: var(--pdm-color-primary);
-    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
-}
-
-.pdm-textarea {
-    width: 100%;
-    padding: 10px 14px;
-    font-size: 14px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-text);
-    resize: vertical;
-    min-height: 80px;
-    font-family: inherit;
-    transition: var(--pdm-transition);
-}
-
-.pdm-textarea:focus {
-    outline: none;
-    border-color: var(--pdm-color-primary);
-    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
-}
-
-.pdm-export-options {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.pdm-export-choice {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    background: var(--pdm-color-bg);
-}
-
-.pdm-export-choice span {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.pdm-export-choice small {
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-export-choice--disabled {
-    opacity: 0.6;
-}
-
-.pdm-export-folder-tree {
-    margin-top: 4px;
-}
-
-.pdm-export-folder-tree-inner {
-    max-height: 280px;
-    overflow-y: auto;
-    padding: 12px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    background: var(--pdm-color-bg);
-}
-
-.pdm-export-folder-node + .pdm-export-folder-node {
-    margin-top: 8px;
-}
-
-.pdm-export-folder-children {
-    margin-top: 8px;
-    margin-left: 20px;
-    padding-left: 12px;
-    border-left: 1px solid var(--pdm-color-border);
-}
-
-.pdm-export-folder-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.pdm-export-empty {
-    margin: 0;
-    color: var(--pdm-color-text-secondary);
+    line-height: 1.55;
+    color: var(--pdm-ink);
 }
 
 .pdm-toast-container {
     position: fixed;
-    bottom: 20px;
     right: 20px;
-    z-index: 2000;
+    bottom: 20px;
+    z-index: 100002;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1037,22 +1847,37 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 18px;
-    background: var(--pdm-color-bg-secondary);
-    border-radius: var(--pdm-radius);
+    max-width: 380px;
+    padding: 12px 16px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-left: 3px solid var(--pdm-blue);
+    border-radius: var(--pdm-radius-lg);
     box-shadow: var(--pdm-shadow-lg);
-    animation: pdm-slide-in 0.3s ease;
-    max-width: 360px;
+    animation: pdm-slide-in 240ms ease;
+}
+
+.pdm-toast:has(.pdm-toast-icon--success) {
+    border-left-color: var(--pdm-success-text);
+}
+
+.pdm-toast:has(.pdm-toast-icon--error) {
+    border-left-color: var(--pdm-danger-text);
+}
+
+.pdm-toast:has(.pdm-toast-icon--warning) {
+    border-left-color: var(--pdm-warning-text);
 }
 
 @keyframes pdm-slide-in {
     from {
-        transform: translateX(100%);
         opacity: 0;
+        transform: translateX(24px);
     }
+
     to {
-        transform: translateX(0);
         opacity: 1;
+        transform: translateX(0);
     }
 }
 
@@ -1061,31 +1886,34 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 }
 
 .pdm-toast-icon--success {
-    color: var(--pdm-color-success);
+    color: var(--pdm-success-text);
 }
 
 .pdm-toast-icon--error {
-    color: var(--pdm-color-danger);
+    color: var(--pdm-danger-text);
 }
 
 .pdm-toast-icon--warning {
-    color: var(--pdm-color-warning);
+    color: var(--pdm-warning-text);
 }
 
 .pdm-toast-message {
     flex: 1;
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--pdm-ink);
 }
 
 .pdm-toast-close {
     flex-shrink: 0;
 }
 
+/* Full-screen document preview */
 .pdm-preview-modal {
     position: fixed;
     inset: 0;
+    z-index: 100000;
     display: none;
-    z-index: 1000;
 }
 
 .pdm-preview-modal.active {
@@ -1097,7 +1925,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 .pdm-preview-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(2, 9, 58, 0.92);
 }
 
 .pdm-preview-content {
@@ -1113,12 +1941,14 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     top: 16px;
     right: 16px;
     z-index: 10;
-    color: white;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--pdm-surface);
 }
 
 .pdm-preview-close:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--pdm-surface);
 }
 
 .pdm-preview-container {
@@ -1140,161 +1970,1386 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     display: flex;
     justify-content: center;
     padding: 16px;
-    background: rgba(0, 0, 0, 0.5);
 }
 
 .pdm-preview-toolbar .pdm-btn {
-    background: white;
-    color: var(--pdm-color-text);
+    background: var(--pdm-surface);
+    border-color: var(--pdm-surface);
+    color: var(--pdm-ink);
 }
 
-.pdm-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 20px;
-    text-align: center;
-    color: var(--pdm-color-text-muted);
-}
+/* ============================================================
+   Context menu and move tree
+   ============================================================ */
 
-.pdm-empty-state > svg {
-    margin-bottom: 20px;
-    opacity: 0.5;
-}
-
-.pdm-empty-state h3 {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--pdm-color-text);
-    margin: 0 0 8px;
-}
-
-.pdm-empty-state p {
-    font-size: 14px;
-    margin: 0;
-}
-
-/* Inviting empty folder: a dashed drop-zone with upload / new-folder actions. */
-.pdm-empty-state--dropzone {
-    margin: 24px;
-    border: 2px dashed var(--pdm-color-border);
-    border-radius: 10px;
-    background: var(--pdm-color-bg);
-    transition: border-color .15s ease, background .15s ease;
-}
-
-.pdm-empty-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-.pdm-empty-actions .pdm-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.pdm-loading {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 20px;
-    color: var(--pdm-color-text-muted);
-}
-
-.pdm-spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid var(--pdm-color-border);
-    border-top-color: var(--pdm-color-primary);
-    border-radius: 50%;
-    animation: pdm-spin 0.8s linear infinite;
-    margin-bottom: 12px;
-}
-
-@keyframes pdm-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.pdm-upload-progress {
+.context-menu {
     position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translateX(-50%);
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: calc(100vw - 32px);
-    padding: 12px 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
+    z-index: 100001;
+    min-width: 172px;
+    padding: 6px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius-lg);
     box-shadow: var(--pdm-shadow-lg);
 }
 
-.pdm-upload-progress-spinner {
-    width: 18px;
-    height: 18px;
-    border-width: 2px;
-    margin: 0;
-    flex-shrink: 0;
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--pdm-ink);
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
 }
 
-.pdm-upload-progress-text {
+.context-menu-item:hover {
+    background: var(--pdm-paper);
+}
+
+.context-menu-item--danger {
+    color: var(--pdm-danger-text);
+}
+
+.context-menu-item--danger:hover {
+    background: var(--pdm-danger-tint);
+}
+
+.context-menu-item--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.context-menu-divider {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--pdm-line);
+}
+
+.pdm-move-tree {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.pdm-move-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--pdm-radius);
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
+}
+
+.pdm-move-item:hover {
+    background: var(--pdm-paper);
+}
+
+.pdm-move-item.current {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.pdm-move-item.active {
+    background: var(--pdm-sky-tint);
+    color: var(--pdm-blue-text);
+    box-shadow: inset 0 0 0 1px rgba(0, 117, 222, 0.18);
+}
+
+.pdm-move-item.active svg {
+    color: var(--pdm-blue-text);
+}
+
+/* ============================================================
+   Export dialog
+   ============================================================ */
+
+.pdm-export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pdm-export-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+}
+
+.pdm-export-choice span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pdm-export-choice small {
+    color: var(--pdm-graphite);
+}
+
+.pdm-export-choice--disabled {
+    opacity: 0.6;
+}
+
+.pdm-export-folder-tree {
+    margin-top: 4px;
+}
+
+.pdm-export-folder-tree-inner {
+    max-height: 280px;
+    padding: 12px;
+    overflow-y: auto;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+}
+
+.pdm-export-folder-node + .pdm-export-folder-node {
+    margin-top: 8px;
+}
+
+.pdm-export-folder-children {
+    margin-top: 8px;
+    margin-left: 20px;
+    padding-left: 12px;
+    border-left: 1px solid var(--pdm-line);
+}
+
+.pdm-export-folder-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdm-export-empty {
+    margin: 0;
+    color: var(--pdm-graphite);
+}
+
+/* ============================================================
+   Notices
+   ============================================================ */
+
+.pdm-notice {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid var(--pdm-line);
+    border-left: 4px solid var(--pdm-blue);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-surface);
     font-size: 13px;
-    color: var(--pdm-color-text);
+    line-height: 1.5;
+    color: var(--pdm-ink);
+}
+
+.pdm-notice-success {
+    background: var(--pdm-success-tint);
+    border-color: rgba(47, 122, 79, 0.24);
+    border-left-color: var(--pdm-success-text);
+    color: var(--pdm-success-text);
+}
+
+.pdm-notice-error {
+    background: var(--pdm-danger-tint);
+    border-color: rgba(227, 45, 20, 0.24);
+    border-left-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
+}
+
+/* Plugin-owned persistent storage notice: full-bleed alert above the page canvas. */
+body.pdm-admin-page .mstv-storage-security-notice {
+    box-sizing: border-box;
+    margin: 0 0 0 calc(-1 * var(--pdm-admin-content-pad));
+    padding: 12px var(--pdm-page-pad-x);
+    background: var(--pdm-warning-tint);
+    border: 0;
+    border-left: 4px solid var(--pdm-warning-text);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--pdm-warning-text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+body.pdm-admin-page .mstv-storage-security-notice p {
+    margin: 0;
+}
+
+body.pdm-admin-page .mstv-storage-security-notice.notice-error {
+    background: var(--pdm-danger-tint);
+    border-left-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
+}
+
+/* ============================================================
+   Settings
+   ============================================================ */
+
+body.pdm-admin-page .tv-settings-layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+body.pdm-admin-page .tv-settings-nav {
+    position: sticky;
+    top: calc(var(--pdm-admin-bar-offset) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+body.pdm-admin-page .tv-settings-nav a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--pdm-graphite);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background-color var(--pdm-transition), color var(--pdm-transition);
+}
+
+body.pdm-admin-page .tv-settings-nav a::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--pdm-line-strong);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="marigold"]::before {
+    background: var(--pdm-marigold);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="coral"]::before {
+    background: var(--pdm-coral);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="sky"]::before {
+    background: var(--pdm-sky-wash);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="mocha"]::before {
+    background: var(--pdm-mocha);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="blue"]::before {
+    background: var(--pdm-signal-blue);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="saffron"]::before {
+    background: var(--pdm-saffron);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="vermillion"]::before {
+    background: var(--pdm-vermillion);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="graphite"]::before {
+    background: var(--pdm-graphite);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="danger"]::before {
+    background: var(--pdm-danger-text);
+}
+
+body.pdm-admin-page .tv-settings-nav a:hover,
+body.pdm-admin-page .tv-settings-nav a:focus-visible {
+    background: var(--pdm-paper);
+    color: var(--pdm-ink);
+}
+
+body.pdm-admin-page .tv-settings-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.pdm-settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* The settings canvas is as wide as the other screens; keep the controls at a
+   readable length instead of stretching single-line inputs across the card. */
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-input,
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-select,
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-textarea {
+    max-width: 720px;
+}
+
+.pdm-settings-section {
+    scroll-margin-top: calc(var(--pdm-admin-bar-offset) + 24px);
+    scroll-margin-bottom: 96px;
+    margin: 0;
+    padding: 24px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.pdm-settings-section:target {
+    border-color: var(--pdm-blue);
+    box-shadow: 0 0 0 1px var(--pdm-blue);
+}
+
+.pdm-section-title {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--pdm-ink);
+}
+
+.pdm-settings-section .pdm-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.pdm-settings-section .pdm-section-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--pdm-line-strong);
+}
+
+.pdm-settings-section[data-accent="marigold"] .pdm-section-title::before {
+    background: var(--pdm-marigold);
+}
+
+.pdm-settings-section[data-accent="coral"] .pdm-section-title::before {
+    background: var(--pdm-coral);
+}
+
+.pdm-settings-section[data-accent="sky"] .pdm-section-title::before {
+    background: var(--pdm-sky-wash);
+}
+
+.pdm-settings-section[data-accent="mocha"] .pdm-section-title::before {
+    background: var(--pdm-mocha);
+}
+
+.pdm-settings-section[data-accent="blue"] .pdm-section-title::before {
+    background: var(--pdm-signal-blue);
+}
+
+.pdm-settings-section[data-accent="saffron"] .pdm-section-title::before {
+    background: var(--pdm-saffron);
+}
+
+.pdm-settings-section[data-accent="vermillion"] .pdm-section-title::before {
+    background: var(--pdm-vermillion);
+}
+
+.pdm-settings-section[data-accent="graphite"] .pdm-section-title::before {
+    background: var(--pdm-graphite);
+}
+
+.pdm-settings-section--danger {
+    background: var(--pdm-danger-tint);
+    border-color: rgba(227, 45, 20, 0.24);
+}
+
+.pdm-settings-section--danger .pdm-section-title,
+.pdm-settings-section--danger .pdm-field-label {
+    color: var(--pdm-danger-text);
+}
+
+.pdm-settings-section--danger .pdm-section-title::before {
+    background: var(--pdm-danger-text);
+}
+
+.pdm-settings-section--danger .pdm-field-desc,
+.pdm-settings-section--danger .pdm-checkbox-text {
+    color: var(--pdm-danger-ink);
+}
+
+.pdm-settings-section--danger .pdm-checkbox-label {
+    background: var(--pdm-surface);
+    border-color: rgba(227, 45, 20, 0.24);
+}
+
+.pdm-settings-section:last-child {
+    margin-bottom: 0;
+}
+
+.pdm-settings-info {
+    margin: 0;
+    padding: 24px;
+    background: var(--pdm-midnight);
+    border: 1px solid var(--pdm-midnight);
+    border-radius: var(--pdm-radius-lg);
+    color: var(--pdm-surface);
+}
+
+.pdm-settings-info h3 {
+    margin: 0 0 12px;
+    font-family: var(--pdm-font-serif);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--pdm-surface);
+}
+
+.pdm-settings-info ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.pdm-settings-info li {
+    padding: 7px 0;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.82);
+    word-break: break-word;
+}
+
+.pdm-settings-info strong {
+    color: var(--pdm-surface);
+}
+
+.pdm-settings-info code {
+    padding: 1px 5px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--pdm-radius-sm);
+    color: var(--pdm-surface);
+    font-size: 12px;
+}
+
+.pdm-settings-info a {
+    color: var(--pdm-blue-on-dark);
+}
+
+body.pdm-admin-page .pdm-settings-actions,
+.pdm-settings-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
+    background: var(--pdm-paper);
+    border-top: 1px solid var(--pdm-line);
+    /* Floating bar: the one place Paper allows a shadow on a screen surface. */
+    box-shadow: 0 -10px 18px -14px rgba(0, 0, 0, 0.28);
+}
+
+.pdm-settings-actions input[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 16px;
+    background: var(--pdm-blue);
+    border: 1px solid var(--pdm-blue);
+    border-radius: var(--pdm-radius);
+    color: var(--pdm-surface);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color var(--pdm-transition), border-color var(--pdm-transition);
+}
+
+.pdm-settings-actions input[type="submit"]:hover {
+    background: var(--pdm-blue-hover);
+    border-color: var(--pdm-blue-hover);
+}
+
+.pdm-settings-actions input[type="submit"]:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+.pdm-maintenance-form {
+    margin-top: 4px;
+}
+
+.pdm-maintenance-form-source {
+    display: none;
+}
+
+.pdm-user-whitelist-field {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pdm-line);
+}
+
+.pdm-user-search {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.pdm-user-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: none;
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    box-shadow: var(--pdm-shadow-lg);
+}
+
+.pdm-user-results.active {
+    display: block;
+}
+
+.pdm-user-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color var(--pdm-transition);
+}
+
+.pdm-user-result:hover {
+    background: var(--pdm-paper);
+}
+
+.pdm-user-result-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--pdm-sky-tint);
+    color: var(--pdm-blue-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pdm-user-result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.pdm-user-result-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pdm-ink);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 50vw;
 }
 
-.pdm-upload-progress-cancel {
-    flex-shrink: 0;
+.pdm-user-result-login {
+    font-size: 11px;
+    color: var(--pdm-graphite);
+}
+
+.pdm-allowed-users {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.pdm-user-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--pdm-sky-tint);
+    border: 1px solid rgba(0, 117, 222, 0.18);
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.pdm-user-tag .pdm-user-name {
+    color: var(--pdm-blue-text);
+    font-weight: 500;
+}
+
+.pdm-user-tag .pdm-remove-user {
+    padding: 2px;
+    color: var(--pdm-blue-text);
+}
+
+.pdm-user-tag .pdm-remove-user:hover {
+    color: var(--pdm-danger-text);
+}
+
+/* ============================================================
+   Activity Log
+   ============================================================ */
+
+.pdm-logs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.pdm-logs-toolbar .pdm-inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pdm-logs-content {
+    overflow: hidden;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.pdm-logs-content .pdm-empty-state {
+    border: 0;
+}
+
+.pdm-table-responsive {
+    overflow-x: auto;
+}
+
+.pdm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--pdm-ink);
+}
+
+.pdm-table th {
+    padding: 11px 16px;
+    background: var(--pdm-paper-soft);
+    border-bottom: 1px solid var(--pdm-line);
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pdm-graphite);
+    white-space: nowrap;
+}
+
+.pdm-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pdm-line);
+    vertical-align: middle;
+}
+
+.pdm-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pdm-table tbody tr:hover td {
+    background: var(--pdm-paper-soft);
+}
+
+.pdm-table td:first-child {
+    white-space: nowrap;
+}
+
+.pdm-log-date,
+.pdm-log-user,
+.pdm-log-type {
+    color: var(--pdm-graphite);
+}
+
+.pdm-log-action {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--pdm-paper-soft);
+    color: var(--pdm-graphite);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+}
+
+.pdm-log-action--upload,
+.pdm-log-action--create,
+.pdm-log-action--import,
+.pdm-log-action--version_created {
+    background: var(--pdm-success-tint);
+    color: var(--pdm-success-text);
+}
+
+.pdm-log-action--download,
+.pdm-log-action--export {
+    background: var(--pdm-info-tint);
+    color: var(--pdm-info-text);
+}
+
+.pdm-log-action--delete {
+    background: var(--pdm-danger-tint);
+    color: var(--pdm-danger-text);
+}
+
+.pdm-log-action--rename,
+.pdm-log-action--move {
+    background: var(--pdm-warning-tint);
+    color: var(--pdm-warning-text);
+}
+
+.pdm-log-action--preview,
+.pdm-log-action--share_created,
+.pdm-log-action--share_revoked,
+.pdm-log-action--share_access {
+    background: var(--pdm-info-tint);
+    color: var(--pdm-info-text);
+}
+
+.pdm-log-action--restore,
+.pdm-log-action--version_restored {
+    background: var(--pdm-success-tint);
+    color: var(--pdm-success-text);
+}
+
+.pdm-log-action--trash,
+.pdm-log-action--purge,
+.pdm-log-action--version_deleted {
+    background: var(--pdm-danger-tint);
+    color: var(--pdm-danger-text);
+}
+
+.pdm-log-context {
+    display: inline-block;
+    max-width: 300px;
+    padding: 3px 8px;
+    overflow: hidden;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-sm);
+    color: var(--pdm-graphite);
+    font-family: var(--pdm-font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdm-table-responsive .pdm-table {
+    min-width: 720px;
+}
+
+/* ============================================================
+   Governance screens
+   ============================================================ */
+
+.pdm-governance-wrap {
+    font-family: var(--pdm-font-sans);
+    color: var(--pdm-ink);
+}
+
+.pdm-is-hidden {
+    display: none !important;
 }
 
 .pdm-hidden {
     display: none !important;
 }
 
-.pdm-progress-bar {
-    width: 100%;
-    height: 4px;
-    background: var(--pdm-color-bg);
-    border-radius: 2px;
+.pdm-governance-wrap .pdm-section-title {
+    margin: 20px 0 6px;
+    font-size: 16px;
+}
+
+.pdm-governance-wrap .pdm-section-title:first-child {
+    margin-top: 0;
+}
+
+.pdm-governance-wrap .pdm-checkbox-label + .pdm-checkbox-label {
+    margin-top: 8px;
+}
+
+/* Groups */
+.mstv-groups-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.mstv-group-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px;
     overflow: hidden;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+    transition: border-color var(--pdm-transition);
 }
 
-.pdm-progress-bar-fill {
-    height: 100%;
-    background: var(--pdm-color-primary);
-    transition: width 0.3s ease;
+.mstv-group-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--pdm-marigold);
 }
 
-.pdm-dragging {
-    opacity: 0.5;
+.mstv-group-card:nth-child(4n + 2)::before {
+    background: var(--pdm-coral);
 }
 
-.pdm-drop-target {
-    background: var(--pdm-color-primary-light) !important;
-    border-color: var(--pdm-color-primary) !important;
+.mstv-group-card:nth-child(4n + 3)::before {
+    background: var(--pdm-sky-wash);
 }
 
-.pdm-folder-item.pdm-drop-target,
-.pdm-breadcrumb-item.pdm-drop-target {
-    box-shadow: inset 0 0 0 1px var(--pdm-color-primary);
+.mstv-group-card:nth-child(4n + 4)::before {
+    background: var(--pdm-midnight);
 }
 
-/* The WordPress desktop admin menu consumes 160px of the viewport. Moving the details
-   panel off-canvas at 1360px preserves the app's intended 1200px content threshold. */
+.mstv-group-card:hover {
+    border-color: var(--pdm-line-strong);
+}
+
+.mstv-group-name {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--pdm-ink);
+}
+
+.mstv-group-desc {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pdm-graphite);
+}
+
+.mstv-group-meta {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 10px;
+    padding: 3px 9px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--pdm-graphite);
+}
+
+.mstv-group-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mstv-group-card .pdm-btn-danger {
+    background: transparent;
+    border-color: rgba(227, 45, 20, 0.26);
+    color: var(--pdm-danger-text);
+}
+
+.mstv-group-card .pdm-btn-danger:hover:not(:disabled) {
+    background: var(--pdm-danger-tint);
+    border-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
+}
+
+.mstv-groups-list > .pdm-perm-empty,
+.mstv-reports-body > .pdm-perm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 52px 24px;
+    background: var(--pdm-paper-soft);
+    border: 1px dashed var(--pdm-line-strong);
+    border-radius: var(--pdm-radius-lg);
+    color: var(--pdm-graphite);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.mstv-groups-list > .pdm-perm-empty {
+    grid-column: 1 / -1;
+}
+
+.mstv-groups-list > .pdm-perm-empty::before,
+.mstv-reports-body > .pdm-perm-empty::before {
+    content: "";
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background-color: var(--pdm-peach);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 24px 24px;
+}
+
+.mstv-groups-list > .pdm-perm-empty {
+    position: relative;
+    padding-top: 92px;
+}
+
+.mstv-groups-list > .pdm-perm-empty::before {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Cpath d='M16 3.128a4 4 0 0 1 0 7.744'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3C/svg%3E");
+}
+
+.mstv-reports-body > .pdm-perm-empty {
+    position: relative;
+    padding-top: 92px;
+}
+
+.mstv-reports-body > .pdm-perm-empty::before {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v16a2 2 0 0 0 2 2h16'/%3E%3Cpath d='M18 17V9'/%3E%3Cpath d='M13 17V5'/%3E%3Cpath d='M8 17v-3'/%3E%3C/svg%3E");
+}
+
+/* Quotas and notifications share the governance card body. */
+.mstv-quotas-body,
+.mstv-notifications-body,
+.mstv-reports-body {
+    padding: 20px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.mstv-quotas-enable {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pdm-ink);
+}
+
+.mstv-quotas-enable input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--pdm-blue);
+}
+
+.mstv-notifications-body .mstv-quotas-enable {
+    margin-bottom: 20px;
+    background: var(--pdm-paper-soft);
+}
+
+.mstv-notifications-body .pdm-settings-section {
+    margin: 0;
+    padding: 20px 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--pdm-line);
+    border-radius: 0;
+}
+
+.mstv-notifications-body .pdm-section-title {
+    margin-top: 0;
+}
+
+.mstv-notifications-body .pdm-field-label {
+    margin-top: 18px;
+}
+
+.mstv-notif-events,
+.mstv-notif-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.mstv-notif-chips {
+    margin-top: 10px;
+}
+
+.mstv-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 6px 0 0;
+    padding: 4px 10px;
+    background: var(--pdm-sky-tint);
+    border: 1px solid rgba(0, 117, 222, 0.18);
+    border-radius: 999px;
+    color: var(--pdm-blue-text);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.mstv-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pdm-blue-text);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.mstv-chip-remove:hover {
+    background: rgba(0, 117, 222, 0.12);
+}
+
+.mstv-chip-remove:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+.mstv-group-chips {
+    margin-top: 8px;
+}
+
+/* Permissions and report tables */
+.pdm-perm-table-wrap {
+    margin: 0 0 16px;
+    overflow-x: auto;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.pdm-perm-table-wrap::-webkit-scrollbar {
+    height: 8px;
+}
+
+.pdm-perm-table-wrap::-webkit-scrollbar-thumb {
+    background: var(--pdm-line-strong);
+    border-radius: 999px;
+}
+
+.pdm-perm-table {
+    width: 100%;
+    min-width: 440px;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--pdm-ink);
+}
+
+.pdm-perm-table th {
+    padding: 10px 12px;
+    background: var(--pdm-paper-soft);
+    border-bottom: 1px solid var(--pdm-line);
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pdm-graphite);
+    white-space: nowrap;
+}
+
+.pdm-perm-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--pdm-line);
+    vertical-align: middle;
+}
+
+.pdm-perm-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pdm-perm-table tbody tr:hover td {
+    background: var(--pdm-paper-soft);
+}
+
+.pdm-perm-table td.pdm-perm-empty {
+    padding: 34px 20px;
+    text-align: center;
+    color: var(--pdm-graphite);
+    font-size: 13px;
+}
+
+.pdm-perm-principal {
+    font-weight: 600;
+    color: var(--pdm-ink);
+}
+
+.pdm-perm-type {
+    display: inline-flex;
+    margin-left: 6px;
+    padding: 2px 6px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: 999px;
+    color: var(--pdm-graphite);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pdm-perm-empty {
+    padding: 16px;
+    text-align: center;
+    color: var(--pdm-graphite);
+    font-size: 13px;
+}
+
+.pdm-perm-warning {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: var(--pdm-warning-tint);
+    border-left: 3px solid var(--pdm-warning-text);
+    border-radius: var(--pdm-radius-sm);
+    color: var(--pdm-warning-text);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.pdm-perm-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    background: var(--pdm-paper-soft);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius);
+}
+
+.pdm-perm-add-user,
+.pdm-perm-add-group {
+    flex: 1 1 240px;
+    display: flex;
+    gap: 8px;
+}
+
+.pdm-perm-add-user {
+    flex-direction: column;
+}
+
+.pdm-perm-add-group {
+    align-items: flex-start;
+}
+
+.pdm-perm-user-results {
+    max-height: 180px;
+    overflow-y: auto;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-sm);
+    box-shadow: var(--pdm-shadow-sm);
+}
+
+.pdm-perm-user-results:empty {
+    display: none;
+}
+
+.pdm-perm-user-option {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    background: none;
+    color: var(--pdm-ink);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pdm-perm-user-option:hover {
+    background: var(--pdm-paper);
+}
+
+.pdm-perm-user-option:focus-visible,
+.pdm-perm-table input[type="checkbox"]:focus-visible,
+.mstv-notif-events input:focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+    border-radius: var(--pdm-radius-sm);
+}
+
+body.pdm-admin-page .mstv-quota-mb {
+    width: 96px;
+}
+
+.pdm-governance-wrap input[type="color"],
+.pdm-settings-form input[type="color"] {
+    width: 56px;
+    height: 36px;
+    padding: 2px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-sm);
+    cursor: pointer;
+}
+
+.mstv-filter input[type="date"] {
+    max-width: 180px;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+body.pdm-admin-page .mstv-governance-footer,
+.mstv-governance-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
+    background: var(--pdm-paper);
+    border-top: 1px solid var(--pdm-line);
+}
+
+.mstv-governance-footer .pdm-btn {
+    min-height: 38px;
+    padding: 8px 16px;
+}
+
+/* Reports */
+.mstv-reports-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin: 0 0 20px;
+    padding: 18px;
+    background: var(--pdm-sky-tint);
+    border: 1px solid rgba(9, 127, 232, 0.16);
+    border-radius: var(--pdm-radius-lg);
+}
+
+.mstv-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 150px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pdm-ink);
+}
+
+.mstv-filter .pdm-select,
+.mstv-filter .pdm-input {
+    min-width: 170px;
+    background: var(--pdm-surface);
+}
+
+.mstv-reports-body {
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.mstv-reports-body .pdm-perm-table-wrap {
+    margin-bottom: 0;
+}
+
+.mstv-reports-body > .pdm-perm-empty {
+    background: var(--pdm-surface);
+    border: 1px dashed var(--pdm-line-strong);
+}
+
+.mstv-reports-body > .pdm-loading {
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-lg);
+}
+
+/* ============================================================
+   Focus
+   ============================================================ */
+
+body.pdm-admin-page :is(.pdm-wrapper, .pdm-modal, .pdm-upload-overlay, .pdm-preview-modal, .pdm-toast-container, .pdm-governance-wrap) :is(button, a[href], select, input[type="checkbox"], input[type="radio"], input[type="date"], [tabindex]):focus-visible {
+    outline: 2px solid var(--pdm-blue);
+    outline-offset: 2px;
+}
+
+body.pdm-admin-page .pdm-modal,
+body.pdm-admin-page .pdm-upload-overlay,
+body.pdm-admin-page .pdm-preview-modal {
+    z-index: 100000;
+}
+
+body.pdm-admin-page .context-menu {
+    z-index: 100001;
+}
+
+body.pdm-admin-page .pdm-toast-container {
+    z-index: 100002;
+}
+
+/* ============================================================
+   Off-canvas details drawer
+   The WordPress desktop admin menu consumes 160px of the
+   viewport. Moving the details panel off-canvas at 1360px
+   preserves the app's intended 1200px content threshold.
+   ============================================================ */
+
 @media (max-width: 1360px) {
     .pdm-details {
         position: fixed;
@@ -1304,11 +3359,11 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
         width: var(--pdm-details-width);
         max-width: 100vw;
         max-height: calc(100vh - var(--pdm-admin-bar-offset));
+        overflow: hidden;
         transform: translateX(100%);
-        transition: transform 0.3s ease;
+        transition: transform 300ms ease;
         box-shadow: var(--pdm-shadow-lg);
         z-index: 110;
-        overflow: hidden;
     }
 
     .pdm-details.open {
@@ -1320,13 +3375,15 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 }
 
+/* ============================================================
+   Off-canvas folder sidebar
+   ============================================================ */
+
 @media (max-width: 992px) {
-    /* Sidebar - compact strip at top, expandable */
     .pdm-app {
         flex-direction: column;
     }
 
-    /* Sidebar - off-canvas drawer from left */
     .pdm-sidebar {
         position: fixed;
         left: 0;
@@ -1334,14 +3391,14 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
         bottom: 0;
         width: var(--pdm-sidebar-width);
         max-width: 100vw;
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
         max-height: calc(100vh - var(--pdm-admin-bar-offset));
-        border-right: 1px solid var(--pdm-color-border);
-        border-bottom: none;
-        z-index: 100;
-        box-shadow: var(--pdm-shadow-lg);
         overflow-y: auto;
+        border-right: 1px solid var(--pdm-line);
+        border-bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 300ms ease;
+        box-shadow: var(--pdm-shadow-lg);
+        z-index: 100;
     }
 
     .pdm-sidebar.open {
@@ -1349,10 +3406,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 
     .pdm-sidebar-header {
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        padding: 14px 16px;
     }
 
     .pdm-sidebar-logo {
@@ -1361,12 +3415,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 
     .pdm-sidebar-search {
-        padding: 8px 16px;
-    }
-
-    .pdm-sidebar-search .pdm-input {
-        padding: 6px 10px;
-        font-size: 12px;
+        padding: 8px 14px;
     }
 
     .pdm-folder-tree {
@@ -1374,19 +3423,15 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 
     .pdm-folder-item {
-        padding: 6px 10px;
+        padding: 7px 10px;
     }
 
     .pdm-folder-name {
-        max-width: 140px;
+        max-width: 150px;
     }
 
     .pdm-sidebar-toggle {
-        display: flex !important;
-    }
-
-    .pdm-storage-indicator {
-        padding: 12px 16px;
+        display: inline-flex !important;
     }
 
     .pdm-toolbar .pdm-breadcrumb {
@@ -1394,6 +3439,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 }
 
+/* Thread of the app on phones */
 @media (max-width: 640px) {
     .pdm-pagination {
         flex-direction: column;
@@ -1417,12 +3463,12 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
 
 @media (max-width: 768px) {
     .pdm-content-grid {
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
         gap: 12px;
     }
 
     .pdm-item {
-        padding: 12px;
+        padding: 14px 10px 12px;
     }
 
     .pdm-item-icon {
@@ -1441,22 +3487,158 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 
     .pdm-toolbar {
-        padding: 10px 16px;
         flex-wrap: wrap;
+        padding: 10px 16px;
+    }
+
+    .pdm-breadcrumb {
+        font-size: 12px;
     }
 
     .pdm-sort-dropdown .pdm-select {
         padding: 6px 8px;
         font-size: 12px;
     }
+}
 
-    .pdm-breadcrumb {
+/* ============================================================
+   Mobile toolbar and filter popover
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .pdm-toolbar {
+        position: relative;
+        flex-wrap: wrap;
+        overflow: visible;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .pdm-toolbar-left {
+        min-width: 0;
+    }
+
+    .pdm-toolbar-right {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .pdm-page-size-control,
+    .pdm-sort-dropdown {
+        display: none;
+    }
+
+    .pdm-filters-toggle {
+        display: inline-flex !important;
+    }
+
+    .pdm-toolbar-filters {
+        position: static;
+    }
+
+    .pdm-toolbar-filters-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 12px;
+        left: 12px;
+        display: none !important;
+        flex-direction: column;
+        gap: 10px;
+        width: auto;
+        min-width: 0;
+        margin: 0;
+        padding: 12px;
+        background: var(--pdm-surface);
+        border: 1px solid var(--pdm-line);
+        border-radius: var(--pdm-radius-lg);
+        box-shadow: var(--pdm-shadow-lg);
+        z-index: 70;
+    }
+
+    .pdm-toolbar-filters-dropdown.active {
+        display: flex !important;
+    }
+
+    .pdm-toolbar-filters-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+    .pdm-toolbar-filters-label {
+        display: block;
+    }
+
+    .pdm-toolbar-filters-select,
+    .pdm-filters-sort,
+    .pdm-filters-per-page {
+        width: 100%;
+        min-height: 38px;
+    }
+
+    .pdm-view-toggle .pdm-btn {
+        width: 38px;
+        height: 34px;
+        min-height: 34px;
+    }
+
+    .pdm-content {
+        padding: 14px 12px 20px;
+    }
+}
+
+@media (min-width: 769px) {
+    .pdm-toolbar-filters {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .pdm-app .pdm-toolbar .pdm-btn-secondary:not(.pdm-sidebar-toggle):not(#pdm-export-btn) {
+        display: none;
+    }
+
+    #pdm-export-btn {
+        flex: 0 0 auto;
+        padding: 6px 10px;
+        gap: 4px;
+        min-height: 36px;
         font-size: 12px;
+        white-space: nowrap;
+    }
+
+    #pdm-upload-btn {
+        flex: 0 0 auto;
+        min-width: 0;
+        padding: 6px 10px;
+        gap: 4px;
+        min-height: 36px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    #pdm-export-btn svg,
+    #pdm-upload-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .pdm-toolbar-filters-select:focus {
+        outline: 2px solid var(--pdm-blue);
+        outline-offset: 1px;
     }
 }
 
 @media (max-width: 480px) {
     .pdm-toolbar-right {
+        width: auto;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
         gap: 4px;
     }
 
@@ -1473,254 +3655,11 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
         width: 100%;
         justify-content: space-between;
     }
-}
-
-/* ============================================
-   SMART BREADCRUMB TRUNCATION
-   ============================================ */
-
-.pdm-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    max-width: 100%;
-    overflow: hidden;
-}
-
-.pdm-breadcrumb-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--pdm-color-text-secondary);
-    text-decoration: none;
-    padding: 4px 8px;
-    border-radius: var(--pdm-radius-sm);
-    transition: var(--pdm-transition);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.pdm-breadcrumb-item.current {
-    color: var(--pdm-color-text);
-    font-weight: 500;
-}
-
-.pdm-breadcrumb-item.truncated {
-    padding: 4px;
-}
-
-.pdm-breadcrumb-separator {
-    color: var(--pdm-color-text-muted);
-    flex-shrink: 0;
-}
-
-/* ============================================
-   MOBILE TOOLBAR - FILTER DROPDOWN
-   ============================================ */
-
-.pdm-toolbar-filters {
-    position: relative;
-}
-
-.pdm-toolbar-filters-dropdown {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    box-shadow: var(--pdm-shadow-lg);
-    padding: 12px;
-    min-width: 180px;
-    z-index: 50;
-    display: none;
-    margin-top: 8px;
-}
-
-.pdm-toolbar-filters-dropdown.active {
-    display: block;
-}
-
-.pdm-toolbar-filters-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.pdm-toolbar-filters-row:last-child {
-    margin-bottom: 0;
-}
-
-.pdm-toolbar-filters-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--pdm-color-text-secondary);
-    min-width: 60px;
-}
-
-.pdm-toolbar-filters-select {
-    flex: 1;
-    padding: 8px 12px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    font-size: 13px;
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-text);
-}
-
-@media (max-width: 768px) {
-    .pdm-toolbar {
-        flex-wrap: nowrap;
-        gap: 8px;
-        padding: 10px;
-        align-items: center;
-        overflow: hidden;
-    }
-
-    .pdm-toolbar-left {
-        flex: 0 0 auto;
-        min-width: auto;
-    }
-
-    .pdm-toolbar-right {
-        flex: 1 1 auto;
-        min-width: 0;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 4px;
-    }
-
-    .pdm-page-size-control,
-    .pdm-sort-dropdown {
-        display: none;
-    }
-
-    .pdm-toolbar-filters {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        width: auto;
-        flex: 0 1 auto;
-        justify-content: flex-end;
-    }
-
-    .pdm-filters-toggle {
-        display: none !important;
-    }
-
-    .pdm-toolbar-filters-dropdown {
-        position: static;
-        display: flex !important;
-        flex-direction: row;
-        gap: 6px;
-        padding: 0;
-        margin-top: 0;
-        box-shadow: none;
-        border: none;
-        min-width: auto;
-        background: transparent;
-        width: auto;
-        flex: 0 1 auto;
-    }
-
-    .pdm-toolbar-filters-row {
-        margin-bottom: 0;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex: 0 0 auto;
-    }
-
-    .pdm-toolbar-filters-label {
-        display: none;
-    }
-
-    .pdm-toolbar-filters-select {
-        padding: 6px 28px 6px 8px;
-        font-size: 11px;
-        min-height: 36px;
-        min-width: 0;
-        flex: 0 0 auto;
-        appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 6px center;
-        background-size: 12px;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    .pdm-filters-sort {
-        width: 76px;
-    }
-
-    .pdm-filters-per-page {
-        width: 58px;
-    }
-
-    .pdm-view-toggle {
-        flex: 0 0 auto;
-    }
-
-    #pdm-export-btn,
-    #pdm-upload-btn {
-        flex: 0 0 auto;
-        padding: 6px 10px;
-        gap: 4px;
-        min-height: 36px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    #pdm-export-btn svg,
-    #pdm-upload-btn svg {
-        width: 16px;
-        height: 16px;
-    }
-
-    .pdm-toolbar-filters-select:focus {
-        outline: 2px solid var(--pdm-color-primary, #2271b1);
-        outline-offset: 1px;
-    }
-}
-
-@media (min-width: 769px) {
-    /* Hide filter dropdown toggle on desktop */
-    .pdm-toolbar-filters {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    /* Keep secondary toolbar actions compact (file manager only; never hide the
-       details-panel actions or the shared modal controls). */
-    .pdm-app .pdm-toolbar .pdm-btn-secondary:not(.pdm-sidebar-toggle):not(#pdm-export-btn) {
-        display: none;
-    }
-
-    /* Keep Upload visible without stretching the row */
-    #pdm-upload-btn {
-        flex: 0 0 auto;
-        min-width: 0;
-    }
-}
-
-@media (max-width: 480px) {
-    .pdm-toolbar-right {
-        width: auto;
-        justify-content: flex-end;
-        flex-wrap: nowrap;
-    }
-
-    .pdm-view-toggle {
-        display: none;
-    }
 
     #pdm-export-btn {
-        padding: 6px 8px;
+        width: 36px;
         min-width: 36px;
+        padding: 0;
     }
 
     #pdm-upload-btn {
@@ -1728,10 +3667,7 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 }
 
-/* ============================================
-   BREADCRUMB MOBILE TRUNCATION
-   ============================================ */
-
+/* Breadcrumb truncation */
 @media (max-width: 600px) {
     .pdm-breadcrumb {
         max-width: 200px;
@@ -1744,721 +3680,335 @@ body.toplevel_page_mikesoft-teamvault .pdm-sidebar {
     }
 }
 
-/* Touch devices */
-@media (hover: none) and (pointer: coarse) {
-    .pdm-toolbar-filters-dropdown {
-        min-width: 200px;
+/* ============================================================
+   Shared page header responsive
+   ============================================================ */
+
+@media (max-width: 1024px) {
+    body.pdm-admin-page .tv-settings-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
 
-    .pdm-toolbar-filters-select {
-        min-height: 44px;
-        padding: 10px 12px;
+    body.pdm-admin-page .tv-settings-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 4px;
+        padding: 8px 16px 8px 8px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        scroll-snap-type: x proximity;
+        /* Fade the right edge so the horizontal strip reads as scrollable. */
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
     }
 
-    .pdm-breadcrumb-item {
-        min-height: 44px;
-    }
-}
-
-.pdm-settings-wrapper {
-    padding: 20px;
-    background: var(--pdm-color-bg-secondary);
-    max-width: 800px;
-}
-
-.pdm-settings-header {
-    margin-bottom: 32px;
-}
-
-.pdm-settings-title {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 8px;
-}
-
-.pdm-settings-desc {
-    font-size: 14px;
-    color: var(--pdm-color-text-secondary);
-    margin: 0;
-}
-
-.pdm-settings-section {
-    margin-bottom: 32px;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-.pdm-settings-section:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
-
-.pdm-settings-section--danger {
-    background: var(--pdm-color-danger-light);
-    margin: 0;
-    padding: 24px;
-    border: 1px solid var(--pdm-color-danger);
-    border-radius: var(--pdm-radius-lg);
-}
-
-.pdm-section-title {
-    font-size: 16px;
-    font-weight: 600;
-    margin: 0 0 20px;
-}
-
-.pdm-field {
-    margin-bottom: 20px;
-}
-
-.pdm-field:last-child {
-    margin-bottom: 0;
-}
-
-.pdm-field-label {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    margin-bottom: 6px;
-}
-
-.pdm-field-desc {
-    font-size: 13px;
-    color: var(--pdm-color-text-secondary);
-    margin: 6px 0 12px;
-}
-
-.pdm-checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.pdm-checkbox-label input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--pdm-color-primary);
-}
-
-.pdm-checkbox-label--danger input[type="checkbox"] {
-    accent-color: var(--pdm-color-danger);
-}
-
-.pdm-settings-actions {
-    margin-top: 32px;
-    padding-top: 20px;
-    border-top: 1px solid var(--pdm-color-border);
-}
-
-.pdm-settings-info {
-    margin-top: 40px;
-    padding: 20px;
-    background: var(--pdm-color-bg);
-    border-radius: var(--pdm-radius-lg);
-}
-
-.pdm-settings-info h3 {
-    font-size: 14px;
-    font-weight: 600;
-    margin: 0 0 12px;
-}
-
-.pdm-settings-info ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 13px;
-}
-
-.pdm-settings-info li {
-    padding: 6px 0;
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-settings-info code {
-    background: var(--pdm-color-bg-secondary);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-.pdm-logs-wrapper {
-    padding: 20px;
-    background: var(--pdm-color-bg-secondary);
-}
-
-.pdm-logs-header {
-    margin-bottom: 24px;
-}
-
-.pdm-logs-title {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 8px;
-}
-
-.pdm-logs-desc {
-    font-size: 14px;
-    color: var(--pdm-color-text-secondary);
-    margin: 0;
-}
-
-.pdm-logs-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.pdm-table-responsive {
-    overflow-x: auto;
-}
-
-.pdm-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-
-.pdm-table th {
-    text-align: left;
-    padding: 12px 16px;
-    background: var(--pdm-color-bg);
-    font-weight: 600;
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-.pdm-table td {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--pdm-color-border);
-    vertical-align: top;
-}
-
-.pdm-table tr:hover td {
-    background: var(--pdm-color-bg);
-}
-
-.pdm-log-action {
-    display: inline-flex;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: capitalize;
-}
-
-.pdm-log-action--upload {
-    background: var(--pdm-color-success-light);
-    color: var(--pdm-color-success);
-}
-
-.pdm-log-action--download {
-    background: var(--pdm-color-primary-light);
-    color: var(--pdm-color-primary);
-}
-
-.pdm-log-action--delete {
-    background: var(--pdm-color-danger-light);
-    color: var(--pdm-color-danger);
-}
-
-.pdm-log-action--rename,
-.pdm-log-action--move {
-    background: var(--pdm-color-warning-light);
-    color: var(--pdm-color-warning);
-}
-
-.pdm-log-action--create {
-    background: var(--pdm-color-success-light);
-    color: var(--pdm-color-success);
-}
-
-.pdm-log-context {
-    font-size: 12px;
-    font-family: var(--pdm-font-mono);
-    background: var(--pdm-color-bg);
-    padding: 4px 8px;
-    border-radius: 4px;
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    display: inline-block;
-}
-
-.context-menu {
-    position: fixed;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    box-shadow: var(--pdm-shadow-lg);
-    min-width: 160px;
-    z-index: 1000;
-    padding: 4px;
-}
-
-.context-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
-    color: var(--pdm-color-text);
-    cursor: pointer;
-    border-radius: var(--pdm-radius-sm);
-    transition: var(--pdm-transition);
-}
-
-.context-menu-item:hover {
-    background: var(--pdm-color-bg);
-}
-
-.context-menu-item--danger {
-    color: var(--pdm-color-danger);
-}
-
-.context-menu-divider {
-    height: 1px;
-    background: var(--pdm-color-border);
-    margin: 4px 0;
-}
-
-.pdm-move-tree {
-    max-height: 300px;
-    overflow-y: auto;
-}
-
-.pdm-move-item {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    cursor: pointer;
-    border-radius: var(--pdm-radius);
-    transition: var(--pdm-transition);
-    gap: 8px;
-}
-
-.pdm-move-item:hover {
-    background: var(--pdm-color-bg);
-}
-
-.pdm-move-item.current {
-    opacity: 0.5;
-    pointer-events: none;
-}
-
-.pdm-move-item.active {
-    background: var(--pdm-color-primary-light);
-    color: var(--pdm-color-primary);
-    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);
-}
-
-.pdm-move-item.active svg {
-    color: var(--pdm-color-primary);
-}
-
-.pdm-storage-indicator {
-    padding: 16px;
-    border-top: 1px solid var(--pdm-color-border);
-    margin-top: auto;
-    flex-shrink: 0;
-}
-
-.pdm-storage-title {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--pdm-color-text-muted);
-    margin-bottom: 12px;
-}
-
-.pdm-storage-stats {
-    display: block;
-    font-size: 12px;
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-storage-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    text-align: center;
-}
-
-.pdm-storage-stat-value {
-    font-weight: 600;
-    color: var(--pdm-color-text);
-}
-
-.pdm-storage-stat-label {
-    font-size: 10px;
-    color: var(--pdm-color-text-muted);
-}
-
-.pdm-user-whitelist-field {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--pdm-color-border);
-}
-
-.pdm-user-search {
-    position: relative;
-    margin-bottom: 12px;
-}
-
-.pdm-user-results {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    box-shadow: var(--pdm-shadow-lg);
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 100;
-    display: none;
-}
-
-.pdm-user-results.active {
-    display: block;
-}
-
-.pdm-user-result {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: var(--pdm-transition);
-}
-
-.pdm-user-result:hover {
-    background: var(--pdm-color-bg);
-}
-
-.pdm-user-result-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--pdm-color-primary-light);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--pdm-color-primary);
-}
-
-.pdm-user-result-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.pdm-user-result-name {
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.pdm-user-result-login {
-    font-size: 11px;
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-allowed-users {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.pdm-user-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    background: var(--pdm-color-primary-light);
-    border-radius: var(--pdm-radius);
-    font-size: 12px;
-}
-
-.pdm-user-tag .pdm-user-name {
-    color: var(--pdm-color-primary);
-    font-weight: 500;
-}
-
-.pdm-user-tag .pdm-remove-user {
-    padding: 2px;
-    color: var(--pdm-color-primary);
-}
-
-.pdm-user-tag .pdm-remove-user:hover {
-    color: var(--pdm-color-danger);
-}
-
-.pdm-notice {
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    border-radius: var(--pdm-radius);
-    font-size: 14px;
-}
-
-.pdm-notice-success {
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-.pdm-notice-error {
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
-
-/* ============================================
-   MOBILE BACKDROP OVERLAY
-   ============================================ */
-
-.pdm-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 90;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-.pdm-backdrop.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* ============================================
-   BODY SCROLL LOCK
-   ============================================ */
-
-body.pdm-no-scroll {
-    overflow: hidden;
-}
-
-/* ============================================
-   FOCUS VISIBLE STATES
-   ============================================ */
-
-.pdm-btn:focus-visible,
-.pdm-input:focus-visible,
-.pdm-select:focus-visible,
-.pdm-textarea:focus-visible,
-.pdm-folder-item:focus-visible,
-.pdm-item:focus-visible,
-.pdm-list-item:focus-visible {
-    outline: 2px solid var(--pdm-color-primary);
-    outline-offset: 2px;
-}
-
-.pdm-sidebar-search .pdm-input:focus-visible {
-    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
-}
-
-/* ============================================
-   REDUCED MOTION PREFERENCES
-   ============================================ */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    body.pdm-admin-page .tv-settings-nav::-webkit-scrollbar {
+        display: none;
     }
 
-    .pdm-toast {
-        animation: none;
-    }
-
-    .pdm-spinner {
-        animation: none;
-        border-top-color: var(--pdm-color-primary);
+    body.pdm-admin-page .tv-settings-nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        scroll-snap-align: start;
     }
 }
 
-/* ============================================
-   HIGH CONTRAST MODE
-   ============================================ */
-
-@media (prefers-contrast: high) {
-    :root {
-        --pdm-color-text-muted: #1e293b;
-        --pdm-color-border: #64748b;
+@media (max-width: 782px) {
+    body.pdm-admin-page .pdm-settings-wrapper,
+    body.pdm-admin-page .pdm-logs-wrapper,
+    body.pdm-admin-page .pdm-governance-wrap {
+        min-height: calc(100dvh - var(--pdm-admin-bar-offset));
     }
 
-    .pdm-btn-secondary {
-        border-width: 2px;
+    body.pdm-admin-page .pdm-settings-wrapper > *,
+    body.pdm-admin-page .pdm-logs-wrapper > *,
+    body.pdm-admin-page .pdm-governance-wrap > * {
+        max-width: 100%;
+    }
+
+    body.pdm-admin-page .tv-page-title,
+    body.pdm-admin-page .pdm-settings-title,
+    body.pdm-admin-page .pdm-logs-title,
+    body.pdm-admin-page .mstv-governance-title {
+        font-size: 34px;
+    }
+
+    body.pdm-admin-page .tv-page-lede,
+    body.pdm-admin-page .pdm-settings-desc,
+    body.pdm-admin-page .pdm-logs-desc,
+    body.pdm-admin-page .mstv-governance-subtitle {
+        font-size: 16px;
+    }
+
+    /* The log table is taller than a phone screen, so its scrollbar sits out of
+       reach. Drop the low-value columns instead of scrolling sideways. */
+    body.pdm-admin-page .pdm-logs-content .pdm-table-responsive .pdm-table {
+        min-width: 0;
+    }
+
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(4),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(4),
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(6),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(6) {
+        display: none;
+    }
+
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:first-child {
+        white-space: normal;
     }
 }
 
-/* ============================================
-   SAFE AREA INSETS (NOTCHED DEVICES)
-   ============================================ */
+@media (max-width: 600px) {
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(5),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(5) {
+        display: none;
+    }
+}
 
-@supports (padding: max(0px)) {
-    .pdm-sidebar {
-        padding-left: max(0px, env(safe-area-inset-left));
+@media (max-width: 600px) {
+    body.pdm-admin-page .tv-page-header,
+    body.pdm-admin-page .pdm-settings-header,
+    body.pdm-admin-page .pdm-logs-header,
+    body.pdm-admin-page .mstv-governance-header {
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
     }
 
-    .pdm-details {
-        padding-right: max(0px, env(safe-area-inset-right));
+    body.pdm-admin-page .tv-page-title,
+    body.pdm-admin-page .pdm-settings-title,
+    body.pdm-admin-page .pdm-logs-title,
+    body.pdm-admin-page .mstv-governance-title {
+        font-size: 30px;
+        letter-spacing: -0.028em;
+    }
+
+    body.pdm-admin-page .tv-page-lede,
+    body.pdm-admin-page .pdm-settings-desc,
+    body.pdm-admin-page .pdm-logs-desc,
+    body.pdm-admin-page .mstv-governance-subtitle {
+        font-size: 15px;
+    }
+
+    body.pdm-admin-page .tv-page-actions {
+        width: 100%;
+    }
+
+    body.pdm-admin-page .tv-page-actions .pdm-btn {
+        width: 100%;
+    }
+
+    body.pdm-admin-page .tv-card,
+    .pdm-settings-section,
+    .pdm-settings-info,
+    .mstv-quotas-body,
+    .mstv-notifications-body {
+        padding: 18px;
+    }
+
+    .mstv-groups-list {
+        grid-template-columns: 1fr;
+    }
+
+    .mstv-reports-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mstv-filter,
+    .mstv-filter .pdm-select,
+    .mstv-filter .pdm-input,
+    .mstv-reports-filters .pdm-btn {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .pdm-perm-add {
+        flex-direction: column;
+    }
+
+    .pdm-perm-add-user,
+    .pdm-perm-add-group {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .pdm-perm-table-wrap:has(.pdm-perm-empty) {
+        overflow-x: hidden;
+    }
+
+    .pdm-perm-table-wrap:has(.pdm-perm-empty) .pdm-perm-table {
+        min-width: 0;
+    }
+
+    .mstv-governance-footer .pdm-btn,
+    .pdm-settings-actions input[type="submit"] {
+        width: 100%;
+    }
+
+    .pdm-settings-actions {
+        justify-content: stretch;
+    }
+
+    .pdm-logs-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .pdm-logs-toolbar .pdm-inline-form {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .pdm-inline-form .pdm-select {
+        flex: 1 1 90px;
+    }
+
+    .pdm-pagination {
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .pdm-pagination-controls {
+        justify-content: space-between;
+    }
+
+    .pdm-upload-dropzone {
+        padding: 36px 22px;
+    }
+
+    .pdm-upload-text {
+        font-size: 18px;
+    }
+
+    .pdm-empty-state {
+        padding: 44px 18px;
+    }
+
+    #pdm-export-btn {
+        width: 36px;
+        min-width: 36px;
+        padding: 0;
+    }
+
+    #pdm-export-btn span {
+        display: inline;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
     }
 
     .pdm-toolbar {
-        padding-top: max(12px, env(safe-area-inset-top));
-    }
-
-    .pdm-toast-container {
-        bottom: max(20px, env(safe-area-inset-bottom));
-        right: max(20px, env(safe-area-inset-right));
-    }
-}
-
-/* ============================================
-   IMPROVED MOBILE RESPONSIVENESS
-   ============================================ */
-
-@media (max-width: 992px) {
-    .pdm-backdrop {
-        display: block;
-    }
-
-    .pdm-sidebar {
-        box-shadow: var(--pdm-shadow-lg);
-        z-index: 100;
-    }
-
-    .pdm-details {
-        box-shadow: var(--pdm-shadow-lg);
-        z-index: 110;
-    }
-
-    .pdm-modal-content {
-        max-width: calc(100vw - 32px);
-        margin: 16px;
-    }
-
-    .pdm-preview-container {
-        padding: 0;
-    }
-}
-
-@media (max-width: 768px) {
-    .pdm-content {
-        padding: 16px;
-    }
-
-    .pdm-item-icon {
-        width: 56px;
-        height: 56px;
-    }
-
-    .pdm-item-icon svg {
-        width: 40px;
-        height: 40px;
-    }
-
-    .pdm-details-header {
-        padding: 16px;
-    }
-
-    .pdm-details-body {
-        padding: 16px;
-    }
-
-    .pdm-details-actions {
-        padding: 16px;
+        gap: 6px;
     }
 }
 
 @media (max-width: 480px) {
-    .pdm-toolbar {
-        padding: 10px 12px;
-        gap: 8px;
-        flex-wrap: nowrap;
+    .pdm-content-grid {
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 10px;
     }
 
-    .pdm-toolbar-left {
-        flex-wrap: nowrap;
+    .pdm-content {
+        padding: 12px 10px 18px;
+    }
+
+    body.pdm-admin-page .mstv-quota-mb {
+        width: 72px;
+    }
+
+    body.pdm-admin-page .tv-page-title,
+    body.pdm-admin-page .pdm-settings-title,
+    body.pdm-admin-page .pdm-logs-title,
+    body.pdm-admin-page .mstv-governance-title {
+        font-size: 28px;
+    }
+}
+
+/* ============================================================
+   Compact desktop toolbar
+   ============================================================ */
+
+@media (min-width: 769px) and (max-width: 1460px) {
+    .pdm-toolbar {
+        padding: 10px 16px;
         gap: 8px;
     }
 
     .pdm-toolbar-right {
-        flex-wrap: nowrap;
         gap: 6px;
     }
 
-    .pdm-content {
-        padding: 12px;
+    .pdm-breadcrumb {
+        display: none;
     }
 
-    .pdm-modal-content {
-        margin: 8px;
-        max-width: calc(100vw - 16px);
-        max-height: calc(100vh - 16px);
+    .pdm-toolbar-filters {
+        display: none;
     }
 
-    .pdm-modal-header {
-        padding: 12px 16px;
-    }
-
-    .pdm-modal-body {
-        padding: 16px;
-    }
-
-    .pdm-modal-footer {
-        padding: 12px 16px;
-        flex-wrap: wrap;
-    }
-
-    .pdm-preview-content {
-        width: 100vw;
-        height: 100vh;
-    }
-
-    .pdm-details-actions .pdm-btn {
-        flex: 1 1 100%;
+    .pdm-page-size-control .pdm-toolbar-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
     }
 }
 
-/* ============================================
-   TOUCH TARGETS (MIN 44x44px FOR MOBILE)
-   ============================================ */
+@media (min-width: 1024px) and (max-width: 1460px) {
+    .pdm-page-size-control .pdm-toolbar-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        clip: auto;
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+/* ============================================================
+   Touch targets
+   ============================================================ */
 
 @media (hover: none) and (pointer: coarse) {
     .pdm-btn {
         min-height: 44px;
-        padding: 12px 16px;
+        padding: 10px 16px;
     }
 
     .pdm-btn-icon {
+        width: 44px;
+        height: 44px;
         min-width: 44px;
         min-height: 44px;
-        padding: 12px;
+        padding: 0;
     }
 
     .pdm-folder-item {
         min-height: 44px;
-        padding: 12px;
+        padding: 10px 12px;
     }
 
     .pdm-list-item {
@@ -2495,11 +4045,190 @@ body.pdm-no-scroll {
     .pdm-export-folder-option {
         min-height: 44px;
     }
+
+    .pdm-toolbar-filters-dropdown {
+        min-width: 200px;
+    }
+
+    .pdm-toolbar-filters-select {
+        min-height: 44px;
+        padding: 10px 12px;
+    }
+
+    .pdm-breadcrumb-item {
+        min-height: 44px;
+    }
+
+    .pdm-view-toggle .pdm-btn {
+        width: 44px;
+        height: 40px;
+        min-height: 40px;
+    }
 }
 
-/* ============================================
-   PRINT STYLES
-   ============================================ */
+/* ============================================================
+   Safe areas
+   ============================================================ */
+
+@supports (padding: max(0px)) {
+    .pdm-sidebar {
+        padding-left: max(0px, env(safe-area-inset-left));
+    }
+
+    .pdm-details {
+        padding-right: max(0px, env(safe-area-inset-right));
+    }
+
+    .pdm-toolbar {
+        padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    .pdm-toast-container {
+        right: max(20px, env(safe-area-inset-right));
+        bottom: max(20px, env(safe-area-inset-bottom));
+    }
+}
+
+/* ============================================================
+   Responsive modal and preview
+   ============================================================ */
+
+@media (max-width: 992px) {
+    .pdm-backdrop {
+        display: block;
+    }
+
+    .pdm-sidebar {
+        box-shadow: var(--pdm-shadow-lg);
+        z-index: 100;
+    }
+
+    .pdm-details {
+        box-shadow: var(--pdm-shadow-lg);
+        z-index: 110;
+    }
+
+    .pdm-modal-content {
+        max-width: calc(100vw - 32px);
+        margin: 16px;
+    }
+
+    .pdm-preview-container {
+        padding: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .pdm-content {
+        padding: 14px 12px 20px;
+    }
+
+    .pdm-item-icon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .pdm-item-icon svg {
+        width: 38px;
+        height: 38px;
+    }
+
+    .pdm-details-header,
+    .pdm-details-body,
+    .pdm-details-actions {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pdm-toolbar {
+        padding: 10px 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .pdm-toolbar-left {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .pdm-toolbar-right {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .pdm-content {
+        padding: 12px;
+    }
+
+    .pdm-modal-content {
+        max-width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        margin: 8px;
+    }
+
+    .pdm-modal-header {
+        padding: 12px 16px;
+    }
+
+    .pdm-modal-body {
+        padding: 16px;
+    }
+
+    .pdm-modal-footer {
+        padding: 12px 16px;
+    }
+
+    .pdm-preview-content {
+        width: 100vw;
+        height: 100vh;
+    }
+
+    .pdm-details-actions .pdm-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* ============================================================
+   Motion and contrast preferences
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .pdm-toast {
+        animation: none;
+    }
+
+    .pdm-spinner {
+        animation: none;
+        border-top-color: var(--pdm-blue);
+    }
+}
+
+@media (prefers-contrast: high) {
+    :root {
+        --pdm-graphite: #221f1c;
+        --pdm-stone: #221f1c;
+        --pdm-line: #6b625b;
+        --pdm-line-strong: #3d3833;
+    }
+
+    .pdm-btn-secondary {
+        border-width: 2px;
+    }
+}
+
+/* ============================================================
+   Print
+   ============================================================ */
 
 @media print {
     .pdm-sidebar,
@@ -2508,7 +4237,10 @@ body.pdm-no-scroll {
     .pdm-upload-overlay,
     .pdm-modal,
     .pdm-toast-container,
-    .pdm-preview-modal {
+    .pdm-preview-modal,
+    body.pdm-admin-page .tv-settings-nav,
+    body.pdm-admin-page .tv-page-actions,
+    .pdm-logs-toolbar {
         display: none !important;
     }
 
@@ -2524,1077 +4256,103 @@ body.pdm-no-scroll {
     .pdm-list-item {
         break-inside: avoid;
     }
+
+    body.pdm-admin-page,
+    body.pdm-admin-page .pdm-settings-wrapper,
+    body.pdm-admin-page .pdm-logs-wrapper,
+    body.pdm-admin-page .pdm-governance-wrap {
+        background: #ffffff;
+    }
 }
 
 /* ============================================================
-   Governance suite: groups page + folder permissions modal
+   Smooth anchor navigation for the settings side nav
    ============================================================ */
 
-.pdm-is-hidden {
-    display: none !important;
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
 
-.pdm-governance-wrap {
-    font-family: var(--pdm-font-sans);
-    color: var(--pdm-color-text);
-}
+/* ============================================================
+   Trash, import and share surfaces
+   ============================================================ */
 
-.mstv-governance-header {
+body.pdm-admin-page .mstv-governance-actions {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin: 16px 0 24px;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
-.mstv-governance-title {
-    margin: 0 0 4px;
-    font-size: 22px;
-    font-weight: 600;
-}
-
-.mstv-governance-subtitle {
-    margin: 0;
-    max-width: 640px;
-    color: var(--pdm-color-text-secondary);
-}
-
-.mstv-groups-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-}
-
-.mstv-group-card {
+body.pdm-admin-page .pdm-table-actions {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+body.pdm-admin-page .pdm-table-pagination {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-}
-
-.mstv-group-name {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.mstv-group-desc {
-    margin-top: 4px;
-    color: var(--pdm-color-text-secondary);
-    font-size: 13px;
-}
-
-.mstv-group-meta {
-    margin-top: 8px;
-    color: var(--pdm-color-text-secondary);
-    font-size: 12px;
-}
-
-.mstv-group-card-actions {
-    display: flex;
-    gap: 8px;
-}
-
-.mstv-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    margin: 4px 6px 0 0;
-    background: var(--pdm-color-bg);
-    border-radius: 999px;
-    font-size: 13px;
-}
-
-.mstv-chip-remove {
-    border: 0;
-    background: none;
-    cursor: pointer;
-    font-size: 16px;
-    line-height: 1;
-    color: var(--pdm-color-text-secondary);
-}
-
-.mstv-group-chips {
-    margin-top: 8px;
-}
-
-.pdm-perm-table-wrap {
-    overflow-x: auto;
-    margin: 12px 0;
-}
-
-.pdm-perm-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-
-.pdm-perm-table th,
-.pdm-perm-table td {
-    padding: 8px;
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-.pdm-perm-table thead th {
-    text-align: left;
-    color: var(--pdm-color-text-secondary);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.pdm-perm-principal {
-    font-weight: 600;
-}
-
-.pdm-perm-type {
-    color: var(--pdm-color-text-secondary);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .03em;
-}
-
-.pdm-perm-empty {
-    padding: 16px;
-    text-align: center;
-    color: var(--pdm-color-text-secondary);
-}
-
-.pdm-perm-warning {
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    border-radius: 6px;
-    border-left: 3px solid var(--pdm-color-warning);
-    background: var(--pdm-color-warning-light);
-    color: var(--pdm-color-warning);
-    font-size: 13px;
-    line-height: 1.4;
-}
-
-.pdm-perm-add {
-    display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--pdm-color-border);
+    margin-top: 16px;
 }
 
-.pdm-perm-add-user,
-.pdm-perm-add-group {
-    flex: 1 1 220px;
-    display: flex;
-    gap: 8px;
-}
-
-/* Group picker is a select + button on one row. */
-.pdm-perm-add-group {
-    align-items: flex-start;
-}
-
-/* User search results flow inline below the input (column) instead of an absolutely
-   positioned overlay, so they are never clipped inside a scrollable modal body. */
-.pdm-perm-add-user {
-    flex-direction: column;
-}
-
-.pdm-perm-user-results {
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius-sm);
-    max-height: 180px;
-    overflow-y: auto;
-    box-shadow: var(--pdm-shadow-sm);
-}
-
-.pdm-perm-user-results:empty {
-    display: none;
-}
-
-.pdm-perm-user-option {
+body.pdm-admin-page .pdm-file-field {
     display: block;
     width: 100%;
-    text-align: left;
-    padding: 8px 12px;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    color: var(--pdm-color-text);
+    max-width: 520px;
+    padding: 10px 12px;
+    border: 1px dashed var(--pdm-line-strong);
+    border-radius: var(--pdm-radius);
+    background: var(--pdm-paper-soft);
+    color: var(--pdm-ink);
+    font-family: var(--pdm-font-sans);
+    font-size: 13px;
 }
 
-.pdm-perm-user-option:hover {
-    background: var(--pdm-color-bg);
+body.pdm-admin-page .pdm-file-field:focus {
+    outline: none;
+    border-color: var(--pdm-blue);
+    border-style: solid;
+    box-shadow: 0 0 0 3px var(--pdm-sky-tint);
 }
 
-.pdm-perm-user-option:focus-visible,
-.mstv-chip-remove:focus-visible,
-.pdm-perm-table input[type="checkbox"]:focus-visible,
-.mstv-notif-events input:focus-visible {
-    outline: 2px solid var(--pdm-color-primary);
-    outline-offset: 2px;
+body.pdm-admin-page .pdm-file-field::file-selector-button {
+    margin-right: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius-sm);
-}
-
-/* Scroll affordance for wide governance tables on narrow screens. */
-.pdm-perm-table-wrap::-webkit-scrollbar {
-    height: 8px;
-}
-
-.pdm-perm-table-wrap::-webkit-scrollbar-thumb {
-    background: var(--pdm-color-border);
-    border-radius: 999px;
-}
-
-.mstv-quota-mb {
-    width: 100px;
-}
-
-.pdm-governance-wrap input[type="color"],
-.pdm-settings-form input[type="color"] {
-    width: 56px;
-    height: 36px;
-    padding: 2px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius-sm);
-    background: var(--pdm-color-bg-secondary);
+    background: var(--pdm-surface);
+    color: var(--pdm-ink);
+    font-weight: 500;
     cursor: pointer;
 }
 
-.mstv-filter input[type="date"] {
-    max-width: 180px;
-}
-
-input[type="date"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-}
-
-/* ---- Governance responsive behavior ---- */
-@media (max-width: 782px) {
-    .mstv-groups-list {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .mstv-groups-list {
-        grid-template-columns: 1fr;
-    }
-
-    .mstv-reports-filters {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .mstv-reports-filters .pdm-btn,
-    .mstv-filter,
-    .mstv-filter input[type="date"] {
-        width: 100%;
-        max-width: none;
-    }
-
-    .pdm-perm-add {
-        flex-direction: column;
-    }
-
-    .pdm-perm-add-user,
-    .pdm-perm-add-group {
-        flex: 1 1 100%;
-    }
-
-    .mstv-governance-title {
-        font-size: 20px;
-    }
-}
-
-@media (max-width: 480px) {
-    .mstv-quota-mb {
-        width: 72px;
-    }
-}
-
-.mstv-quotas-enable {
-    display: inline-flex;
+body.pdm-admin-page .pdm-search-row {
+    display: flex;
     align-items: center;
     gap: 8px;
-    margin: 8px 0 16px;
+    max-width: 520px;
 }
 
-/* Space out stacked checkbox rows (e.g. notification events/groups), which sit as
-   direct siblings here rather than each wrapped in its own .pdm-field. */
-.mstv-notif-events,
-.mstv-notif-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 8px;
-}
-
-.pdm-governance-wrap .pdm-checkbox-label + .pdm-checkbox-label {
-    margin-top: 10px;
-}
-
-.pdm-governance-wrap .pdm-section-title {
-    font-size: 14px;
-    font-weight: 600;
-    margin: 20px 0 4px;
-}
-
-.mstv-governance-footer {
-    margin-top: 16px;
-    display: flex;
-    justify-content: flex-end;
-}
-
-.mstv-reports-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px;
-    margin: 16px 0 20px;
-    padding: 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-}
-
-.mstv-filter {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--pdm-color-text-secondary);
-}
-
-/* ============================================================
-   DESIGN SYSTEM · unified style for every TeamVault screen
-   Single shared layer for the page canvas, headers, typography,
-   controls, tables, panels and empty states. It normalises the
-   earlier component rules and is the place to tune the visual
-   language for File Manager, Settings, Activity Log and the
-   governance screens at once.
-   ============================================================ */
-
-/* ---- Page canvas -------------------------------------------- */
-
-body.pdm-admin-page {
-    background: var(--pdm-color-bg);
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .pdm-settings-wrapper,
-body.pdm-admin-page .pdm-logs-wrapper,
-body.pdm-admin-page .pdm-governance-wrap {
-    box-sizing: border-box;
-    margin: 0 0 0 calc(-1 * var(--pdm-admin-content-pad));
-    padding: var(--pdm-page-pad-y) var(--pdm-page-pad-x) calc(var(--pdm-page-pad-y) + 24px);
-    background: var(--pdm-color-bg-secondary);
-    min-height: calc(100vh - var(--pdm-admin-bar-offset));
-}
-
-body.pdm-admin-page .pdm-wrapper {
-    margin-left: calc(-1 * var(--pdm-admin-content-pad));
-}
-
-body.pdm-admin-page .pdm-settings-wrapper {
-    max-width: none;
-}
-
-/* Readable single column for the settings form. */
-body.pdm-admin-page .pdm-settings-wrapper > * {
-    max-width: var(--pdm-content-max);
-    margin-left: auto;
-    margin-right: auto;
-}
-
-body.pdm-admin-page .pdm-governance-wrap > * {
-    max-width: 1120px;
-}
-
-/* ---- Shared page headers ------------------------------------ */
-
-body.pdm-admin-page .mstv-governance-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: 0 0 24px;
-    padding: 0 0 20px;
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-body.pdm-admin-page .mstv-governance-header > div {
+body.pdm-admin-page .pdm-search-row .pdm-input {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-body.pdm-admin-page .mstv-governance-header .pdm-btn {
-    flex-shrink: 0;
+body.pdm-admin-page .mstv-folder-select {
+    min-width: 260px;
+    max-width: 420px;
 }
 
-body.pdm-admin-page .pdm-settings-header,
-body.pdm-admin-page .pdm-logs-header {
-    margin-top: 0;
-    margin-bottom: 26px;
-    padding: 0 0 20px;
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-body.pdm-admin-page .mstv-governance-title,
-body.pdm-admin-page .pdm-settings-title,
-body.pdm-admin-page .pdm-logs-title {
-    margin: 0 0 6px;
-    font-size: 24px;
-    line-height: 1.25;
-    font-weight: 600;
-    letter-spacing: -0.012em;
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .mstv-governance-subtitle,
-body.pdm-admin-page .pdm-settings-desc,
-body.pdm-admin-page .pdm-logs-desc {
-    margin: 0;
-    max-width: 680px;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--pdm-color-text-secondary);
-}
-
-/* ---- Buttons ------------------------------------------------ */
-
-body.pdm-admin-page .pdm-btn {
-    min-height: 36px;
-    padding: 8px 14px;
-    border: 1px solid transparent;
-    border-radius: var(--pdm-radius);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    gap: 7px;
-    box-shadow: none;
-    text-shadow: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-body.pdm-admin-page .pdm-btn svg {
-    flex-shrink: 0;
-}
-
-body.pdm-admin-page .pdm-btn-primary {
-    background: var(--pdm-color-primary);
-    border-color: var(--pdm-color-primary);
-    color: #ffffff;
-}
-
-body.pdm-admin-page .pdm-btn-primary:hover:not(:disabled) {
-    background: var(--pdm-color-primary-hover);
-    border-color: var(--pdm-color-primary-hover);
-}
-
-body.pdm-admin-page .pdm-btn-secondary {
-    background: var(--pdm-color-bg-secondary);
-    border-color: var(--pdm-color-border);
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .pdm-btn-secondary:hover:not(:disabled) {
-    background: var(--pdm-color-bg);
-    border-color: var(--pdm-color-border-strong);
-}
-
-body.pdm-admin-page .pdm-btn-ghost {
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-btn-ghost:hover:not(:disabled) {
-    background: #eef2f7;
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .pdm-btn-danger {
-    background: var(--pdm-color-danger);
-    border-color: var(--pdm-color-danger);
-    color: #ffffff;
-}
-
-body.pdm-admin-page .pdm-btn-danger:hover:not(:disabled) {
-    background: #dc2626;
-    border-color: #dc2626;
-}
-
-body.pdm-admin-page .pdm-btn-icon {
-    width: 36px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0;
-}
-
-body.pdm-admin-page .pdm-btn-sm {
-    min-height: 30px;
-    padding: 5px 10px;
-    font-size: 12px;
-}
-
-body.pdm-admin-page .pdm-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* ---- Form controls ------------------------------------------ */
-
-body.pdm-admin-page .pdm-input,
-body.pdm-admin-page .pdm-select,
-body.pdm-admin-page .pdm-textarea {
-    min-height: 36px;
-    padding: 8px 12px;
-    border: 1px solid var(--pdm-color-border);
-    border-radius: var(--pdm-radius);
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-text);
-    font-family: var(--pdm-font-sans);
-    font-size: 13px;
-    line-height: 1.4;
-    box-shadow: none;
-}
-
-body.pdm-admin-page .pdm-input:hover,
-body.pdm-admin-page .pdm-select:hover,
-body.pdm-admin-page .pdm-textarea:hover {
-    border-color: var(--pdm-color-border-strong);
-}
-
-body.pdm-admin-page .pdm-input:focus,
-body.pdm-admin-page .pdm-select:focus,
-body.pdm-admin-page .pdm-textarea:focus {
-    outline: none;
-    border-color: var(--pdm-color-primary);
-    box-shadow: 0 0 0 3px var(--pdm-color-primary-light);
-}
-
-body.pdm-admin-page .pdm-select {
-    padding-right: 30px;
-}
-
-body.pdm-admin-page .pdm-textarea {
-    min-height: 90px;
-}
-
-body.pdm-admin-page .pdm-field {
-    margin-bottom: 22px;
-}
-
-body.pdm-admin-page .pdm-field-label {
-    margin-bottom: 6px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-body.pdm-admin-page .pdm-field-desc {
-    margin: 6px 0 10px;
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-checkbox-label {
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-body.pdm-admin-page .pdm-checkbox-label input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    accent-color: var(--pdm-color-primary);
-}
-
-body.pdm-admin-page .pdm-checkbox-label--danger input[type="checkbox"] {
-    accent-color: var(--pdm-color-danger);
-}
-
-body.pdm-admin-page .pdm-section-title {
-    margin: 0 0 14px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0;
-    color: var(--pdm-color-text);
-}
-
-/* ---- File Manager shell ------------------------------------- */
-
-body.pdm-admin-page .pdm-sidebar-header {
-    padding: 17px 16px 13px;
-}
-
-body.pdm-admin-page .pdm-sidebar-logo {
-    height: 34px;
-}
-
-body.pdm-admin-page .pdm-sidebar-search {
-    padding: 12px 14px;
-}
-
-body.pdm-admin-page .pdm-sidebar-search .pdm-input {
-    height: 36px;
-}
-
-body.pdm-admin-page .pdm-folder-tree {
-    padding: 6px 10px 12px;
-}
-
-body.pdm-admin-page .pdm-folder-item {
-    min-height: 34px;
-    padding: 7px 10px;
-    border-radius: var(--pdm-radius);
-    gap: 8px;
-    font-size: 13px;
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-folder-item:hover {
-    background: #f1f5f9;
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .pdm-folder-item.active {
-    background: var(--pdm-color-primary-soft);
-    color: var(--pdm-color-primary);
-    font-weight: 500;
-}
-
-body.pdm-admin-page .pdm-folder-item svg {
-    flex-shrink: 0;
-}
-
-body.pdm-admin-page .pdm-storage-indicator {
-    padding: 16px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-}
-
-body.pdm-admin-page .pdm-storage-title {
-    margin-bottom: 10px;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-storage-stat-value {
-    font-size: 15px;
-}
-
-body.pdm-admin-page .pdm-storage-stat-label {
-    font-size: 11px;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-toolbar {
-    padding: 10px 20px;
-    gap: 12px;
-}
-
-body.pdm-admin-page .pdm-breadcrumb {
-    font-size: 13px;
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-breadcrumb-item {
-    padding: 5px 8px;
-}
-
-body.pdm-admin-page .pdm-toolbar-label {
-    font-size: 12px;
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-view-toggle {
-    padding: 3px;
-    gap: 2px;
-    background: #eef2f7;
-    border-radius: var(--pdm-radius);
-}
-
-body.pdm-admin-page .pdm-view-toggle .pdm-btn {
-    width: 34px;
-    height: 30px;
-    min-height: 30px;
-    padding: 0;
-    border-radius: 6px;
-    color: var(--pdm-color-text-secondary);
-}
-
-body.pdm-admin-page .pdm-view-toggle .pdm-btn:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.7);
-    color: var(--pdm-color-text);
-}
-
-body.pdm-admin-page .pdm-view-toggle .pdm-btn.active {
-    background: var(--pdm-color-bg-secondary);
-    color: var(--pdm-color-primary);
-    box-shadow: var(--pdm-shadow-sm);
-}
-
-body.pdm-admin-page .pdm-content {
-    padding: 20px 20px 24px;
-}
-
-body.pdm-admin-page .pdm-content-grid {
-    gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-}
-
-body.pdm-admin-page .pdm-item {
-    padding: 16px 12px 14px;
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .pdm-item:hover {
-    border-color: var(--pdm-color-border-strong);
-    box-shadow: var(--pdm-shadow);
-}
-
-body.pdm-admin-page .pdm-item.selected {
-    background: var(--pdm-color-primary-soft);
-    border-color: var(--pdm-color-primary);
-    box-shadow: 0 0 0 1px var(--pdm-color-primary);
-}
-
-body.pdm-admin-page .pdm-item-icon {
-    margin-bottom: 10px;
-}
-
-body.pdm-admin-page .pdm-item-name {
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-}
-
-body.pdm-admin-page .pdm-item-meta {
-    margin-top: 3px;
-    font-size: 11.5px;
-}
-
-body.pdm-admin-page .pdm-list-item {
-    padding: 10px 14px;
-    border-radius: var(--pdm-radius);
-    gap: 12px;
-}
-
-body.pdm-admin-page .pdm-list-item:hover {
-    border-color: var(--pdm-color-border-strong);
-    background: var(--pdm-color-bg-secondary);
-}
-
-body.pdm-admin-page .pdm-list-item.selected {
-    background: var(--pdm-color-primary-soft);
-    border-color: var(--pdm-color-primary);
-}
-
-body.pdm-admin-page .pdm-list-item-name {
-    font-size: 13px;
-    font-weight: 500;
-}
-
-body.pdm-admin-page .pdm-list-item-meta {
-    font-size: 12px;
-}
-
-body.pdm-admin-page .pdm-pagination {
-    margin-top: 22px;
-    padding-top: 16px;
-}
-
-body.pdm-admin-page .pdm-pagination-summary,
-body.pdm-admin-page .pdm-pagination-status {
-    font-size: 12.5px;
-}
-
-body.pdm-admin-page .pdm-pagination-btn {
-    min-height: 32px;
-}
-
-body.pdm-admin-page .pdm-loading {
-    font-size: 13px;
-    color: var(--pdm-color-text-muted);
-}
-
-/* ---- File details panel ------------------------------------- */
-
-body.pdm-admin-page .pdm-details-header {
-    padding: 18px 20px;
-}
-
-body.pdm-admin-page .pdm-details-name {
-    font-size: 15px;
-    line-height: 1.35;
-}
-
-body.pdm-admin-page .pdm-details-preview {
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .pdm-details-body {
-    padding: 18px 20px;
-}
-
-body.pdm-admin-page .pdm-details-section-title {
-    margin-bottom: 8px;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-details-row {
-    padding: 7px 0;
-    font-size: 13px;
-}
-
-body.pdm-admin-page .pdm-details-row-label {
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-details-actions {
-    padding: 16px 20px;
-    gap: 8px;
-    background: #fbfcfe;
-    flex-shrink: 0;
-}
-
-body.pdm-admin-page .pdm-details-empty {
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-details-empty p {
-    max-width: 220px;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* ---- Empty states, modals, toasts --------------------------- */
-
-body.pdm-admin-page .pdm-empty-state {
-    padding: 60px 24px;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-empty-state > svg {
-    width: 56px;
-    height: 56px;
-    margin-bottom: 18px;
-    padding: 15px;
-    box-sizing: content-box;
-    border-radius: 50%;
-    background: #eef2f7;
-    color: var(--pdm-color-text-secondary);
-    opacity: 1;
-}
-
-body.pdm-admin-page .pdm-empty-state h3 {
-    margin-bottom: 6px;
-    font-size: 17px;
-}
-
-body.pdm-admin-page .pdm-empty-state p {
-    max-width: 460px;
-    font-size: 13.5px;
-    line-height: 1.55;
-}
-
-body.pdm-admin-page .pdm-empty-state--dropzone {
-    margin: 20px;
-    background: #fbfcfe;
-    border-color: var(--pdm-color-border-strong);
-    border-radius: 14px;
-}
-
-body.pdm-admin-page .pdm-empty-actions {
-    margin-top: 20px;
-}
-
-body.pdm-admin-page .pdm-modal-content {
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 14px;
-}
-
-body.pdm-admin-page .pdm-modal-header {
-    padding: 16px 20px;
-}
-
-body.pdm-admin-page .pdm-modal-title {
-    font-size: 16px;
-    letter-spacing: -0.01em;
-}
-
-body.pdm-admin-page .pdm-modal-body {
-    padding: 20px;
-}
-
-body.pdm-admin-page .pdm-modal-footer {
-    padding: 14px 20px;
-    background: #fbfcfe;
-}
-
-body.pdm-admin-page .pdm-upload-overlay {
-    background: rgb(15 23 42 / 0.55);
-}
-
-body.pdm-admin-page .pdm-upload-dropzone {
-    max-width: min(560px, calc(100vw - 32px));
-    padding: 46px 48px;
-    border-radius: 16px;
-    box-shadow: var(--pdm-shadow-lg);
-}
-
-body.pdm-admin-page .pdm-upload-text {
-    font-size: 17px;
-    font-weight: 600;
-}
-
-body.pdm-admin-page .pdm-toast {
-    padding: 12px 16px;
-    border: 1px solid var(--pdm-color-border);
-    border-left: 3px solid var(--pdm-color-primary);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .pdm-toast-message {
-    font-size: 13px;
-}
-
-body.pdm-admin-page .pdm-toast-icon--success {
-    color: var(--pdm-color-success-text);
-}
-
-body.pdm-admin-page .pdm-toast-icon--error {
-    color: var(--pdm-color-danger-text);
-}
-
-body.pdm-admin-page .pdm-toast-icon--warning {
-    color: var(--pdm-color-warning-text);
-}
-
-body.pdm-admin-page .context-menu {
-    padding: 5px;
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .context-menu-item {
-    padding: 8px 10px;
-    border-radius: 6px;
-}
-
-body.pdm-admin-page .pdm-user-result {
-    padding: 9px 10px;
-    border-radius: 6px;
-}
-
-body.pdm-admin-page .pdm-user-tag {
-    padding: 5px 10px;
-    background: var(--pdm-color-primary-soft);
-    border: 1px solid var(--pdm-color-primary-light);
-    border-radius: 999px;
-}
-
-/* ---- Notices ------------------------------------------------ */
-
-body.pdm-admin-page .pdm-notice {
-    padding: 11px 14px;
-    border: 1px solid transparent;
-    border-left-width: 4px;
-    border-radius: var(--pdm-radius);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-body.pdm-admin-page .pdm-notice-success {
-    background: var(--pdm-color-success-light);
-    border-color: #bbf7d0;
-    border-left-color: var(--pdm-color-success);
-    color: var(--pdm-color-success-text);
-}
-
-body.pdm-admin-page .pdm-notice-error {
-    background: var(--pdm-color-danger-light);
-    border-color: #fecaca;
-    border-left-color: var(--pdm-color-danger);
-    color: var(--pdm-color-danger-text);
-}
-
-/* Plugin-owned persistent storage notice: full-bleed alert above the page canvas. */
-body.pdm-admin-page .mstv-storage-security-notice {
-    box-sizing: border-box;
-    margin: 0 0 0 calc(-1 * var(--pdm-admin-content-pad));
-    padding: 12px var(--pdm-page-pad-x);
-    background: var(--pdm-color-warning-light);
-    border: 0;
-    border-left: 4px solid var(--pdm-color-warning);
-    border-radius: 0;
-    box-shadow: none;
-    color: var(--pdm-color-warning-text);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-body.pdm-admin-page .mstv-storage-security-notice p {
-    margin: 0;
-}
-
-body.pdm-admin-page .mstv-storage-security-notice.notice-error {
-    background: var(--pdm-color-danger-light);
-    border-left-color: var(--pdm-color-danger);
-    color: var(--pdm-color-danger-text);
-}
-
-/* ---- Tables and status chips -------------------------------- */
-
-body.pdm-admin-page .pdm-table {
-    font-size: 13px;
-}
-
-body.pdm-admin-page .pdm-table th {
-    padding: 11px 16px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--pdm-color-text-muted);
-    background: var(--pdm-color-bg);
-    border-bottom: 1px solid var(--pdm-color-border);
-}
-
-body.pdm-admin-page .pdm-table td {
-    padding: 13px 16px;
-    vertical-align: middle;
-}
-
-body.pdm-admin-page .pdm-table td:first-child {
-    white-space: nowrap;
-}
-
-body.pdm-admin-page .pdm-table tbody tr:hover td {
-    background: #fbfcfe;
-}
-
-body.pdm-admin-page .pdm-table-responsive {
-    overflow-x: auto;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .pdm-table-responsive .pdm-table {
-    min-width: 720px;
-}
-
-body.pdm-admin-page .pdm-log-action {
+body.pdm-admin-page .pdm-status {
+    display: inline-flex;
+    align-items: center;
     padding: 3px 9px;
     border-radius: 999px;
     font-size: 10.5px;
@@ -3603,684 +4361,258 @@ body.pdm-admin-page .pdm-log-action {
     text-transform: uppercase;
 }
 
-body.pdm-admin-page .pdm-log-action--upload,
-body.pdm-admin-page .pdm-log-action--create {
-    background: var(--pdm-color-success-light);
-    color: var(--pdm-color-success-text);
+body.pdm-admin-page .pdm-status--active {
+    background: var(--pdm-success-tint);
+    color: var(--pdm-success-text);
 }
 
-body.pdm-admin-page .pdm-log-action--download {
-    background: var(--pdm-color-primary-light);
-    color: var(--pdm-color-primary-text);
+body.pdm-admin-page .pdm-status--revoked {
+    background: var(--pdm-danger-tint);
+    color: var(--pdm-danger-text);
 }
 
-body.pdm-admin-page .pdm-log-action--delete {
-    background: var(--pdm-color-danger-light);
-    color: var(--pdm-color-danger-text);
+body.pdm-admin-page .pdm-status--expired,
+body.pdm-admin-page .pdm-status--exhausted {
+    background: var(--pdm-warning-tint);
+    color: var(--pdm-warning-text);
 }
 
-body.pdm-admin-page .pdm-log-action--rename,
-body.pdm-admin-page .pdm-log-action--move {
-    background: var(--pdm-color-warning-light);
-    color: var(--pdm-color-warning-text);
-}
+/* ============================================================
+   Bulk selection and file versions
+   ============================================================ */
 
-body.pdm-admin-page .pdm-log-context {
-    max-width: 260px;
-    padding: 3px 8px;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 6px;
-}
-
-body.pdm-admin-page .pdm-logs-toolbar {
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-body.pdm-admin-page .pdm-inline-form .pdm-select {
-    min-width: 78px;
-}
-
-/* ---- Governance screens ------------------------------------- */
-
-body.pdm-admin-page .pdm-governance-wrap .pdm-section-title {
-    margin: 26px 0 12px;
-    font-size: 15px;
-}
-
-body.pdm-admin-page .pdm-governance-wrap .pdm-section-title:first-child {
-    margin-top: 0;
-}
-
-body.pdm-admin-page .mstv-notif-events,
-body.pdm-admin-page .mstv-notif-groups {
-    gap: 6px;
-}
-
-body.pdm-admin-page .mstv-notifications-body .pdm-field-label {
-    margin-top: 18px;
-}
-
-body.pdm-admin-page .mstv-quotas-enable {
-    display: inline-flex;
-    margin: 0 0 20px;
-    padding: 10px 14px;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .mstv-groups-list {
-    gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-}
-
-body.pdm-admin-page .mstv-group-card {
-    gap: 14px;
-    padding: 18px;
-    border-radius: 10px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-body.pdm-admin-page .mstv-group-card:hover {
-    border-color: var(--pdm-color-border-strong);
-    box-shadow: var(--pdm-shadow);
-}
-
-body.pdm-admin-page .mstv-group-name {
-    font-size: 15px;
-    line-height: 1.35;
-}
-
-body.pdm-admin-page .mstv-group-meta {
-    font-size: 12px;
-}
-
-body.pdm-admin-page .mstv-groups-list > .pdm-perm-empty {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 52px 24px;
-    background: #fbfcfe;
-    border: 1px dashed var(--pdm-color-border-strong);
-    border-radius: 12px;
-    font-size: 13px;
-}
-
-body.pdm-admin-page .mstv-reports-body > .pdm-perm-empty {
-    margin: 0;
-    padding: 56px 24px;
-    background: #fbfcfe;
-    border: 1px dashed var(--pdm-color-border-strong);
-    border-radius: 12px;
-    color: var(--pdm-color-text-muted);
-    font-size: 13px;
-}
-
-body.pdm-admin-page .mstv-groups-list > .pdm-perm-empty,
-body.pdm-admin-page .mstv-reports-body > .pdm-perm-empty {
+body.pdm-admin-page .pdm-bulk-bar {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    margin-left: auto;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    background: var(--pdm-paper-soft);
+    border-bottom: 1px solid var(--pdm-line);
+}
+
+body.pdm-admin-page .pdm-bulk-count {
     margin-right: auto;
-    text-align: center;
-}
-
-body.pdm-admin-page .mstv-groups-list > .pdm-perm-empty::before,
-body.pdm-admin-page .mstv-reports-body > .pdm-perm-empty::before {
-    content: "";
-    width: 40px;
-    height: 40px;
-    background-color: var(--pdm-color-border-strong);
-    -webkit-mask-position: center;
-    mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-size: 40px 40px;
-    mask-size: 40px 40px;
-}
-
-body.pdm-admin-page .mstv-groups-list > .pdm-perm-empty::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M23 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M23 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
-}
-
-body.pdm-admin-page .mstv-reports-body > .pdm-perm-empty::before {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='20' x2='18' y2='10'/%3E%3Cline x1='12' y1='20' x2='12' y2='4'/%3E%3Cline x1='6' y1='20' x2='6' y2='14'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='20' x2='18' y2='10'/%3E%3Cline x1='12' y1='20' x2='12' y2='4'/%3E%3Cline x1='6' y1='20' x2='6' y2='14'/%3E%3C/svg%3E");
-}
-
-body.pdm-admin-page .mstv-reports-filters {
-    align-items: flex-end;
-    gap: 14px;
-    margin: 0 0 24px;
-    padding: 16px;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .mstv-filter {
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .mstv-filter .pdm-select,
-body.pdm-admin-page .mstv-filter .pdm-input {
-    min-width: 170px;
-}
-
-body.pdm-admin-page .pdm-perm-table-wrap {
-    margin: 0 0 16px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
-}
-
-body.pdm-admin-page .pdm-perm-table {
-    min-width: 520px;
-}
-
-body.pdm-admin-page .pdm-perm-table th {
-    padding: 10px 12px;
-    background: var(--pdm-color-bg);
-    border-bottom: 1px solid var(--pdm-color-border);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--pdm-color-text-muted);
-}
-
-body.pdm-admin-page .pdm-perm-table td {
-    padding: 10px 12px;
-    vertical-align: middle;
-}
-
-body.pdm-admin-page .pdm-perm-table tbody tr:hover td {
-    background: #fbfcfe;
-}
-
-body.pdm-admin-page .pdm-perm-table td.pdm-perm-empty {
-    padding: 34px 20px;
-    color: var(--pdm-color-text-muted);
     font-size: 13px;
+    font-weight: 600;
+    color: var(--pdm-graphite);
 }
 
-body.pdm-admin-page .pdm-perm-add {
-    gap: 10px;
-    margin-top: 0;
-    padding: 14px;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 10px;
+body.pdm-admin-page .pdm-item--files {
+    position: relative;
 }
 
-body.pdm-admin-page .pdm-perm-add-user,
-body.pdm-admin-page .pdm-perm-add-group {
-    flex: 1 1 240px;
-}
-
-body.pdm-admin-page .mstv-quota-mb {
-    width: 96px;
-}
-
-body.pdm-admin-page .mstv-governance-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 24px;
-    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
-    background: var(--pdm-color-bg-secondary);
-    border-top: 1px solid var(--pdm-color-border);
-}
-
-body.pdm-admin-page .mstv-chip {
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    font-size: 12px;
-}
-
-/* ---- Settings and Activity Log ------------------------------ */
-
-body.pdm-admin-page .pdm-settings-section {
-    margin-bottom: 30px;
-    padding-bottom: 30px;
-}
-
-body.pdm-admin-page .pdm-settings-section--danger {
-    margin: 0;
-    padding: 20px;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 12px;
-}
-
-body.pdm-admin-page .pdm-settings-section--danger .pdm-section-title {
-    color: #991b1b;
-}
-
-body.pdm-admin-page .pdm-settings-section--danger .pdm-field-desc {
-    color: #7f1d1d;
-}
-
-body.pdm-admin-page .pdm-settings-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    display: flex;
-    justify-content: flex-end;
-    margin: 8px 0 0;
-    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
-    background: var(--pdm-color-bg-secondary);
-    border-top: 1px solid var(--pdm-color-border);
-}
-
-body.pdm-admin-page .pdm-settings-actions input[type="submit"] {
-    min-height: 38px;
-    padding: 8px 16px;
-    background: var(--pdm-color-primary);
-    border: 1px solid var(--pdm-color-primary);
-    border-radius: var(--pdm-radius);
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    text-shadow: none;
-    box-shadow: none;
+body.pdm-admin-page .pdm-item-select {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: inline-flex;
+    padding: 4px;
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line);
+    border-radius: var(--pdm-radius-sm);
     cursor: pointer;
 }
 
-body.pdm-admin-page .pdm-settings-actions input[type="submit"]:hover {
-    background: var(--pdm-color-primary-hover);
-    border-color: var(--pdm-color-primary-hover);
+body.pdm-admin-page .pdm-item-select input {
+    margin: 0;
+    cursor: pointer;
 }
 
-body.pdm-admin-page .pdm-settings-info {
-    margin-top: 36px;
-    padding: 20px;
-    background: var(--pdm-color-bg);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 12px;
-}
-
-body.pdm-admin-page .pdm-settings-info li {
-    padding: 5px 0;
-    line-height: 1.55;
-    word-break: break-word;
-}
-
-body.pdm-admin-page .pdm-settings-info code {
-    padding: 1px 5px;
-    background: var(--pdm-color-bg-secondary);
-    border: 1px solid var(--pdm-color-border);
-    border-radius: 4px;
-}
-
-/* ---- Keyboard focus ----------------------------------------- */
-
-body.pdm-admin-page :is(.pdm-wrapper, .pdm-modal, .pdm-upload-overlay, .pdm-preview-modal, .pdm-toast-container, .pdm-governance-wrap) :is(button, a[href], select, input[type="checkbox"], input[type="radio"], input[type="date"], [tabindex]):focus-visible {
-    outline: 2px solid var(--pdm-color-primary);
+body.pdm-admin-page .pdm-item-select input:focus-visible {
+    outline: 2px solid var(--pdm-blue);
     outline-offset: 2px;
 }
 
-/* Overlays own the whole viewport, including the WordPress admin chrome. */
-body.pdm-admin-page .pdm-modal,
-body.pdm-admin-page .pdm-upload-overlay,
-body.pdm-admin-page .pdm-preview-modal {
-    z-index: 100000;
+body.pdm-admin-page .pdm-item--selected {
+    background: var(--pdm-sky-tint);
+    border-color: var(--pdm-blue);
+    box-shadow: 0 0 0 1px var(--pdm-blue);
 }
 
-body.pdm-admin-page .context-menu {
-    z-index: 100001;
+body.pdm-admin-page .pdm-content-list .pdm-item-select {
+    position: static;
+    margin-right: 8px;
 }
 
-body.pdm-admin-page .pdm-toast-container {
-    z-index: 100002;
+body.pdm-admin-page .pdm-version-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 240px;
+    overflow-y: auto;
 }
 
-/* ---- Responsive: compact toolbar on narrower desktops ------- */
-
-@media (min-width: 769px) and (max-width: 1460px) {
-    body.pdm-admin-page .pdm-toolbar {
-        padding: 10px 16px;
-        gap: 8px;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-right {
-        gap: 6px;
-    }
-
-    /* Compact desktop toolbar: keep the visible sort control, hide the duplicate
-       filter popover, and let the sidebar provide folder context. */
-    body.pdm-admin-page .pdm-breadcrumb {
-        display: none;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters {
-        display: none;
-    }
-
-    /* Keep the per-page control visually compact without dropping its label for
-       assistive technologies. */
-    body.pdm-admin-page .pdm-page-size-control .pdm-toolbar-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-        border: 0;
-    }
+body.pdm-admin-page .pdm-version-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pdm-line);
+    font-size: 13px;
 }
 
-/* From this width the toolbar has room for the visible per-page label again. */
-@media (min-width: 1024px) and (max-width: 1460px) {
-    body.pdm-admin-page .pdm-page-size-control .pdm-toolbar-label {
-        position: static;
-        width: auto;
-        height: auto;
-        margin: 0;
-        padding: 0;
-        overflow: visible;
-        clip: auto;
-        white-space: nowrap;
-        border: 0;
-    }
+body.pdm-admin-page .pdm-version-row:last-child {
+    border-bottom: 0;
 }
 
-/* ---- Responsive: mobile toolbar ----------------------------- */
-
-@media (max-width: 768px) {
-    body.pdm-admin-page .pdm-toolbar {
-        position: relative;
-        flex-wrap: wrap;
-        overflow: visible;
-        padding: 10px 12px;
-        gap: 8px;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-left {
-        min-width: 0;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-right {
-        flex: 1 1 auto;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 6px;
-        min-width: 0;
-    }
-
-    body.pdm-admin-page .pdm-page-size-control,
-    body.pdm-admin-page .pdm-sort-dropdown {
-        display: none;
-    }
-
-    /* Keep the filter dropdown available as a real popover instead of an
-       always-open row that used to clip the Export and Upload actions. */
-    body.pdm-admin-page .pdm-filters-toggle {
-        display: inline-flex !important;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters {
-        position: static;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters-dropdown {
-        position: absolute;
-        top: calc(100% + 8px);
-        right: 12px;
-        left: 12px;
-        display: none !important;
-        flex-direction: column;
-        gap: 10px;
-        width: auto;
-        min-width: 0;
-        margin: 0;
-        padding: 12px;
-        background: var(--pdm-color-bg-secondary);
-        border: 1px solid var(--pdm-color-border);
-        border-radius: 10px;
-        box-shadow: var(--pdm-shadow-lg);
-        z-index: 70;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters-dropdown.active {
-        display: flex !important;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters-row {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        margin-bottom: 0;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters-label {
-        display: block;
-    }
-
-    body.pdm-admin-page .pdm-toolbar-filters-select,
-    body.pdm-admin-page .pdm-filters-sort {
-        width: 100%;
-        min-height: 38px;
-    }
-
-    body.pdm-admin-page .pdm-view-toggle .pdm-btn {
-        width: 38px;
-        height: 34px;
-        min-height: 34px;
-    }
-
-    body.pdm-admin-page .pdm-content {
-        padding: 14px 12px 20px;
-    }
+body.pdm-admin-page .pdm-version-number {
+    min-width: 32px;
+    font-weight: 600;
+    color: var(--pdm-blue-text);
 }
 
-@media (max-width: 600px) {
-    body.pdm-admin-page :is(.mstv-governance-title, .pdm-settings-title, .pdm-logs-title) {
-        font-size: 21px;
-    }
-
-    body.pdm-admin-page :is(.mstv-governance-header, .pdm-settings-header, .pdm-logs-header) {
-        margin-bottom: 20px;
-        padding-bottom: 16px;
-    }
-
-    body.pdm-admin-page .mstv-governance-header .pdm-btn {
-        width: 100%;
-    }
-
-    /* Icon-only Export keeps the primary actions on one row; the label stays in
-       the accessibility tree instead of being removed with display: none. */
-    body.pdm-admin-page #pdm-export-btn {
-        width: 36px;
-        min-width: 36px;
-        padding: 0;
-    }
-
-    body.pdm-admin-page #pdm-export-btn span {
-        display: inline;
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-        border: 0;
-    }
-
-    body.pdm-admin-page .pdm-toolbar {
-        gap: 6px;
-    }
-
-    body.pdm-admin-page .mstv-groups-list {
-        grid-template-columns: 1fr;
-    }
-
-    body.pdm-admin-page .mstv-reports-filters {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    body.pdm-admin-page .mstv-filter .pdm-select,
-    body.pdm-admin-page .mstv-filter .pdm-input {
-        min-width: 0;
-        width: 100%;
-    }
-
-    body.pdm-admin-page .mstv-reports-filters .pdm-btn {
-        width: 100%;
-    }
-
-    body.pdm-admin-page .pdm-perm-add {
-        flex-direction: column;
-    }
-
-    /* An empty quota table has no columns worth scrolling for: let the message
-       wrap inside the card instead of being clipped by the horizontal scroller. */
-    body.pdm-admin-page .pdm-perm-table-wrap:has(.pdm-perm-empty) {
-        overflow-x: hidden;
-    }
-
-    body.pdm-admin-page .pdm-perm-table-wrap:has(.pdm-perm-empty) .pdm-perm-table {
-        min-width: 0;
-    }
-
-    body.pdm-admin-page .pdm-perm-add-user,
-    body.pdm-admin-page .pdm-perm-add-group {
-        flex: 1 1 100%;
-        width: 100%;
-    }
-
-    body.pdm-admin-page .mstv-governance-footer .pdm-btn {
-        width: 100%;
-    }
-
-    body.pdm-admin-page .pdm-settings-actions {
-        justify-content: stretch;
-    }
-
-    body.pdm-admin-page .pdm-settings-actions input[type="submit"] {
-        width: 100%;
-    }
-
-    body.pdm-admin-page .pdm-logs-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-    }
-
-    body.pdm-admin-page .pdm-logs-toolbar .pdm-inline-form {
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    body.pdm-admin-page .pdm-inline-form .pdm-select {
-        flex: 1 1 90px;
-    }
-
-    body.pdm-admin-page .pdm-pagination {
-        align-items: stretch;
-        gap: 12px;
-    }
-
-    body.pdm-admin-page .pdm-pagination-controls {
-        justify-content: space-between;
-    }
-
-    body.pdm-admin-page .pdm-upload-dropzone {
-        padding: 36px 22px;
-    }
-
-    body.pdm-admin-page .pdm-upload-text {
-        font-size: 16px;
-    }
-
-    body.pdm-admin-page .pdm-empty-state {
-        padding: 44px 18px;
-    }
+body.pdm-admin-page .pdm-version-meta {
+    color: var(--pdm-graphite);
 }
 
-@media (max-width: 480px) {
-    body.pdm-admin-page .pdm-content-grid {
-        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-        gap: 10px;
-    }
-
-    body.pdm-admin-page .pdm-content {
-        padding: 12px 10px 18px;
-    }
+body.pdm-admin-page .pdm-version-row .pdm-btn {
+    margin-left: auto;
 }
 
 @media (max-width: 782px) {
-    body.pdm-admin-page .pdm-settings-wrapper,
-    body.pdm-admin-page .pdm-logs-wrapper,
-    body.pdm-admin-page .pdm-governance-wrap {
-        min-height: calc(100dvh - var(--pdm-admin-bar-offset));
-    }
-
-    body.pdm-admin-page .pdm-settings-wrapper > *,
-    body.pdm-admin-page .pdm-governance-wrap > * {
-        max-width: 100%;
-    }
-}
-
-/* ---- Touch targets ------------------------------------------ */
-
-@media (hover: none) and (pointer: coarse) {
-    body.pdm-admin-page .pdm-btn {
-        min-height: 44px;
+    body.pdm-admin-page .pdm-bulk-bar {
         padding: 10px 16px;
     }
 
-    body.pdm-admin-page .pdm-btn-icon {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
-        padding: 0;
+    body.pdm-admin-page .pdm-search-row {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: none;
     }
 
-    body.pdm-admin-page .pdm-folder-item {
-        min-height: 44px;
-        padding: 10px 12px;
+    body.pdm-admin-page .pdm-table-actions {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    body.pdm-admin-page .pdm-input,
-    body.pdm-admin-page .pdm-select {
-        min-height: 44px;
+    body.pdm-admin-page .mstv-folder-select {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
     }
+}
 
-    body.pdm-admin-page .pdm-toolbar-filters-select {
-        min-height: 44px;
-    }
+/* ============================================================
+   Storage breakdown (hosting quota or volume)
+   ============================================================ */
 
-    body.pdm-admin-page .pdm-view-toggle .pdm-btn {
-        width: 44px;
-        height: 40px;
-        min-height: 40px;
-    }
+body.pdm-admin-page .pdm-storage-bar {
+    width: 100%;
+    height: 8px;
+    display: flex;
+    margin-bottom: 10px;
+    background: var(--pdm-paper-deep);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+body.pdm-admin-page .pdm-storage-bar-fill {
+    height: 100%;
+    transition: width 200ms ease;
+}
+
+body.pdm-admin-page .pdm-storage-bar-fill--teamvault {
+    background: var(--pdm-blue);
+}
+
+body.pdm-admin-page .pdm-storage-bar-fill--other {
+    background: var(--pdm-saffron);
+}
+
+body.pdm-admin-page .pdm-storage-bar-fill--free {
+    background: var(--pdm-paper-deep);
+}
+
+body.pdm-admin-page .pdm-storage-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--pdm-graphite);
+}
+
+body.pdm-admin-page .pdm-storage-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body.pdm-admin-page .pdm-storage-legend-swatch {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 999px;
+}
+
+body.pdm-admin-page .pdm-storage-legend-swatch--teamvault {
+    background: var(--pdm-blue);
+}
+
+body.pdm-admin-page .pdm-storage-legend-swatch--other {
+    background: var(--pdm-saffron);
+}
+
+body.pdm-admin-page .pdm-storage-legend-swatch--free {
+    background: var(--pdm-surface);
+    border: 1px solid var(--pdm-line-strong);
+}
+
+body.pdm-admin-page .pdm-storage-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+body.pdm-admin-page .pdm-storage-stat {
+    align-items: flex-start;
+    text-align: left;
+}
+
+body.pdm-admin-page .pdm-storage-note {
+    margin: 10px 0 0;
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--pdm-graphite);
+}
+
+/* Danger outline for row and card actions (filled red is reserved for dialogs). */
+body.pdm-admin-page .pdm-table .pdm-btn-danger,
+body.pdm-admin-page .tv-card .pdm-btn-danger {
+    background: transparent;
+    border-color: rgba(227, 45, 20, 0.28);
+    color: var(--pdm-danger-text);
+}
+
+body.pdm-admin-page .pdm-table .pdm-btn-danger:hover:not(:disabled),
+body.pdm-admin-page .tv-card .pdm-btn-danger:hover:not(:disabled) {
+    background: var(--pdm-danger-tint);
+    border-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
+}
+
+/* The rail is narrow: stack the storage figures so big values never wrap. */
+body.pdm-admin-page .pdm-storage-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+body.pdm-admin-page .pdm-storage-stat {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+}
+
+body.pdm-admin-page .pdm-storage-stat-value {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.pdm-admin-page .pdm-storage-stat-label {
+    font-size: 10.5px;
+    line-height: 1.3;
 }

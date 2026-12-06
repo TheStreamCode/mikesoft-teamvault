@@ -43,6 +43,46 @@
             return `${base}/${path}`;
         },
 
+        computeStorageBreakdown(stats) {
+            const source = stats && typeof stats === 'object' ? stats : {};
+            const disk = source.disk && typeof source.disk === 'object' ? source.disk : {};
+            const teamVaultBytes = Math.max(0, Number(source.plugin_used_bytes) || 0);
+            const totalBytes = Math.max(0, Number(disk.total_bytes) || 0);
+            const available = Boolean(disk.available) && totalBytes > 0;
+
+            if (!available) {
+                return {
+                    available: false,
+                    totalBytes: 0,
+                    freeBytes: 0,
+                    usedBytes: 0,
+                    teamVaultBytes,
+                    otherBytes: 0,
+                    teamVaultPercentage: 0,
+                    otherPercentage: 0,
+                    freePercentage: 0
+                };
+            }
+
+            const freeBytes = Math.min(totalBytes, Math.max(0, Number(disk.free_bytes) || 0));
+            const usedBytes = Math.max(0, totalBytes - freeBytes);
+            const teamVaultBarBytes = Math.min(teamVaultBytes, usedBytes);
+            const otherBytes = Math.max(0, usedBytes - teamVaultBarBytes);
+            const percentage = bytes => Math.max(0, Math.min(100, (bytes / totalBytes) * 100));
+
+            return {
+                available: true,
+                totalBytes,
+                freeBytes,
+                usedBytes,
+                teamVaultBytes,
+                otherBytes,
+                teamVaultPercentage: percentage(teamVaultBarBytes),
+                otherPercentage: percentage(otherBytes),
+                freePercentage: percentage(freeBytes)
+            };
+        },
+
         normalizeSameOriginUrl(value, href) {
             const baseHref = href === undefined && typeof window.location === 'object'
                 ? window.location.href

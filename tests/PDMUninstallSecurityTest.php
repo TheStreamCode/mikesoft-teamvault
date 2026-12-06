@@ -68,6 +68,45 @@ final class PDMUninstallSecurityTest extends TestCase
         self::assertFalse(mstv_uninstall_entry_within_root($externalPath . '/missing-link', $storagePath));
     }
 
+    public function test_uninstall_removes_every_feature_table_and_option(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__) . '/uninstall.php');
+
+        preg_match('/\$tables = \[(.*?)\];/s', $source, $matches);
+        $tablesBlock = $matches[1] ?? '';
+
+        self::assertNotSame('', $tablesBlock, 'uninstall.php must declare the table list.');
+
+        foreach ([
+            'mstv_folders',
+            'mstv_files',
+            'mstv_logs',
+            'mstv_groups',
+            'mstv_group_members',
+            'mstv_folder_permissions',
+            'mstv_trash',
+            'mstv_share_links',
+            'mstv_file_versions',
+        ] as $table) {
+            self::assertStringContainsString("'{$table}'", $tablesBlock, "uninstall.php must drop {$table}.");
+        }
+
+        foreach ([
+            'mstv_trash_enabled',
+            'mstv_trash_retention_days',
+            'mstv_share_links_enabled',
+            'mstv_versioning_enabled',
+            'mstv_versioning_retention',
+            'mstv_schema_migrations',
+        ] as $option) {
+            self::assertStringContainsString(
+                "delete_option('{$option}')",
+                $source,
+                "uninstall.php must delete the {$option} option."
+            );
+        }
+    }
+
     public function test_recursive_delete_removes_regular_storage_tree(): void
     {
         $storagePath = $this->rootPath . '/storage';

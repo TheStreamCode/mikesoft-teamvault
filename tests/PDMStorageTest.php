@@ -42,6 +42,21 @@ final class PDMStorageTest extends TestCase
         $GLOBALS['pdm_test_transients'] = [];
     }
 
+    private function unavailableHostQuota(): MSTV_Hosting_Quota
+    {
+        $quota = $this->createMock(MSTV_Hosting_Quota::class);
+        $quota->method('detect')->willReturn([
+            'available' => false,
+            'source' => 'host',
+            'total_bytes' => 0,
+            'free_bytes' => 0,
+            'used_bytes' => 0,
+            'free_percentage' => 0,
+        ]);
+
+        return $quota;
+    }
+
     public function test_get_storage_stats_uses_real_teamvault_storage_usage(): void
     {
         $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
@@ -50,13 +65,32 @@ final class PDMStorageTest extends TestCase
             (object) ['relative_path' => 'nested/brief.txt', 'file_size' => 999],
         ]);
 
-        $storage = new MSTV_Storage(new MSTV_Settings());
+        $storage = new MSTV_Storage(new MSTV_Settings(), null, $this->unavailableHostQuota());
+        $filesystemProperty = new ReflectionProperty(MSTV_Storage::class, 'filesystem');
+        $filesystemProperty->setValue($storage, new class($this->storagePath) extends MSTV_Filesystem {
+            public function get_disk_stats(): array
+            {
+                return [
+                    'available' => true,
+                    'total_bytes' => 1000,
+                    'free_bytes' => 400,
+                    'used_bytes' => 600,
+                    'free_percentage' => 40.0,
+                ];
+            }
+        });
+
         $stats = $storage->get_storage_stats($filesRepo);
 
         self::assertSame(17, $stats['plugin_used_bytes']);
         self::assertSame(MSTV_Helpers::format_filesize(17), $stats['plugin_used_formatted']);
-        self::assertArrayNotHasKey('disk', $stats);
-        self::assertArrayNotHasKey('other_used_bytes', $stats);
+        self::assertTrue($stats['disk']['available']);
+        self::assertSame('volume', $stats['disk']['source']);
+        self::assertSame(583, $stats['other_used_bytes']);
+        self::assertSame(MSTV_Helpers::format_filesize(583), $stats['other_used_formatted']);
+        self::assertSame(MSTV_Helpers::format_filesize(1000), $stats['disk_total_formatted']);
+        self::assertSame(MSTV_Helpers::format_filesize(400), $stats['disk_free_formatted']);
+        self::assertSame(MSTV_Helpers::format_filesize(600), $stats['disk_used_formatted']);
     }
 
     public function test_get_storage_stats_uses_registered_files_when_directory_listing_is_unavailable(): void
@@ -88,7 +122,7 @@ final class PDMStorageTest extends TestCase
             (object) ['relative_path' => 'contracts/missing.pdf', 'file_size' => 999],
         ]);
 
-        $storage = new MSTV_Storage(new MSTV_Settings());
+        $storage = new MSTV_Storage(new MSTV_Settings(), null, $this->unavailableHostQuota());
         $filesystemProperty = new ReflectionProperty(MSTV_Storage::class, 'filesystem');
         $filesystemProperty->setValue($storage, $filesystem);
 
@@ -96,12 +130,86 @@ final class PDMStorageTest extends TestCase
 
         self::assertSame(17, $stats['plugin_used_bytes']);
         self::assertSame(MSTV_Helpers::format_filesize(17), $stats['plugin_used_formatted']);
+        self::assertFalse($stats['disk']['available']);
+        self::assertSame(0, $stats['other_used_bytes']);
+        self::assertSame('', $stats['other_used_formatted']);
+        self::assertSame('', $stats['disk_total_formatted']);
+        self::assertSame('', $stats['disk_free_formatted']);
+        self::assertSame('', $stats['disk_used_formatted']);
+    }
+
+    public function test_get_storage_stats_computes_other_usage_from_volume(): void
+    {
+        $filesystem = $this->createMock(MSTV_Filesystem::class);
+        $filesystem->method('get_base_path')->willReturn('/home/example/private-documents');
+        $filesystem->method('get_disk_stats')->willReturn([
+            'available' => true,
+            'total_bytes' => 1000,
+            'free_bytes' => 400,
+            'used_bytes' => 600,
+            'free_percentage' => 40.0,
+        ]);
+        $filesystem->method('is_file')->willReturnMap([
+            ['contracts/quote.pdf', true],
+        ]);
+        $filesystem->method('get_file_size')->willReturnMap([
+            ['contracts/quote.pdf', 100],
+        ]);
+
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find_all')->willReturn([
+            (object) ['relative_path' => 'contracts/quote.pdf', 'file_size' => 999],
+        ]);
+
+        $storage = new MSTV_Storage(new MSTV_Settings(), null, $this->unavailableHostQuota());
+        $filesystemProperty = new ReflectionProperty(MSTV_Storage::class, 'filesystem');
+        $filesystemProperty->setValue($storage, $filesystem);
+
+        $stats = $storage->get_storage_stats($filesRepo);
+
+        self::assertSame(100, $stats['plugin_used_bytes']);
+        self::assertSame(500, $stats['other_used_bytes']);
+        self::assertSame(MSTV_Helpers::format_filesize(500), $stats['other_used_formatted']);
+    }
+
+    public function test_get_storage_stats_prefers_host_account_quota(): void
+    {
+        $hostQuota = $this->createMock(MSTV_Hosting_Quota::class);
+        $hostQuota->method('detect')->willReturn([
+            'available' => true,
+            'source' => 'cpanel',
+            'total_bytes' => 1000,
+            'free_bytes' => 400,
+            'used_bytes' => 600,
+            'free_percentage' => 40.0,
+        ]);
+
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find_all')->willReturn([
+            (object) ['relative_path' => 'contract.pdf', 'file_size' => 999],
+            (object) ['relative_path' => 'nested/brief.txt', 'file_size' => 999],
+        ]);
+
+        $storage = new MSTV_Storage(new MSTV_Settings(), null, $hostQuota);
+        $stats = $storage->get_storage_stats($filesRepo);
+
+        self::assertSame('cpanel', $stats['disk']['source']);
+        self::assertSame(17, $stats['plugin_used_bytes']);
+        self::assertSame(583, $stats['other_used_bytes']);
+        self::assertSame(MSTV_Helpers::format_filesize(583), $stats['other_used_formatted']);
     }
 
     public function test_get_storage_stats_deduplicates_same_relative_path(): void
     {
         $filesystem = $this->createMock(MSTV_Filesystem::class);
         $filesystem->method('get_base_path')->willReturn('/home/example/private-documents');
+        $filesystem->method('get_disk_stats')->willReturn([
+            'available' => false,
+            'total_bytes' => 0,
+            'free_bytes' => 0,
+            'used_bytes' => 0,
+            'free_percentage' => 0,
+        ]);
         $filesystem->method('is_file')->willReturnMap([
             ['contracts/quote.pdf', true],
         ]);
@@ -113,7 +221,7 @@ final class PDMStorageTest extends TestCase
             (object) ['relative_path' => 'contracts/quote.pdf'],
         ]);
 
-        $storage = new MSTV_Storage(new MSTV_Settings());
+        $storage = new MSTV_Storage(new MSTV_Settings(), null, $this->unavailableHostQuota());
         $filesystemProperty = new ReflectionProperty(MSTV_Storage::class, 'filesystem');
         $filesystemProperty->setValue($storage, $filesystem);
 
@@ -148,6 +256,46 @@ final class PDMStorageTest extends TestCase
         self::assertSame(2, $result['files_created']);
         self::assertSame(2, $result['files_skipped']);
         self::assertSame(['contract.pdf', 'nested/brief.txt'], array_column($createdFiles, 'relative_path'));
+    }
+
+    public function test_reindex_skips_internal_version_and_trash_directories(): void
+    {
+        mkdir($this->storagePath . '/.mstv-versions/12', 0777, true);
+        file_put_contents($this->storagePath . '/.mstv-versions/12/abcdef.pdf', "%PDF-1.4\nv1");
+        mkdir($this->storagePath . '/.mstv-trash', 0777, true);
+        file_put_contents($this->storagePath . '/.mstv-trash/staged.pdf', "%PDF-1.4\nstaged");
+
+        $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();
+        $folderRepo->method('find_all')->willReturn([]);
+
+        $createdFolders = [];
+        $folderRepo->method('create')->willReturnCallback(static function (array $data) use (&$createdFolders): int {
+            $createdFolders[] = (string) $data['relative_path'];
+
+            return count($createdFolders);
+        });
+
+        $createdFiles = [];
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find_all')->willReturn([]);
+        $filesRepo->method('create')->willReturnCallback(static function (array $data) use (&$createdFiles): int {
+            $createdFiles[] = (string) $data['relative_path'];
+
+            return count($createdFiles);
+        });
+
+        $result = (new MSTV_Storage(new MSTV_Settings()))->reindex_storage_records($folderRepo, $filesRepo, 7);
+
+        self::assertTrue($result['success']);
+        self::assertSame(['nested'], $createdFolders, 'Only real folders may be imported; internal storage directories must stay out.');
+        self::assertNotContains('.mstv-versions', $createdFolders);
+        self::assertNotContains('.mstv-versions/12', $createdFolders);
+        self::assertSame(
+            ['contract.pdf', 'nested/brief.txt'],
+            array_values(array_intersect($createdFiles, ['contract.pdf', 'nested/brief.txt']))
+        );
+        self::assertNotContains('.mstv-versions/12/abcdef.pdf', $createdFiles);
+        self::assertNotContains('.mstv-trash/staged.pdf', $createdFiles);
     }
 
     public function test_reindex_reports_metadata_insert_failure(): void

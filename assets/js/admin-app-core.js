@@ -13,6 +13,7 @@
             isSearchMode: false,
             selectedFile: null,
             selectedFolder: null,
+            selectedFiles: new Set(),
             draggedItem: null,
             viewMode: 'grid',
             sortBy: 'display_name',
@@ -78,6 +79,11 @@
                 viewListBtn: document.getElementById('pdm-view-list'),
                 uploadBtn: document.getElementById('pdm-upload-btn'),
                 exportBtn: document.getElementById('pdm-export-btn'),
+                bulkBar: document.getElementById('pdm-bulk-bar'),
+                bulkCount: document.getElementById('pdm-bulk-count'),
+                bulkDownloadBtn: document.getElementById('pdm-bulk-download'),
+                bulkMoveBtn: document.getElementById('pdm-bulk-move'),
+                bulkDeleteBtn: document.getElementById('pdm-bulk-delete'),
                 uploadOverlay: document.getElementById('pdm-upload-overlay'),
                 fileInput: document.getElementById('pdm-file-input'),
                 details: document.getElementById('pdm-details'),
@@ -133,6 +139,9 @@
             this.elements.viewListBtn?.addEventListener('click', () => this.setViewMode('list'));
             this.elements.uploadBtn?.addEventListener('click', () => this.showUploadOverlay());
             this.elements.exportBtn?.addEventListener('click', () => this.showExportModal());
+            this.elements.bulkDeleteBtn?.addEventListener('click', () => this.bulkDeleteFiles());
+            this.elements.bulkMoveBtn?.addEventListener('click', () => this.bulkMoveFiles());
+            this.elements.bulkDownloadBtn?.addEventListener('click', () => this.bulkDownloadFiles());
             this.elements.uploadOverlay?.addEventListener('click', (e) => {
                 if (e.target === this.elements.uploadOverlay) this.hideUploadOverlay();
             });
@@ -316,9 +325,7 @@
             const html = `
                 <div class="pdm-folder-item pdm-folder-item--root ${this.state.currentFolder === null ? 'active' : ''}" data-folder-id="">
                     <span class="pdm-folder-spacer"></span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    </svg>
+                    ${PDMIcons.svg('house', 18, '', 2)}
                     <span class="pdm-folder-name">${mstvConfig.i18n.rootFolder}</span>
                 </div>
                 ${this.buildFolderTreeHtml(this.state.folderTree)}
@@ -375,14 +382,10 @@
                     <div class="pdm-folder-item ${isActive ? 'active' : ''} ${isDeep && hasChildren ? 'collapsed' : ''}" data-folder-id="${folder.id}" data-depth="${level}">
                         ${hasChildren ? `
                             <span class="pdm-folder-toggle" title="${isDeep ? mstvConfig.i18n.expand : mstvConfig.i18n.collapse}">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M6 9l6 6 6-6"/>
-                                </svg>
+                                ${PDMIcons.svg('chevron-down', 12, '', 2)}
                             </span>
                         ` : '<span class="pdm-folder-spacer"></span>'}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder', 18, '', 2)}
                         <span class="pdm-folder-name">${this.escapeHtml(folder.name)}</span>
                         ${this.folderRulesBadge(folder)}
                         ${isDeep && childrenCount > 0 ? `<span class="pdm-folder-count">+${childrenCount}</span>` : ''}
@@ -402,7 +405,7 @@
         folderRulesBadge(folder) {
             if (!folder || !folder.has_rules) return '';
             const label = mstvConfig.i18n.folderRestricted;
-            return `<span class="pdm-folder-badge" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(label)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+            return `<span class="pdm-folder-badge" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(label)}">${PDMIcons.svg('lock', 12, '', 2)}</span>`;
         },
 
         countDescendants(folder) {
@@ -421,9 +424,7 @@
 
             let html = `
                 <a href="#" class="pdm-breadcrumb-item ${this.state.currentFolder === null ? 'current' : ''}" data-folder-id="">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    </svg>
+                    ${PDMIcons.svg('house', 16, '', 2)}
                     <span>${mstvConfig.i18n.rootFolder}</span>
                 </a>
             `;
@@ -481,6 +482,14 @@
         },
 
         renderContent() {
+            const visibleFileIds = new Set(this.state.files.map(file => file.id));
+            this.state.selectedFiles.forEach(id => {
+                if (!visibleFileIds.has(id)) {
+                    this.state.selectedFiles.delete(id);
+                }
+            });
+            this.updateBulkBar();
+
             if (this.state.isLoading) {
                 this.elements.content.innerHTML = `
                     <div class="pdm-loading">
@@ -497,10 +506,7 @@
                 if (this.state.isSearchMode) {
                     this.elements.content.innerHTML = `
                         <div class="pdm-empty-state">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"/>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                            </svg>
+                            ${PDMIcons.svg('search', 64, '', 1.5)}
                             <h3>${mstvConfig.i18n.noResults}</h3>
                             <p>${mstvConfig.i18n.searchNoResultsDesc}</p>
                         </div>
@@ -511,24 +517,20 @@
                 const actions = [];
                 if (this.can('upload')) {
                     actions.push(`<button type="button" class="pdm-btn pdm-btn-primary pdm-empty-upload">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        ${PDMIcons.svg('upload', 16, '', 2)}
                         ${mstvConfig.i18n.browseFiles}
                     </button>`);
                 }
                 if (this.can('manage')) {
                     actions.push(`<button type="button" class="pdm-btn pdm-btn-secondary pdm-empty-newfolder">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                        ${PDMIcons.svg('folder-plus', 16, '', 2)}
                         ${mstvConfig.i18n.untitledFolder}
                     </button>`);
                 }
 
                 this.elements.content.innerHTML = `
                     <div class="pdm-empty-state pdm-empty-state--dropzone">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            <line x1="12" y1="11" x2="12" y2="17"/>
-                            <line x1="9" y1="14" x2="15" y2="14"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-plus', 64, '', 1.5)}
                         <h3>${mstvConfig.i18n.emptyState}</h3>
                         <p>${this.can('upload') ? mstvConfig.i18n.dragDropHere : mstvConfig.i18n.emptyStateDesc}</p>
                         ${actions.length ? `<div class="pdm-empty-actions">${actions.join('')}</div>` : ''}
@@ -555,9 +557,7 @@
                 html += `
                     <div class="pdm-item pdm-item--folder" data-type="folder" data-id="${folder.id}">
                         <div class="pdm-item-icon pdm-item-icon--folder">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            </svg>
+                            ${PDMIcons.svg('folder', 48, '', 1.5)}
                         </div>
                         <div class="pdm-item-name">${this.escapeHtml(folder.name)}${this.folderRulesBadge(folder)}</div>
                     </div>
@@ -575,6 +575,9 @@
                 
                 html += `
                     <div class="pdm-item pdm-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                        <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
+                            <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
+                        </label>
                         <div class="pdm-item-icon pdm-item-icon--${this.getFileIconClass(files.icon)}">
                             ${iconContent}
                         </div>
@@ -597,9 +600,7 @@
                 html += `
                     <div class="pdm-list-item pdm-list-item--folder" data-type="folder" data-id="${folder.id}">
                         <div class="pdm-list-item-icon pdm-item-icon--folder">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                            </svg>
+                            ${PDMIcons.svg('folder', 32, '', 1.5)}
                         </div>
                         <div class="pdm-list-item-info">
                             <div class="pdm-list-item-name">${this.escapeHtml(folder.name)}${this.folderRulesBadge(folder)}</div>
@@ -618,6 +619,9 @@
                 
                 html += `
                     <div class="pdm-list-item pdm-list-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                        <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
+                            <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
+                        </label>
                         <div class="pdm-list-item-icon pdm-item-icon--${this.getFileIconClass(files.icon)}">
                             ${iconContent}
                         </div>
@@ -706,6 +710,14 @@
                     el.addEventListener('dblclick', () => {
                         const id = parseInt(el.dataset.id);
                         this.openFolder(id);
+                    });
+                } else {
+                    el.addEventListener('dblclick', (e) => {
+                        if (e.target.closest('input, .pdm-item-actions, .pdm-list-item-actions')) {
+                            return;
+                        }
+
+                        this.previewFile(parseInt(el.dataset.id));
                     });
                 }
 
@@ -828,6 +840,364 @@
                     this.showMoveFileModal(id);
                 });
             });
+
+            this.elements.content.querySelectorAll('.pdm-file-select').forEach(checkbox => {
+                checkbox.addEventListener('click', (e) => e.stopPropagation());
+                checkbox.addEventListener('change', () => {
+                    const id = parseInt(checkbox.value, 10);
+                    const item = checkbox.closest('.pdm-item, .pdm-list-item');
+
+                    if (checkbox.checked) {
+                        this.state.selectedFiles.add(id);
+                        item?.classList.add('pdm-item--selected');
+                    } else {
+                        this.state.selectedFiles.delete(id);
+                        item?.classList.remove('pdm-item--selected');
+                    }
+
+                    this.updateBulkBar();
+                });
+            });
+        },
+
+        updateBulkBar() {
+            const count = this.state.selectedFiles.size;
+
+            if (!this.elements.bulkBar) {
+                return;
+            }
+
+            this.elements.bulkBar.classList.toggle('pdm-hidden', count === 0);
+
+            if (this.elements.bulkCount) {
+                this.elements.bulkCount.textContent = `${count} ${mstvConfig.i18n.selected}`;
+            }
+        },
+
+        selectedFileIds() {
+            return Array.from(this.state.selectedFiles);
+        },
+
+        async bulkDeleteFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            const confirmed = await this.confirmDialog(mstvConfig.i18n.confirmDelete, {
+                danger: true,
+                confirmLabel: mstvConfig.i18n.delete,
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                const response = await this.apiPost('files/bulk', { action: 'delete', ids });
+                const failed = Number(response.failed || 0);
+
+                this.state.selectedFiles.clear();
+                this.updateBulkBar();
+                this.showToast(
+                    failed > 0
+                        ? `${Number(response.succeeded || 0)}/${ids.length} ${mstvConfig.i18n.files}`
+                        : mstvConfig.i18n.deleteSuccess,
+                    failed > 0 ? 'error' : 'success'
+                );
+                await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+            } catch (error) {
+                this.showToast(this.apiErrorMessage(error, 'deleteError'), 'error');
+            }
+        },
+
+        bulkMoveFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            const html = `
+                <div class="pdm-field">
+                    <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
+                    <div class="pdm-move-tree">
+                        <div class="pdm-move-item" data-folder-id="">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            </svg>
+                            <span>${mstvConfig.i18n.rootFolder}</span>
+                        </div>
+                        ${this.buildMoveTreeHtml(this.state.folderTree, null, 0)}
+                    </div>
+                </div>
+            `;
+
+            const footer = `
+                <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm" disabled>${mstvConfig.i18n.confirm}</button>
+            `;
+
+            this.showModal(mstvConfig.i18n.move, html, footer);
+
+            let selectedFolderId = null;
+
+            this.elements.modal.querySelectorAll('.pdm-move-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    this.elements.modal.querySelectorAll('.pdm-move-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    el.classList.add('active');
+
+                    selectedFolderId = el.dataset.folderId ? parseInt(el.dataset.folderId, 10) : null;
+                    this.elements.modal.querySelector('.pdm-modal-confirm')?.removeAttribute('disabled');
+                });
+            });
+
+            this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+            this.bindModalConfirm(async () => {
+                try {
+                    const response = await this.apiPost('files/bulk', {
+                        action: 'move',
+                        ids,
+                        target_folder_id: selectedFolderId,
+                    });
+                    const failed = Number(response.failed || 0);
+
+                    this.state.selectedFiles.clear();
+                    this.updateBulkBar();
+                    this.showToast(
+                        failed > 0
+                            ? `${Number(response.succeeded || 0)}/${ids.length} ${mstvConfig.i18n.files}`
+                            : mstvConfig.i18n.moveSuccess,
+                        failed > 0 ? 'error' : 'success'
+                    );
+                    await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                } catch (error) {
+                    this.showToast(this.apiErrorMessage(error, 'moveError'), 'error');
+                }
+            });
+        },
+
+        bulkDownloadFiles() {
+            const ids = this.selectedFileIds();
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            this.startExport({ mode: 'files', fileIds: ids });
+        },
+
+        async showVersionsModal(fileId) {
+            try {
+                const response = await this.apiGet(`files/${fileId}/versions`);
+                const versions = Array.isArray(response.items) ? response.items : [];
+                const rows = versions.length
+                    ? versions.map(version => `
+                        <div class="pdm-version-row" data-version-id="${version.id}">
+                            <span class="pdm-version-number">v${version.version_no}</span>
+                            <span class="pdm-version-meta">${this.formatBytes(Number(version.file_size || 0))} · ${this.escapeHtml(String(version.created_at || ''))}</span>
+                            <button type="button" class="pdm-btn pdm-btn-secondary pdm-btn-sm pdm-version-restore" data-version-id="${version.id}">
+                                ${mstvConfig.i18n.versionRestore}
+                            </button>
+                        </div>
+                    `).join('')
+                    : `<p class="pdm-perm-empty">${mstvConfig.i18n.versionNone}</p>`;
+
+                const html = `
+                    <div class="pdm-field">
+                        <div class="pdm-version-list">${rows}</div>
+                    </div>
+                    <div class="pdm-field">
+                        <label class="pdm-field-label" for="pdm-version-file">${mstvConfig.i18n.versionUpload}</label>
+                        <input type="file" id="pdm-version-file" class="pdm-file-field">
+                    </div>
+                `;
+                const footer = `
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                    <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm">${mstvConfig.i18n.versionUpload}</button>
+                `;
+
+                this.showModal(mstvConfig.i18n.versionHistory, html, footer);
+                this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+                this.elements.modal.querySelectorAll('.pdm-version-restore').forEach(button => {
+                    button.addEventListener('click', async () => {
+                        const versionId = parseInt(button.dataset.versionId, 10);
+
+                        if (!versionId) {
+                            return;
+                        }
+
+                        const confirmed = await this.confirmDialog(mstvConfig.i18n.versionRestoreConfirm, {
+                            danger: true,
+                            confirmLabel: mstvConfig.i18n.versionRestore,
+                        });
+
+                        if (!confirmed) {
+                            return;
+                        }
+
+                        button.disabled = true;
+
+                        try {
+                            await this.apiPost(`versions/${versionId}/restore`, {});
+                            this.showToast(mstvConfig.i18n.versionRestored, 'success');
+                            this.hideModal();
+                            await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                        } catch (error) {
+                            this.showToast(this.apiErrorMessage(error, 'versionError'), 'error');
+                            button.disabled = false;
+                        }
+                    });
+                });
+
+                this.bindModalConfirm(async () => {
+                    const input = this.elements.modal.querySelector('#pdm-version-file');
+                    const file = input && input.files ? input.files[0] : null;
+
+                    if (!file) {
+                        return;
+                    }
+
+                    const body = new FormData();
+                    body.append('file', file);
+
+                    try {
+                        const upload = await fetch(this.buildApiUrl(`files/${fileId}/versions`), {
+                            method: 'POST',
+                            headers: { 'X-WP-Nonce': mstvConfig.restNonce },
+                            body,
+                        });
+                        const data = await upload.json().catch(() => ({}));
+
+                        if (!upload.ok) {
+                            throw new Error(data && data.message ? String(data.message) : 'version error');
+                        }
+
+                        this.showToast(mstvConfig.i18n.versionSaved, 'success');
+                        this.hideModal();
+                        await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                    } catch (error) {
+                        this.showToast(mstvConfig.i18n.versionError, 'error');
+                    }
+                });
+            } catch (error) {
+                this.showToast(this.apiErrorMessage(error, 'versionError'), 'error');
+            }
+        },
+
+        shareFile(fileId) {
+            const files = this.state.files.find(f => f.id === fileId);
+
+            if (!files) {
+                return;
+            }
+
+            const option = (value, label) => `<option value="${value}">${label}</option>`;
+            const html = `
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-expiry">${mstvConfig.i18n.shareExpiration}</label>
+                    <select class="pdm-select" id="pdm-share-expiry">
+                        ${option(0, mstvConfig.i18n.shareNever)}
+                        ${option(1, mstvConfig.i18n.shareHour)}
+                        ${option(24, mstvConfig.i18n.shareDay)}
+                        ${option(168, mstvConfig.i18n.shareWeek)}
+                        ${option(720, mstvConfig.i18n.shareMonth)}
+                    </select>
+                </div>
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-password">${mstvConfig.i18n.sharePassword}</label>
+                    <input type="password" class="pdm-input" id="pdm-share-password" autocomplete="new-password">
+                </div>
+                <div class="pdm-field">
+                    <label class="pdm-field-label" for="pdm-share-max">${mstvConfig.i18n.shareMaxDownloads}</label>
+                    <input type="number" class="pdm-input" id="pdm-share-max" min="1" step="1">
+                </div>
+                <div class="pdm-field pdm-hidden" id="pdm-share-result">
+                    <label class="pdm-field-label" for="pdm-share-url">${mstvConfig.i18n.shareCopy}</label>
+                    <input type="text" class="pdm-input" id="pdm-share-url" readonly>
+                </div>
+            `;
+            const footer = `
+                <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
+                <button type="button" class="pdm-btn pdm-btn-primary pdm-modal-confirm">${mstvConfig.i18n.shareCreate}</button>
+            `;
+
+            this.showModal(mstvConfig.i18n.share, html, footer);
+            this.elements.modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+
+            let created = false;
+            let createdUrl = '';
+
+            this.bindModalConfirm(async () => {
+                const confirm = this.elements.modal.querySelector('.pdm-modal-confirm');
+
+                if (created) {
+                    if (createdUrl && navigator.clipboard) {
+                        try {
+                            await navigator.clipboard.writeText(createdUrl);
+                        } catch (error) {
+                            // Clipboard access can be denied; the URL stays selectable.
+                        }
+                    }
+
+                    this.showToast(mstvConfig.i18n.shareCopied, 'success');
+                    return;
+                }
+
+                const expiry = parseInt(this.elements.modal.querySelector('#pdm-share-expiry')?.value || '0', 10) || 0;
+                const password = this.elements.modal.querySelector('#pdm-share-password')?.value || '';
+                const maxValue = parseInt(this.elements.modal.querySelector('#pdm-share-max')?.value || '', 10);
+
+                try {
+                    const response = await this.apiPost(`files/${fileId}/share`, {
+                        expires_in: expiry,
+                        password,
+                        max_downloads: Number.isFinite(maxValue) && maxValue > 0 ? maxValue : null,
+                    });
+
+                    const urlInput = this.elements.modal.querySelector('#pdm-share-url');
+                    const result = this.elements.modal.querySelector('#pdm-share-result');
+
+                    created = true;
+                    createdUrl = String(response.url || '');
+
+                    if (urlInput) {
+                        urlInput.value = createdUrl;
+                    }
+
+                    result?.classList.remove('pdm-hidden');
+
+                    ['#pdm-share-expiry', '#pdm-share-password', '#pdm-share-max'].forEach(selector => {
+                        this.elements.modal.querySelector(selector)?.closest('.pdm-field')?.classList.add('pdm-hidden');
+                    });
+
+                    if (confirm) {
+                        confirm.disabled = false;
+                        confirm.textContent = mstvConfig.i18n.shareCopyLink;
+                    }
+
+                    const cancel = this.elements.modal.querySelector('.pdm-modal-cancel');
+
+                    if (cancel) {
+                        cancel.textContent = mstvConfig.i18n.close;
+                    }
+
+                    urlInput?.select();
+
+                    if (navigator.clipboard && createdUrl) {
+                        navigator.clipboard.writeText(createdUrl).catch(() => {});
+                    }
+
+                    this.showToast(mstvConfig.i18n.shareCreated, 'success');
+                } catch (error) {
+                    this.showToast(this.apiErrorMessage(error, 'shareError'), 'error');
+                }
+            });
         },
 
         selectFile(fileId) {
@@ -881,12 +1251,10 @@
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-details-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 6L6 18M6 6l12 12"/>
-                            </svg>
+                            ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview">
+                    <div class="pdm-details-preview pdm-details-preview--${this.getFileIconClass(files.icon)}">
                         ${isAvailable && files.is_previewable && files.icon === 'image' && previewUrl
                             ? `<img src="${this.escapeHtml(previewUrl)}" alt="${this.escapeHtml(files.display_name)}">`
                             : this.getFileIconSvg(files.icon, 64)
@@ -928,49 +1296,37 @@
                 <div class="pdm-details-actions">
                     ${files.is_previewable ? `
                         <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-preview-btn" ${isAvailable ? '' : 'disabled'}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
+                            ${PDMIcons.svg('eye', 16, '', 2)}
                             ${mstvConfig.i18n.preview}
                         </button>
                     ` : ''}
                     ${this.can('download') ? `
                     <button type="button" class="pdm-btn pdm-btn-primary pdm-details-download-btn" ${isAvailable ? '' : 'disabled'}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/>
-                            <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
+                        ${PDMIcons.svg('download', 16, '', 2)}
                         ${mstvConfig.i18n.download}
+                    </button>
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-share-btn" ${isAvailable ? '' : 'disabled'}>
+                        ${PDMIcons.svg('share-2', 16, '', 2)}
+                        ${mstvConfig.i18n.share}
                     </button>
                     ` : ''}
                     ${this.can('manage') ? `
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-versions-btn">
+                        ${PDMIcons.svg('history', 16, '', 2)}
+                        ${mstvConfig.i18n.versionHistory}
+                    </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        ${PDMIcons.svg('pencil', 16, '', 2)}
                         ${mstvConfig.i18n.rename}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-move-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="5 9 2 12 5 15"/>
-                            <polyline points="9 5 12 2 15 5"/>
-                            <polyline points="15 19 12 22 9 19"/>
-                            <polyline points="19 9 22 12 19 15"/>
-                            <line x1="2" y1="12" x2="22" y2="12"/>
-                            <line x1="12" y1="2" x2="12" y2="22"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-input', 16, '', 2)}
                         ${mstvConfig.i18n.move}
                     </button>
                     ` : ''}
                     ${this.can('delete') ? `
                     <button type="button" class="pdm-btn pdm-btn-danger pdm-details-delete-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
+                        ${PDMIcons.svg('trash-2', 16, '', 2)}
                         ${mstvConfig.i18n.delete}
                     </button>
                     ` : ''}
@@ -987,8 +1343,16 @@
                 this.downloadFile(files.id);
             });
 
+            this.elements.details.querySelector('.pdm-details-share-btn')?.addEventListener('click', () => {
+                this.shareFile(files.id);
+            });
+
             this.elements.details.querySelector('.pdm-details-rename-btn')?.addEventListener('click', () => {
                 this.showRenameFileModal(files.id);
+            });
+
+            this.elements.details.querySelector('.pdm-details-versions-btn')?.addEventListener('click', () => {
+                this.showVersionsModal(files.id);
             });
 
             this.elements.details.querySelector('.pdm-details-move-btn')?.addEventListener('click', () => {
@@ -1011,12 +1375,10 @@
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
                         <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-details-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 6L6 18M6 6l12 12"/>
-                            </svg>
+                            ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview">
+                    <div class="pdm-details-preview pdm-details-preview--folder">
                         ${this.getFileIconSvg('folder', 64)}
                     </div>
                     <div class="pdm-details-name">${this.escapeHtml(folder.name)}</div>
@@ -1044,44 +1406,26 @@
                 </div>
                 <div class="pdm-details-actions">
                     <button type="button" class="pdm-btn pdm-btn-primary pdm-details-open-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-open', 16, '', 2)}
                         ${mstvConfig.i18n.open}
                     </button>
                     ${this.folderCanManageRules(folder) ? `
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-permissions-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
+                        ${PDMIcons.svg('lock', 16, '', 2)}
                         ${mstvConfig.i18n.permissions}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        ${PDMIcons.svg('pencil', 16, '', 2)}
                         ${mstvConfig.i18n.rename}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-move-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="5 9 2 12 5 15"/>
-                            <polyline points="9 5 12 2 15 5"/>
-                            <polyline points="15 19 12 22 9 19"/>
-                            <polyline points="19 9 22 12 19 15"/>
-                            <line x1="2" y1="12" x2="22" y2="12"/>
-                            <line x1="12" y1="2" x2="12" y2="22"/>
-                        </svg>
+                        ${PDMIcons.svg('folder-input', 16, '', 2)}
                         ${mstvConfig.i18n.move}
                     </button>
                     ` : ''}
                     ${this.folderCan(folder, 'delete') ? `
                     <button type="button" class="pdm-btn pdm-btn-danger pdm-details-delete-folder-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                        </svg>
+                        ${PDMIcons.svg('trash-2', 16, '', 2)}
                         ${mstvConfig.i18n.delete}
                     </button>
                     ` : ''}
@@ -1271,9 +1615,7 @@
                     <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
                     <div class="pdm-move-tree">
                         <div class="pdm-move-item ${files.folder_id === null ? 'current' : ''}" data-folder-id="">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            </svg>
+                            ${PDMIcons.svg('house', 18, '', 2)}
                             <span>${mstvConfig.i18n.rootFolder}</span>
                         </div>
                         ${folderTreeHtml}
@@ -1323,9 +1665,7 @@
                     <label class="pdm-field-label">${mstvConfig.i18n.moveTo}</label>
                     <div class="pdm-move-tree">
                         <div class="pdm-move-item ${currentParentId === null ? 'current' : ''}" data-folder-id="">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            </svg>
+                            ${PDMIcons.svg('house', 18, '', 2)}
                             <span>${mstvConfig.i18n.rootFolder}</span>
                         </div>
                         ${folderTreeHtml}
@@ -1373,9 +1713,7 @@
                 const isCurrent = folder.id === currentFolderId;
                 let html = `
                     <div class="pdm-move-item ${isCurrent ? 'current' : ''}" data-folder-id="${folder.id}" style="padding-left: ${12 + level * 20}px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                        </svg>
+                        ${PDMIcons.svg('folder', 18, '', 2)}
                         <span>${this.escapeHtml(folder.name)}</span>
                     </div>
                 `;
@@ -1573,7 +1911,12 @@
 
         previewFile(fileId) {
             const files = this.state.files.find(f => f.id === fileId);
-            if (!files || !files.is_previewable) return;
+            if (!files) return;
+
+            if (!files.is_previewable) {
+                this.showToast(mstvConfig.i18n.previewUnavailable, 'warning');
+                return;
+            }
 
             const previewUrl = this.normalizeSameOriginUrl(files.preview_url);
 
@@ -1938,10 +2281,7 @@
             this.closeDetails();
             this.elements.details.innerHTML = `
                 <div class="pdm-details-empty">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <circle cx="11" cy="11" r="8"/>
-                        <path d="m21 21-4.35-4.35"/>
-                    </svg>
+                    ${PDMIcons.svg('search', 48, '', 1.5)}
                     <p>${mstvConfig.i18n.selectItem}</p>
                 </div>
             `;
@@ -2010,20 +2350,17 @@
             toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
             toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
 
-            const iconSvg = type === 'success' 
-                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+            const iconSvg = type === 'success'
+                ? PDMIcons.svg('circle-check', 20)
                 : type === 'error'
-                ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+                ? PDMIcons.svg('circle-x', 20)
+                : PDMIcons.svg('info', 20);
 
             toast.innerHTML = `
                 <span class="pdm-toast-icon pdm-toast-icon--${type}">${iconSvg}</span>
                 <span class="pdm-toast-message">${this.escapeHtml(message)}</span>
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-toast-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
+                    ${PDMIcons.svg('x', 16)}
                 </button>
             `;
 
@@ -2090,12 +2427,12 @@
 
         contextMenuIcon(name) {
             const icons = {
-                open: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-                preview: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
-                download: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
-                rename: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-                move: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
-                delete: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+                open: PDMIcons.svg('folder-open', 16),
+                preview: PDMIcons.svg('eye', 16),
+                download: PDMIcons.svg('download', 16),
+                rename: PDMIcons.svg('pencil', 16),
+                move: PDMIcons.svg('folder-input', 16),
+                delete: PDMIcons.svg('trash-2', 16)
             };
 
             return icons[name] || '';
@@ -2193,12 +2530,41 @@
             const stats = this.state.storageStats;
             if (!stats) return;
 
+            const breakdown = window.PDMHelpers.computeStorageBreakdown(stats);
+            const source = stats.disk && typeof stats.disk.source === 'string' ? stats.disk.source : 'volume';
+            const accountQuota = breakdown.available && source !== 'volume' && source !== 'host';
+            const freeLabelText = accountQuota ? mstvConfig.i18n.availableAccount : mstvConfig.i18n.availableVolume;
+            const totalLabelText = accountQuota ? mstvConfig.i18n.capacityAccount : mstvConfig.i18n.capacityVolume;
+            const teamVaultBar = document.getElementById('pdm-storage-bar-teamvault');
+            const otherBar = document.getElementById('pdm-storage-bar-other');
+            const freeBar = document.getElementById('pdm-storage-bar-free');
             const teamVaultEl = document.getElementById('pdm-storage-teamvault');
+            const freeEl = document.getElementById('pdm-storage-free');
+            const totalEl = document.getElementById('pdm-storage-total');
+            const freeLabelEl = document.getElementById('pdm-storage-free-label');
+            const totalLabelEl = document.getElementById('pdm-storage-total-label');
+            const volumeNoteEl = document.getElementById('pdm-storage-note-volume');
+            const accountNoteEl = document.getElementById('pdm-storage-note-account');
             const summaryEl = document.getElementById('pdm-storage-summary');
+            const teamVaultText = stats.plugin_used_formatted || '--';
+            const freeText = breakdown.available ? (stats.disk_free_formatted || '--') : '--';
+            const totalText = breakdown.available ? (stats.disk_total_formatted || '--') : '--';
+            const otherText = breakdown.available ? (stats.other_used_formatted || '--') : '--';
 
-            if (teamVaultEl) teamVaultEl.textContent = stats.plugin_used_formatted || '--';
+            if (teamVaultBar) teamVaultBar.style.width = `${breakdown.teamVaultPercentage}%`;
+            if (otherBar) otherBar.style.width = `${breakdown.otherPercentage}%`;
+            if (freeBar) freeBar.style.width = `${breakdown.freePercentage}%`;
+
+            if (teamVaultEl) teamVaultEl.textContent = teamVaultText;
+            if (freeEl) freeEl.textContent = freeText;
+            if (totalEl) totalEl.textContent = totalText;
+            if (freeLabelEl) freeLabelEl.textContent = freeLabelText;
+            if (totalLabelEl) totalLabelEl.textContent = totalLabelText;
+            if (volumeNoteEl) volumeNoteEl.hidden = accountQuota;
+            if (accountNoteEl) accountNoteEl.hidden = !accountQuota;
+
             if (summaryEl) {
-                summaryEl.textContent = `${mstvConfig.i18n.usedByTeamVault}: ${stats.plugin_used_formatted || '--'}.`;
+                summaryEl.textContent = `${mstvConfig.i18n.usedByTeamVault}: ${teamVaultText}. ${mstvConfig.i18n.otherUsage}: ${otherText}. ${freeLabelText}: ${freeText}. ${totalLabelText}: ${totalText}.`;
             }
         },
 
@@ -2219,32 +2585,22 @@
 
         getFileIconSvg(icon, size = 48) {
             if (icon === 'folder') {
-                return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                </svg>`;
+                return PDMIcons.svg('folder', size, '', 1.5);
             }
 
-            // Recognizable, brand-coloured document badge with the format label,
-            // matching the familiar file-type icon style used by mainstream file managers.
-            const sheet = (color, label) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-                    <path d="M12 4h14l10 10v26a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="${color}"/>
-                    <path d="M26 4l10 10H26z" fill="#ffffff" fill-opacity="0.3"/>
-                    <text x="22" y="34" text-anchor="middle" font-family="'Segoe UI',Roboto,Arial,Helvetica,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="#ffffff">${label}</text>
-                </svg>`;
-
             const svgs = {
-                'pdf': sheet('#e0392b', 'PDF'),
-                'word': sheet('#2a5699', 'DOC'),
-                'excel': sheet('#1e7145', 'XLS'),
-                'powerpoint': sheet('#d14524', 'PPT'),
-                'csv': sheet('#12924f', 'CSV'),
-                'text': sheet('#5a6b7b', 'TXT'),
-                'code': sheet('#3b4a57', '&lt;/&gt;'),
-                'archive': sheet('#f0a01e', 'ZIP'),
-                'audio': sheet('#8e44ad', 'AUD'),
-                'video': sheet('#5b6cc0', 'VID'),
-                'image': sheet('#7d57c2', 'IMG'),
-                'default': sheet('#8c98a4', 'FILE'),
+                'pdf': PDMIcons.svg('file-text', size, '', 1.5),
+                'word': PDMIcons.svg('file-pen', size, '', 1.5),
+                'excel': PDMIcons.svg('file-spreadsheet', size, '', 1.5),
+                'powerpoint': PDMIcons.svg('file-text', size, '', 1.5),
+                'csv': PDMIcons.svg('file-spreadsheet', size, '', 1.5),
+                'text': PDMIcons.svg('file-text', size, '', 1.5),
+                'code': PDMIcons.svg('file-code', size, '', 1.5),
+                'archive': PDMIcons.svg('file-archive', size, '', 1.5),
+                'audio': PDMIcons.svg('file-audio', size, '', 1.5),
+                'video': PDMIcons.svg('file-video', size, '', 1.5),
+                'image': PDMIcons.svg('file-image', size, '', 1.5),
+                'default': PDMIcons.svg('file', size, '', 1.5),
             };
 
             return svgs[icon] || svgs['default'];
@@ -2432,6 +2788,9 @@
             toggle(this.elements.uploadBtn, this.can('upload'));
             toggle(this.elements.newFolderBtn, this.can('manage'));
             toggle(this.elements.exportBtn, this.can('download'));
+            toggle(this.elements.bulkDownloadBtn, this.can('download'));
+            toggle(this.elements.bulkMoveBtn, this.can('manage'));
+            toggle(this.elements.bulkDeleteBtn, this.can('delete'));
         },
 
         async openFolderPermissions(folderId, folderName) {

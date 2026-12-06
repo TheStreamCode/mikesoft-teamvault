@@ -7,6 +7,9 @@ class MSTV_Activator
     private const VERSION_OPTION = 'mstv_plugin_version';
     private const STORAGE_MARKER_FILE = '.mstv-storage';
     private const SCHEMA_OPTION = 'mstv_schema_migrations';
+    private const TRASH_TABLE_MIGRATION = 'mstv_trash_table_v1';
+    private const SHARE_LINKS_TABLE_MIGRATION = 'mstv_share_links_table_v1';
+    private const FILE_VERSIONS_TABLE_MIGRATION = 'mstv_file_versions_table_v1';
     private const MAX_DEDUPE_PASSES = 10;
 
     public static function activate(bool $networkWide = false): void
@@ -33,6 +36,143 @@ class MSTV_Activator
         }
 
         self::run_setup();
+    }
+
+    /**
+     * Create the trash table on installs that predate it. Runs independently of
+     * the plugin version so a released version does not need a bump to migrate.
+     */
+    public static function maybe_install_trash_table(): void
+    {
+        if (self::schema_migration_applied(self::TRASH_TABLE_MIGRATION)) {
+            return;
+        }
+
+        global $wpdb;
+
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_charset_collate')) {
+            return;
+        }
+
+        $charset_collate = $wpdb->get_charset_collate();
+        $blog_prefix = $wpdb->get_blog_prefix(get_current_blog_id());
+        $trash_table = $blog_prefix . 'mstv_trash';
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        dbDelta("CREATE TABLE $trash_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            original_file_id BIGINT(20) UNSIGNED NOT NULL,
+            folder_id BIGINT(20) UNSIGNED NULL,
+            folder_path VARCHAR(1000) NOT NULL DEFAULT '',
+            original_name VARCHAR(255) NOT NULL,
+            stored_name VARCHAR(255) NOT NULL,
+            display_name VARCHAR(255) NOT NULL,
+            original_relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            trash_relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            extension VARCHAR(20) NOT NULL,
+            mime_type VARCHAR(100) NOT NULL,
+            file_size BIGINT(20) UNSIGNED NOT NULL,
+            checksum VARCHAR(64) NOT NULL,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            deleted_by BIGINT(20) UNSIGNED NOT NULL,
+            deleted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expires_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_original_file_id (original_file_id),
+            KEY idx_folder_id (folder_id),
+            KEY idx_deleted_at (deleted_at),
+            KEY idx_expires_at (expires_at),
+            KEY idx_checksum (checksum)
+        ) $charset_collate;");
+
+        self::mark_schema_migration(self::TRASH_TABLE_MIGRATION);
+    }
+
+    /**
+     * Create the share links table on installs that predate it.
+     */
+    public static function maybe_install_share_links_table(): void
+    {
+        if (self::schema_migration_applied(self::SHARE_LINKS_TABLE_MIGRATION)) {
+            return;
+        }
+
+        global $wpdb;
+
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_charset_collate')) {
+            return;
+        }
+
+        $charset_collate = $wpdb->get_charset_collate();
+        $blog_prefix = $wpdb->get_blog_prefix(get_current_blog_id());
+        $share_table = $blog_prefix . 'mstv_share_links';
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        dbDelta("CREATE TABLE $share_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            file_id BIGINT(20) UNSIGNED NOT NULL,
+            token_hash CHAR(64) NOT NULL,
+            password_hash VARCHAR(255) NULL,
+            expires_at DATETIME NULL,
+            max_downloads INT UNSIGNED NULL,
+            download_count INT UNSIGNED NOT NULL DEFAULT 0,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            revoked_at DATETIME NULL,
+            revoked_by BIGINT(20) UNSIGNED NULL,
+            last_access_at DATETIME NULL,
+            note VARCHAR(190) NOT NULL DEFAULT '',
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_token_hash (token_hash),
+            KEY idx_file_id (file_id),
+            KEY idx_created_by (created_by),
+            KEY idx_expires_at (expires_at)
+        ) $charset_collate;");
+
+        self::mark_schema_migration(self::SHARE_LINKS_TABLE_MIGRATION);
+    }
+
+    /**
+     * Create the file versions table on installs that predate it.
+     */
+    public static function maybe_install_file_versions_table(): void
+    {
+        if (self::schema_migration_applied(self::FILE_VERSIONS_TABLE_MIGRATION)) {
+            return;
+        }
+
+        global $wpdb;
+
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_charset_collate')) {
+            return;
+        }
+
+        $charset_collate = $wpdb->get_charset_collate();
+        $blog_prefix = $wpdb->get_blog_prefix(get_current_blog_id());
+        $versions_table = $blog_prefix . 'mstv_file_versions';
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        dbDelta("CREATE TABLE $versions_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            file_id BIGINT(20) UNSIGNED NOT NULL,
+            version_no INT UNSIGNED NOT NULL,
+            relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            original_name VARCHAR(255) NOT NULL,
+            file_size BIGINT(20) UNSIGNED NOT NULL,
+            checksum VARCHAR(64) NOT NULL,
+            mime_type VARCHAR(100) NOT NULL,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_file_id (file_id),
+            KEY idx_created_at (created_at),
+            KEY idx_created_by (created_by)
+        ) $charset_collate;");
+
+        self::mark_schema_migration(self::FILE_VERSIONS_TABLE_MIGRATION);
     }
 
     public static function initialize_site(int $siteId): void
@@ -89,6 +229,9 @@ class MSTV_Activator
         $groups_table = $blog_prefix . 'mstv_groups';
         $group_members_table = $blog_prefix . 'mstv_group_members';
         $folder_permissions_table = $blog_prefix . 'mstv_folder_permissions';
+        $trash_table = $blog_prefix . 'mstv_trash';
+        $share_links_table = $blog_prefix . 'mstv_share_links';
+        $file_versions_table = $blog_prefix . 'mstv_file_versions';
 
         $sql = [];
 
@@ -182,6 +325,70 @@ class MSTV_Activator
             UNIQUE KEY uq_rule (folder_id, principal_type, principal_id, action),
             KEY idx_folder (folder_id),
             KEY idx_principal (principal_type, principal_id)
+        ) $charset_collate;";
+
+        $sql[] = "CREATE TABLE $trash_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            original_file_id BIGINT(20) UNSIGNED NOT NULL,
+            folder_id BIGINT(20) UNSIGNED NULL,
+            folder_path VARCHAR(1000) NOT NULL DEFAULT '',
+            original_name VARCHAR(255) NOT NULL,
+            stored_name VARCHAR(255) NOT NULL,
+            display_name VARCHAR(255) NOT NULL,
+            original_relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            trash_relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            extension VARCHAR(20) NOT NULL,
+            mime_type VARCHAR(100) NOT NULL,
+            file_size BIGINT(20) UNSIGNED NOT NULL,
+            checksum VARCHAR(64) NOT NULL,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            deleted_by BIGINT(20) UNSIGNED NOT NULL,
+            deleted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expires_at DATETIME NULL,
+            PRIMARY KEY (id),
+            KEY idx_original_file_id (original_file_id),
+            KEY idx_folder_id (folder_id),
+            KEY idx_deleted_at (deleted_at),
+            KEY idx_expires_at (expires_at),
+            KEY idx_checksum (checksum)
+        ) $charset_collate;";
+
+        $sql[] = "CREATE TABLE $share_links_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            file_id BIGINT(20) UNSIGNED NOT NULL,
+            token_hash CHAR(64) NOT NULL,
+            password_hash VARCHAR(255) NULL,
+            expires_at DATETIME NULL,
+            max_downloads INT UNSIGNED NULL,
+            download_count INT UNSIGNED NOT NULL DEFAULT 0,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            revoked_at DATETIME NULL,
+            revoked_by BIGINT(20) UNSIGNED NULL,
+            last_access_at DATETIME NULL,
+            note VARCHAR(190) NOT NULL DEFAULT '',
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_token_hash (token_hash),
+            KEY idx_file_id (file_id),
+            KEY idx_created_by (created_by),
+            KEY idx_expires_at (expires_at)
+        ) $charset_collate;";
+
+        $sql[] = "CREATE TABLE $file_versions_table (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            file_id BIGINT(20) UNSIGNED NOT NULL,
+            version_no INT UNSIGNED NOT NULL,
+            relative_path VARCHAR(1000) NOT NULL DEFAULT '',
+            original_name VARCHAR(255) NOT NULL,
+            file_size BIGINT(20) UNSIGNED NOT NULL,
+            checksum VARCHAR(64) NOT NULL,
+            mime_type VARCHAR(100) NOT NULL,
+            created_by BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_file_id (file_id),
+            KEY idx_created_at (created_at),
+            KEY idx_created_by (created_by)
         ) $charset_collate;";
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';

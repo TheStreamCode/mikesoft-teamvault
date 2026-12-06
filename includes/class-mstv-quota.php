@@ -16,16 +16,22 @@ class MSTV_Quota
     private MSTV_Settings $settings;
     private MSTV_Repository_Files $filesRepo;
     private MSTV_Repository_Groups $groupsRepo;
+    private ?MSTV_Repository_Trash $trashRepo;
+    private ?MSTV_Repository_File_Versions $versionsRepo;
     private bool $uploadLockHeld = false;
 
     public function __construct(
         MSTV_Settings $settings,
         MSTV_Repository_Files $filesRepo,
-        MSTV_Repository_Groups $groupsRepo
+        MSTV_Repository_Groups $groupsRepo,
+        ?MSTV_Repository_Trash $trashRepo = null,
+        ?MSTV_Repository_File_Versions $versionsRepo = null
     ) {
         $this->settings = $settings;
         $this->filesRepo = $filesRepo;
         $this->groupsRepo = $groupsRepo;
+        $this->trashRepo = $trashRepo;
+        $this->versionsRepo = $versionsRepo;
     }
 
     public function is_enabled(): bool
@@ -78,10 +84,12 @@ class MSTV_Quota
 
         $quotas = $this->get_quotas();
 
-        // User quota: usage = bytes uploaded by this user.
+        // User quota: usage = bytes uploaded by this user, including trashed files.
         $userLimit = (int) ($quotas['user:' . $userId] ?? 0);
         if ($userLimit > 0) {
-            $usage = $this->filesRepo->get_total_size_by_user($userId);
+            $usage = $this->filesRepo->get_total_size_by_user($userId)
+                + $this->trash_bytes_for_users([$userId])
+                + $this->version_bytes_for_users([$userId]);
             if ($usage + $incomingBytes > $userLimit) {
                 return $this->error($userLimit, $usage, $incomingBytes);
             }
@@ -95,7 +103,9 @@ class MSTV_Quota
             }
 
             $members = $this->groupsRepo->find_members($groupId);
-            $usage = $this->filesRepo->get_total_size_by_users($members);
+            $usage = $this->filesRepo->get_total_size_by_users($members)
+                + $this->trash_bytes_for_users($members)
+                + $this->version_bytes_for_users($members);
             if ($usage + $incomingBytes > $groupLimit) {
                 return $this->error($groupLimit, $usage, $incomingBytes);
             }
@@ -157,12 +167,42 @@ class MSTV_Quota
 
     public function user_usage(int $userId): int
     {
-        return $this->filesRepo->get_total_size_by_user($userId);
+        return $this->filesRepo->get_total_size_by_user($userId)
+            + $this->trash_bytes_for_users([$userId])
+            + $this->version_bytes_for_users([$userId]);
     }
 
     public function group_usage(int $groupId): int
     {
-        return $this->filesRepo->get_total_size_by_users($this->groupsRepo->find_members($groupId));
+        $members = $this->groupsRepo->find_members($groupId);
+
+        return $this->filesRepo->get_total_size_by_users($members)
+            + $this->trash_bytes_for_users($members)
+            + $this->version_bytes_for_users($members);
+    }
+
+    /**
+     * @param int[] $userIds
+     */
+    private function trash_bytes_for_users(array $userIds): int
+    {
+        if (!$this->trashRepo) {
+            return 0;
+        }
+
+        return $this->trashRepo->sum_size_for_users($userIds);
+    }
+
+    /**
+     * @param int[] $userIds
+     */
+    private function version_bytes_for_users(array $userIds): int
+    {
+        if (!$this->versionsRepo) {
+            return 0;
+        }
+
+        return $this->versionsRepo->sum_size_for_users($userIds);
     }
 
     private function error(int $limit, int $usage, int $incoming): \WP_Error

@@ -34,26 +34,40 @@ final class MSTV_Bootstrap
     {
         $includes = [
             'class-mstv-helpers',
+            'class-mstv-icons',
             'class-mstv-i18n',
             'class-mstv-activator',
             'class-mstv-deactivator',
             'class-mstv-capabilities',
             'class-mstv-settings',
             'class-mstv-filesystem',
+            'class-mstv-hosting-quota',
             'class-mstv-validator',
             'class-mstv-storage',
+            'class-mstv-maintenance',
+            'class-mstv-archive-guard',
+            'class-mstv-import',
+            'class-mstv-media-import',
             'class-mstv-auth',
             'class-mstv-repository-folders',
             'class-mstv-repository-files',
             'class-mstv-repository-logs',
             'class-mstv-repository-groups',
             'class-mstv-repository-permissions',
+            'class-mstv-repository-trash',
+            'class-mstv-repository-share-links',
+            'class-mstv-repository-file-versions',
             'class-mstv-permissions',
             'class-mstv-quota',
+            'class-mstv-trash',
+            'class-mstv-share-links',
+            'class-mstv-file-versions',
+            'class-mstv-permissions',
             'class-mstv-reindex-lock',
             'class-mstv-notifications',
             'trait-mstv-binary-stream',
             'class-mstv-download',
+            'class-mstv-share-handler',
             'class-mstv-preview',
             'class-mstv-export',
             'class-mstv-hooks',
@@ -62,6 +76,7 @@ final class MSTV_Bootstrap
             'class-mstv-admin',
             'class-mstv-assets',
             'class-mstv-logger',
+            'class-mstv-cli',
         ];
 
         foreach ($includes as $files) {
@@ -76,7 +91,12 @@ final class MSTV_Bootstrap
 
         add_action('init', [$this, 'maybe_upgrade'], 1);
         add_action('init', [$this, 'init_services'], 5);
+        add_action('mstv_trash_purge', [$this, 'run_trash_purge']);
         add_action('rest_api_init', [$this, 'init_rest_api']);
+
+        if (defined('WP_CLI') && WP_CLI) {
+            MSTV_CLI::register();
+        }
         add_action('wp_initialize_site', [$this, 'initialize_site'], 10, 1);
         add_action('deleted_user', [$this, 'on_deleted_user'], 10, 1);
     }
@@ -137,6 +157,26 @@ final class MSTV_Bootstrap
             $this->services['logger'] = new MSTV_Logger(null, $this->services['settings']);
         }
 
+        if (!isset($this->services['share_handler'])) {
+            $shareLinks = new MSTV_Share_Links(
+                $this->services['settings'],
+                new MSTV_Repository_Share_Links(),
+                new MSTV_Repository_Files()
+            );
+            $this->services['share_handler'] = new MSTV_Share_Handler(
+                $shareLinks,
+                new MSTV_Storage($this->services['settings']),
+                new MSTV_Repository_Files(),
+                $this->services['logger']
+            );
+            $this->services['share_handler']->register();
+        }
+
+        if (function_exists('wp_next_scheduled') && function_exists('wp_schedule_event')
+            && !wp_next_scheduled('mstv_trash_purge')) {
+            wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'mstv_trash_purge');
+        }
+
         // Record completed exports in the activity log (export is bulk download).
         add_action(MSTV_Hooks::EXPORT_COMPLETED, [$this, 'log_export_completed'], 10, 3);
 
@@ -166,11 +206,13 @@ final class MSTV_Bootstrap
     public function maybe_upgrade(): void
     {
         MSTV_Activator::maybe_upgrade();
+        MSTV_Activator::maybe_install_trash_table();
+        MSTV_Activator::maybe_install_share_links_table();
+        MSTV_Activator::maybe_install_file_versions_table();
     }
 
     public function log_export_completed($folderId, $zipPath, $filesCount): void
-    {
-        $settings = $this->services['settings'] ?? new MSTV_Settings();
+    {        $settings = $this->services['settings'] ?? new MSTV_Settings();
         $logger = new MSTV_Logger(new MSTV_Repository_Logs(), $settings);
         $logger->log('export', 'folder', $folderId ? (int) $folderId : null, [
             'files' => (int) $filesCount,
@@ -184,6 +226,22 @@ final class MSTV_Bootstrap
         }
 
         MSTV_Activator::initialize_site((int) $newSite->blog_id);
+    }
+
+    public function run_trash_purge(): void
+    {
+        $maintenance = $this->service('maintenance');
+
+        if (!$maintenance instanceof MSTV_Maintenance) {
+            return;
+        }
+
+        $purged = $maintenance->purge_expired_trash();
+
+        if ($purged > 0) {
+            $logger = new MSTV_Logger(new MSTV_Repository_Logs(), new MSTV_Settings());
+            $logger->log('purge', 'file', null, ['count' => $purged]);
+        }
     }
 
     private function is_network_active(): bool
@@ -223,8 +281,14 @@ final class MSTV_Bootstrap
         $logger = new MSTV_Logger($logRepo, $settings);
         $groupsRepo = new MSTV_Repository_Groups();
         $permissionsRepo = new MSTV_Repository_Permissions();
+        $trashRepo = new MSTV_Repository_Trash();
+        $shareRepo = new MSTV_Repository_Share_Links();
+        $versionsRepo = new MSTV_Repository_File_Versions();
         $permissions = new MSTV_Permissions($folderRepo, $groupsRepo, $permissionsRepo, $settings);
-        $quota = new MSTV_Quota($settings, $filesRepo, $groupsRepo);
+        $quota = new MSTV_Quota($settings, $filesRepo, $groupsRepo, $trashRepo, $versionsRepo);
+        $trash = new MSTV_Trash($settings, $storage, $filesRepo, $folderRepo, $trashRepo);
+        $shareLinks = new MSTV_Share_Links($settings, $shareRepo, $filesRepo);
+        $fileVersions = new MSTV_File_Versions($settings, $storage, $filesRepo, $versionsRepo, $validator, $quota);
         $download = new MSTV_Download($storage, $filesRepo, $auth, $logger, $permissions);
         $preview = new MSTV_Preview($storage, $filesRepo, $auth, $settings, $permissions, $logger);
 
@@ -239,7 +303,10 @@ final class MSTV_Bootstrap
             $preview,
             $logger,
             $permissions,
-            $quota
+            $quota,
+            $trash,
+            $shareLinks,
+            $fileVersions
         );
         $controller->register_routes();
 
@@ -256,6 +323,17 @@ final class MSTV_Bootstrap
 
     public function service(string $name)
     {
+        if ($name === 'maintenance' && !isset($this->services['maintenance'])) {
+            $settings = $this->services['settings'] ?? null;
+
+            if (!$settings instanceof MSTV_Settings) {
+                $settings = new MSTV_Settings();
+                $this->services['settings'] = $settings;
+            }
+
+            $this->services['maintenance'] = new MSTV_Maintenance($settings);
+        }
+
         return $this->services[$name] ?? null;
     }
 

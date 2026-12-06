@@ -180,6 +180,80 @@ add_action('mstv_access_denied', function (int $userId, ?int $folderId, string $
 }, 10, 3);
 ```
 
+### `mstv_maintenance_started`
+
+Runs before a shared maintenance operation starts.
+
+Parameters:
+
+- `string $operation` (currently `cleanup_orphans` or `reindex_storage`)
+
+```php
+add_action('mstv_maintenance_started', function (string $operation): void {
+    error_log('TeamVault maintenance started: ' . $operation);
+});
+```
+
+### `mstv_maintenance_completed`
+
+Runs after a shared maintenance operation finishes.
+
+Parameters:
+
+- `string $operation`
+- `array $result` (operation-specific counts; includes `success` and `error` for `reindex_storage`)
+
+```php
+add_action('mstv_maintenance_completed', function (string $operation, array $result): void {
+    error_log('TeamVault maintenance finished: ' . $operation . ' ' . wp_json_encode($result));
+}, 10, 2);
+```
+
+### `mstv_file_updated`
+
+Runs after a file binary is replaced by a new version or an older version is restored.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with at least `display_name` and either `version_id` (new version saved) or `restored_version_id`.
+
+### `mstv_file_trashed`
+
+Runs after a file is moved to the trash.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with `display_name`, `folder_id`, and `trash_id`.
+
+### `mstv_file_restored`
+
+Runs after a trashed file is restored into the vault.
+
+Parameters:
+
+- `int $fileId`
+- `array $fileData` with `display_name` and `folder_id`.
+
+### `mstv_trash_purged`
+
+Runs after a trashed file is permanently deleted.
+
+Parameters:
+
+- `int $trashId`
+- `array $trashData` with `original_file_id` and `display_name`.
+
+### `mstv_share_accessed`
+
+Runs when a public share link is redeemed and the download starts.
+
+Parameters:
+
+- `int $shareId`
+- `int $fileId`
+
 ## Filters
 
 ### `mstv_allowed_extensions`
@@ -242,6 +316,26 @@ Parameters:
 ```php
 add_filter('mstv_storage_path', function (string $path): string {
     return WP_CONTENT_DIR . '/teamvault-private';
+});
+```
+
+### `mstv_hosting_quota`
+
+Filters or disables automatic hosting account quota detection. Detection order: the filter override, the cPanel/CloudLinux UAPI CLI (`Quota::get_quota_info`), then the standard `quota` command used by other Linux panels (Plesk, DirectAdmin, CWP, ISPConfig). On Windows/IIS, or when PHP cannot run the commands, the plugin uses the filesystem volume values instead.
+
+Parameters:
+
+- `mixed $quota` (`null` by default)
+
+Return an array with `total_bytes` and `used_bytes` (and optionally `source`) to override detection:
+
+```php
+add_filter('mstv_hosting_quota', function ($quota) {
+    return [
+        'total_bytes' => 20 * GB_IN_BYTES,
+        'used_bytes' => 5 * GB_IN_BYTES,
+        'source' => 'account',
+    ];
 });
 ```
 

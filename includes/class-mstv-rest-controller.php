@@ -7,6 +7,7 @@ class MSTV_REST_Controller
     private const NAMESPACE = 'mstv/v1';
     private const DEFAULT_PER_PAGE = 50;
     private const MAX_PER_PAGE = 200;
+    private const MAX_BULK_ITEMS = 200;
 
     private MSTV_Settings $settings;
     private MSTV_Auth $auth;
@@ -19,6 +20,9 @@ class MSTV_REST_Controller
     private MSTV_Logger $logger;
     private ?MSTV_Permissions $permissions;
     private ?MSTV_Quota $quota;
+    private ?MSTV_Trash $trash;
+    private ?MSTV_Share_Links $shareLinks;
+    private ?MSTV_File_Versions $fileVersions;
     private bool $databaseTransactionActive = false;
 
     /** @var array<int,bool> set of folder ids that carry explicit permission rules */
@@ -35,7 +39,10 @@ class MSTV_REST_Controller
         MSTV_Preview $preview,
         MSTV_Logger $logger,
         ?MSTV_Permissions $permissions = null,
-        ?MSTV_Quota $quota = null
+        ?MSTV_Quota $quota = null,
+        ?MSTV_Trash $trash = null,
+        ?MSTV_Share_Links $shareLinks = null,
+        ?MSTV_File_Versions $fileVersions = null
     ) {
         $this->settings = $settings;
         $this->auth = $auth;
@@ -48,6 +55,9 @@ class MSTV_REST_Controller
         $this->logger = $logger;
         $this->permissions = $permissions;
         $this->quota = $quota;
+        $this->trash = $trash;
+        $this->shareLinks = $shareLinks;
+        $this->fileVersions = $fileVersions;
     }
 
     /**
@@ -269,6 +279,32 @@ class MSTV_REST_Controller
             ],
         ]);
 
+        register_rest_route(self::NAMESPACE, '/files/bulk', [
+            'methods' => 'POST',
+            'callback' => [$this, 'bulk_files'],
+            'permission_callback' => [$this->auth, 'verify_write_request'],
+            'args' => [
+                'action' => [
+                    'required' => true,
+                    'type' => 'string',
+                    'sanitize_callback' => 'sanitize_key',
+                ],
+                'ids' => [
+                    'required' => true,
+                    'type' => 'array',
+                ],
+                'target_folder_id' => [
+                    'required' => false,
+                    'sanitize_callback' => static function ($value) {
+                        return ($value === null || $value === '') ? null : absint($value);
+                    },
+                    'validate_callback' => static function ($value) {
+                        return $value === null || $value === '' || is_numeric($value);
+                    },
+                ],
+            ],
+        ]);
+
         register_rest_route(self::NAMESPACE, '/files/upload', [
             'methods' => 'POST',
             'callback' => [$this, 'upload_file'],
@@ -329,6 +365,140 @@ class MSTV_REST_Controller
             'methods' => 'GET',
             'callback' => [$this, 'preview_files'],
             'permission_callback' => [$this->auth, 'verify_read_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/files/(?P<id>\d+)/share', [
+            'methods' => 'POST',
+            'callback' => [$this, 'create_share'],
+            'permission_callback' => [$this->auth, 'verify_read_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+                'password' => [
+                    'required' => false,
+                    'type' => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ],
+                'expires_in' => [
+                    'required' => false,
+                    'type' => 'integer',
+                    'sanitize_callback' => static function ($value) {
+                        return absint($value);
+                    },
+                ],
+                'max_downloads' => [
+                    'required' => false,
+                    'type' => 'integer',
+                    'sanitize_callback' => static function ($value) {
+                        return absint($value);
+                    },
+                ],
+                'note' => [
+                    'required' => false,
+                    'type' => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/shares', [
+            'methods' => 'GET',
+            'callback' => [$this, 'list_shares'],
+            'permission_callback' => [$this->auth, 'verify_read_request'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/shares/(?P<id>\d+)', [
+            'methods' => 'DELETE',
+            'callback' => [$this, 'revoke_share'],
+            'permission_callback' => [$this->auth, 'verify_write_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/files/(?P<id>\d+)/versions', [
+            'methods' => 'GET',
+            'callback' => [$this, 'list_versions'],
+            'permission_callback' => [$this->auth, 'verify_read_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/files/(?P<id>\d+)/versions', [
+            'methods' => 'POST',
+            'callback' => [$this, 'create_version'],
+            'permission_callback' => [$this->auth, 'verify_write_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/versions/(?P<id>\d+)/restore', [
+            'methods' => 'POST',
+            'callback' => [$this, 'restore_version'],
+            'permission_callback' => [$this->auth, 'verify_write_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/trash', [
+            'methods' => 'GET',
+            'callback' => [$this, 'get_trash'],
+            'permission_callback' => [$this->auth, 'verify_read_request'],
+            'args' => [
+                'page' => [
+                    'required' => false,
+                    'sanitize_callback' => static function ($value) {
+                        return max(1, absint($value));
+                    },
+                    'validate_callback' => static function ($value) {
+                        return $value === null || $value === '' || is_numeric($value);
+                    },
+                ],
+                'per_page' => [
+                    'required' => false,
+                    'sanitize_callback' => static function ($value) {
+                        return max(1, min(self::MAX_PER_PAGE, absint($value)));
+                    },
+                    'validate_callback' => static function ($value) {
+                        return $value === null || $value === '' || is_numeric($value);
+                    },
+                ],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/trash', [
+            'methods' => 'DELETE',
+            'callback' => [$this, 'empty_trash'],
+            'permission_callback' => [$this->auth, 'verify_admin_request'],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/trash/(?P<id>\d+)/restore', [
+            'methods' => 'POST',
+            'callback' => [$this, 'restore_trash'],
+            'permission_callback' => [$this->auth, 'verify_write_request'],
+            'args' => [
+                'id' => ['required' => true, 'type' => 'integer'],
+                'target_folder_id' => [
+                    'required' => false,
+                    'sanitize_callback' => static function ($value) {
+                        return ($value === null || $value === '') ? null : absint($value);
+                    },
+                    'validate_callback' => static function ($value) {
+                        return $value === null || $value === '' || is_numeric($value);
+                    },
+                ],
+            ],
+        ]);
+
+        register_rest_route(self::NAMESPACE, '/trash/(?P<id>\d+)', [
+            'methods' => 'DELETE',
+            'callback' => [$this, 'purge_trash'],
+            'permission_callback' => [$this->auth, 'verify_admin_request'],
             'args' => [
                 'id' => ['required' => true, 'type' => 'integer'],
             ],
@@ -1115,34 +1285,91 @@ class MSTV_REST_Controller
             return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
         }
 
+        $result = $this->delete_file_record($files);
+
+        if (!$result['success']) {
+            return new \WP_Error(
+                'storage_error',
+                (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
+                ['status' => 500]
+            );
+        }
+
+        return new \WP_REST_Response(['success' => true]);
+    }
+
+    /**
+     * @return array{success:bool,error?:string}
+     */
+    private function delete_file_record(object $files): array
+    {
+        $id = (int) $files->id;
+
         if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_DELETE)) {
-            return $denied;
+            return [
+                'success' => false,
+                'error' => $denied->get_error_message(),
+            ];
         }
 
         $result = $this->storage->delete_file($id, $this->filesRepo);
         if (!$result['success']) {
-            return new \WP_Error('storage_error', $result['error'], ['status' => 500]);
+            return [
+                'success' => false,
+                'error' => (string) $result['error'],
+            ];
         }
 
-        if (!$this->filesRepo->delete($id)) {
-            $restored = $this->storage->restore_staged_file(
+        if ($this->trash !== null && $this->trash->is_enabled()) {
+            $trashed = $this->trash->finalize_into_trash(
+                $files,
                 (string) $result['staged_relative_path'],
-                (string) $result['original_relative_path']
+                get_current_user_id()
             );
 
-            if (!$restored) {
-                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Recovery failure requires an operator-visible server diagnostic.
-                error_log('TeamVault: unable to restore a staged file after a database deletion failure.');
+            if (!$trashed['success']) {
+                return [
+                    'success' => false,
+                    'error' => (string) ($trashed['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
+                ];
             }
 
-            return $this->database_write_error();
+            $this->logger->log('trash', 'file', $id, ['display_name' => $files->display_name]);
+        } else {
+            if (!$this->filesRepo->delete($id)) {
+                $restored = $this->storage->restore_staged_file(
+                    (string) $result['staged_relative_path'],
+                    (string) $result['original_relative_path']
+                );
+
+                if (!$restored) {
+                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Recovery failure requires an operator-visible server diagnostic.
+                    error_log('TeamVault: unable to restore a staged file after a database deletion failure.');
+                }
+
+                return [
+                    'success' => false,
+                    'error' => __('Unable to save the changes. Please try again.', 'mikesoft-teamvault'),
+                ];
+            }
+
+            if (!$this->storage->finalize_staged_file_deletion((string) $result['staged_relative_path'])) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The file is logically deleted but private-storage cleanup needs attention.
+                error_log('TeamVault: unable to finalize a staged file deletion.');
+            }
+
+            // A trashed file keeps its own `trash` entry above; only a permanent
+            // deletion adds the legacy `delete` entry.
+            $this->logger->log_delete('file', $id, $files->display_name);
         }
 
-        if (!$this->storage->finalize_staged_file_deletion((string) $result['staged_relative_path'])) {
-            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The file is logically deleted but private-storage cleanup needs attention.
-            error_log('TeamVault: unable to finalize a staged file deletion.');
+        if ($this->shareLinks !== null) {
+            $this->shareLinks->revoke_for_file($id);
         }
-        $this->logger->log_delete('file', $id, $files->display_name);
+
+        if ($this->fileVersions !== null) {
+            $this->fileVersions->delete_for_file($id);
+        }
 
         if (class_exists('MSTV_Hooks')) {
             MSTV_Hooks::do_file_deleted($id, [
@@ -1152,7 +1379,472 @@ class MSTV_REST_Controller
             ]);
         }
 
+        return ['success' => true];
+    }
+
+    public function bulk_files(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $action = sanitize_key((string) $request->get_param('action'));
+
+        if (!in_array($action, ['delete', 'move'], true)) {
+            return new \WP_Error(
+                'mstv_bulk_action',
+                __('Unknown bulk action.', 'mikesoft-teamvault'),
+                ['status' => 400]
+            );
+        }
+
+        $rawIds = $request->get_param('ids');
+        $ids = is_array($rawIds)
+            ? array_values(array_unique(array_filter(array_map(
+                static fn ($id): int => is_scalar($id) ? absint($id) : 0,
+                $rawIds
+            ))))
+            : [];
+
+        if (empty($ids)) {
+            return new \WP_Error(
+                'mstv_bulk_empty',
+                __('Select at least one item.', 'mikesoft-teamvault'),
+                ['status' => 400]
+            );
+        }
+
+        if (count($ids) > self::MAX_BULK_ITEMS) {
+            return new \WP_Error(
+                'mstv_bulk_limit',
+                __('Too many items selected.', 'mikesoft-teamvault'),
+                ['status' => 400]
+            );
+        }
+
+        $targetFolderId = null;
+
+        if ($action === 'move') {
+            $resolved = $this->resolve_folder_id($request->get_param('target_folder_id'));
+
+            if ($resolved instanceof \WP_Error) {
+                return $resolved;
+            }
+
+            if ($resolved === null) {
+                return new \WP_Error('not_found', __('Folder not found.', 'mikesoft-teamvault'), ['status' => 404]);
+            }
+
+            $targetFolderId = $resolved;
+        }
+
+        $results = [];
+
+        foreach ($ids as $id) {
+            $files = $this->filesRepo->find($id);
+
+            if (!$files) {
+                $results[] = [
+                    'id' => $id,
+                    'success' => false,
+                    'error' => __('File not found.', 'mikesoft-teamvault'),
+                ];
+                continue;
+            }
+
+            $outcome = $action === 'delete'
+                ? $this->delete_file_record($files)
+                : $this->move_file_record($files, $targetFolderId);
+
+            $results[] = [
+                'id' => $id,
+                'success' => $outcome['success'],
+                'error' => $outcome['success'] ? '' : (string) ($outcome['error'] ?? ''),
+            ];
+        }
+
+        $succeeded = count(array_filter($results, static fn (array $item): bool => $item['success']));
+
+        return new \WP_REST_Response([
+            'results' => $results,
+            'succeeded' => $succeeded,
+            'failed' => count($results) - $succeeded,
+        ]);
+    }
+
+    public function create_share(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->shareLinks === null) {
+            return new \WP_Error(
+                'mstv_shares_unavailable',
+                __('Share links are disabled.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $id = (int) $request->get_param('id');
+        $files = $this->filesRepo->find($id);
+
+        if (!$files) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_DOWNLOAD)) {
+            return $denied;
+        }
+
+        $maxDownloads = $request->get_param('max_downloads');
+        $result = $this->shareLinks->create(
+            $id,
+            get_current_user_id(),
+            (string) ($request->get_param('password') ?? ''),
+            (int) ($request->get_param('expires_in') ?? 0),
+            ($maxDownloads === null || $maxDownloads === '') ? null : (int) $maxDownloads,
+            (string) ($request->get_param('note') ?? '')
+        );
+
+        if (is_wp_error($result)) {
+            return $result;
+        }
+
+        $this->logger->log('share_created', 'file', $id, ['share_id' => (int) $result['id']]);
+
+        return new \WP_REST_Response($result);
+    }
+
+    public function list_shares(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->shareLinks === null) {
+            return new \WP_REST_Response(['items' => []]);
+        }
+
+        $items = [];
+
+        foreach ($this->shareLinks->list_for_user(get_current_user_id(), $this->auth->can_admin()) as $link) {
+            $file = $this->filesRepo->find((int) $link->file_id);
+
+            $items[] = [
+                'id' => (int) $link->id,
+                'file_id' => (int) $link->file_id,
+                'file_name' => $file ? (string) $file->display_name : '',
+                'expires_at' => $link->expires_at !== null ? (string) $link->expires_at : null,
+                'max_downloads' => $link->max_downloads !== null ? (int) $link->max_downloads : null,
+                'download_count' => (int) $link->download_count,
+                'created_by' => (int) $link->created_by,
+                'created_at' => (string) $link->created_at,
+                'revoked_at' => $link->revoked_at !== null ? (string) $link->revoked_at : null,
+                'note' => (string) $link->note,
+            ];
+        }
+
+        return new \WP_REST_Response(['items' => $items]);
+    }
+
+    public function revoke_share(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->shareLinks === null) {
+            return new \WP_Error(
+                'mstv_shares_unavailable',
+                __('Share links are disabled.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $id = (int) $request->get_param('id');
+        $link = $this->shareLinks->find($id);
+
+        if (!$link) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        if (!$this->shareLinks->revoke($id, get_current_user_id(), $this->auth->can_admin())) {
+            return new \WP_Error(
+                'mstv_share_forbidden',
+                __('You do not have permission to perform this action.', 'mikesoft-teamvault'),
+                ['status' => 403]
+            );
+        }
+
+        $this->logger->log('share_revoked', 'file', (int) $link->file_id, ['share_id' => $id]);
+
         return new \WP_REST_Response(['success' => true]);
+    }
+
+    public function list_versions(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->fileVersions === null) {
+            return new \WP_REST_Response(['items' => []]);
+        }
+
+        $id = (int) $request->get_param('id');
+        $files = $this->filesRepo->find($id);
+
+        if (!$files) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_DOWNLOAD)) {
+            return $denied;
+        }
+
+        $items = [];
+
+        foreach ($this->fileVersions->list_for_file($id) as $version) {
+            $items[] = [
+                'id' => (int) $version->id,
+                'version_no' => (int) $version->version_no,
+                'file_size' => (int) $version->file_size,
+                'created_by' => (int) $version->created_by,
+                'created_at' => (string) $version->created_at,
+            ];
+        }
+
+        return new \WP_REST_Response(['items' => $items]);
+    }
+
+    public function create_version(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->fileVersions === null) {
+            return new \WP_Error(
+                'mstv_versioning_unavailable',
+                __('Versioning is disabled.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $id = (int) $request->get_param('id');
+        $files = $this->filesRepo->find($id);
+
+        if (!$files) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_UPLOAD)) {
+            return $denied;
+        }
+
+        $fileParams = $request->get_file_params();
+        $upload = is_array($fileParams['file'] ?? null) ? $fileParams['file'] : null;
+
+        if ($upload === null || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            return new \WP_Error(
+                'mstv_version_upload',
+                __('No file was uploaded.', 'mikesoft-teamvault'),
+                ['status' => 400]
+            );
+        }
+
+        $tmpName = (string) ($upload['tmp_name'] ?? '');
+
+        if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+            return new \WP_Error(
+                'mstv_version_upload',
+                __('No file was uploaded.', 'mikesoft-teamvault'),
+                ['status' => 400]
+            );
+        }
+
+        $result = $this->fileVersions->replace_with_version(
+            $id,
+            $tmpName,
+            sanitize_file_name((string) ($upload['name'] ?? '')),
+            get_current_user_id()
+        );
+
+        if (is_wp_error($result)) {
+            return $result;
+        }
+
+        $this->logger->log('version_created', 'file', $id, [
+            'version_id' => (int) ($result['version_id'] ?? 0),
+        ]);
+
+        return new \WP_REST_Response(['success' => true]);
+    }
+
+    public function restore_version(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->fileVersions === null) {
+            return new \WP_Error(
+                'mstv_versioning_unavailable',
+                __('Versioning is disabled.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $versionId = (int) $request->get_param('id');
+        $version = $this->fileVersions->find($versionId);
+
+        if (!$version) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        $files = $this->filesRepo->find((int) $version->file_id);
+
+        if (!$files) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_MANAGE)) {
+            return $denied;
+        }
+
+        $result = $this->fileVersions->restore($versionId, get_current_user_id());
+
+        if (is_wp_error($result)) {
+            return $result;
+        }
+
+        $this->logger->log('version_restored', 'file', (int) $files->id, [
+            'version_id' => $versionId,
+        ]);
+
+        return new \WP_REST_Response(['success' => true]);
+    }
+
+    public function get_trash(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {        if ($this->trash === null) {            return new \WP_REST_Response([
+                'items' => [],
+                'total' => 0,
+                'page' => 1,
+                'per_page' => self::MAX_PER_PAGE,
+            ]);
+        }
+
+        $page = max(1, (int) ($request->get_param('page') ?: 1));
+        $perPage = (int) ($request->get_param('per_page') ?: 50);
+        $perPage = max(1, min(self::MAX_PER_PAGE, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $items = [];
+        foreach ($this->trash->list_entries($perPage, $offset) as $entry) {
+            $items[] = $this->format_trash_entry($entry);
+        }
+
+        return new \WP_REST_Response([
+            'items' => $items,
+            'total' => $this->trash->count(),
+            'page' => $page,
+            'per_page' => $perPage,
+        ]);
+    }
+
+    public function restore_trash(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->trash === null) {
+            return new \WP_Error(
+                'mstv_trash_unavailable',
+                __('Trash is not available.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $id = (int) $request->get_param('id');
+        $entry = $this->trash->find($id);
+
+        if (!$entry) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        $originalFolderId = !empty($entry->folder_id) ? (int) $entry->folder_id : null;
+
+        if ($originalFolderId !== null && $this->folderRepo->find($originalFolderId)) {
+            if ($denied = $this->guard_folder_action($originalFolderId, MSTV_Permissions::ACTION_DELETE)) {
+                return $denied;
+            }
+        }
+
+        $targetParam = $request->get_param('target_folder_id');
+        $targetFolderId = ($targetParam === null || $targetParam === '') ? null : (int) absint($targetParam);
+
+        if ($targetFolderId !== null) {
+            if ($denied = $this->guard_folder_action($targetFolderId, MSTV_Permissions::ACTION_UPLOAD)) {
+                return $denied;
+            }
+        }
+
+        $result = $this->trash->restore($id, $targetFolderId);
+
+        if (!$result['success']) {
+            return new \WP_Error(
+                'mstv_restore_failed',
+                (string) ($result['error'] ?? __('Unable to restore the item.', 'mikesoft-teamvault')),
+                ['status' => (int) ($result['status'] ?? 500)]
+            );
+        }
+
+        $fileId = (int) ($result['file_id'] ?? 0);
+        $this->logger->log('restore', 'file', $fileId, ['name' => (string) $entry->display_name]);
+
+        return new \WP_REST_Response([
+            'success' => true,
+            'data' => $this->format_file($this->filesRepo->find($fileId)),
+        ]);
+    }
+
+    public function purge_trash(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if ($this->trash === null) {
+            return new \WP_Error(
+                'mstv_trash_unavailable',
+                __('Trash is not available.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $id = (int) $request->get_param('id');
+        $entry = $this->trash->find($id);
+
+        if (!$entry) {
+            return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
+        }
+
+        $result = $this->trash->purge($id);
+
+        if (!$result['success']) {
+            return new \WP_Error(
+                'mstv_purge_failed',
+                (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
+                ['status' => (int) ($result['status'] ?? 500)]
+            );
+        }
+
+        $this->logger->log('purge', 'file', (int) $entry->original_file_id, ['name' => (string) $entry->display_name]);
+
+        return new \WP_REST_Response(['success' => true]);
+    }
+
+    public function empty_trash(): \WP_REST_Response|\WP_Error
+    {
+        if ($this->trash === null) {
+            return new \WP_Error(
+                'mstv_trash_unavailable',
+                __('Trash is not available.', 'mikesoft-teamvault'),
+                ['status' => 501]
+            );
+        }
+
+        $purged = $this->trash->empty_all();
+        $this->logger->log('purge', 'file', null, ['count' => $purged]);
+
+        return new \WP_REST_Response([
+            'success' => true,
+            'purged' => $purged,
+        ]);
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function format_trash_entry(object $entry): array
+    {
+        return [
+            'id' => (int) $entry->id,
+            'original_file_id' => (int) $entry->original_file_id,
+            'display_name' => (string) $entry->display_name,
+            'folder_id' => $entry->folder_id !== null ? (int) $entry->folder_id : null,
+            'folder_path' => (string) $entry->folder_path,
+            'file_size' => (int) $entry->file_size,
+            'deleted_by' => (int) $entry->deleted_by,
+            'deleted_at' => (string) $entry->deleted_at,
+            'expires_at' => $entry->expires_at !== null ? (string) $entry->expires_at : null,
+        ];
     }
 
     public function move_file(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -1169,34 +1861,69 @@ class MSTV_REST_Controller
             return new \WP_Error('not_found', __('File not found.', 'mikesoft-teamvault'), ['status' => 404]);
         }
 
-        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_MANAGE)) {
-            return $denied;
-        }
+        $result = $this->move_file_record($files, $targetFolderId);
 
-        if ($denied = $this->guard_folder_action($targetFolderId, MSTV_Permissions::ACTION_UPLOAD)) {
-            return $denied;
-        }
-
-        $result = $this->storage->move_file($id, $targetFolderId, $this->filesRepo, $this->folderRepo);
         if (!$result['success']) {
-            return new \WP_Error('storage_error', $result['error'], ['status' => 400]);
-        }
-
-        $oldFolderId = $files->folder_id;
-        if (!$this->filesRepo->move_to_folder($id, $targetFolderId, $result['new_relative_path'])) {
-            $this->storage->get_filesystem()->move_file($result['new_relative_path'], (string) $files->relative_path);
-            return $this->database_write_error();
-        }
-        $this->logger->log_move($id, $files->display_name, $oldFolderId, $targetFolderId);
-
-        if (class_exists('MSTV_Hooks')) {
-            MSTV_Hooks::do_file_moved($id, $oldFolderId ? (int) $oldFolderId : null, $targetFolderId);
+            return new \WP_Error(
+                'storage_error',
+                (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
+                ['status' => 400]
+            );
         }
 
         return new \WP_REST_Response([
             'success' => true,
             'data' => $this->format_file($this->filesRepo->find($id)),
         ]);
+    }
+
+    /**
+     * @return array{success:bool,error?:string}
+     */
+    private function move_file_record(object $files, ?int $targetFolderId): array
+    {
+        $id = (int) $files->id;
+
+        if ($denied = $this->guard_folder_action($this->folder_id_of_file($files), MSTV_Permissions::ACTION_MANAGE)) {
+            return [
+                'success' => false,
+                'error' => $denied->get_error_message(),
+            ];
+        }
+
+        if ($denied = $this->guard_folder_action($targetFolderId, MSTV_Permissions::ACTION_UPLOAD)) {
+            return [
+                'success' => false,
+                'error' => $denied->get_error_message(),
+            ];
+        }
+
+        $result = $this->storage->move_file($id, $targetFolderId, $this->filesRepo, $this->folderRepo);
+        if (!$result['success']) {
+            return [
+                'success' => false,
+                'error' => (string) $result['error'],
+            ];
+        }
+
+        $oldFolderId = $files->folder_id;
+
+        if (!$this->filesRepo->move_to_folder($id, $targetFolderId, $result['new_relative_path'])) {
+            $this->storage->get_filesystem()->move_file($result['new_relative_path'], (string) $files->relative_path);
+
+            return [
+                'success' => false,
+                'error' => __('Unable to save the changes. Please try again.', 'mikesoft-teamvault'),
+            ];
+        }
+
+        $this->logger->log_move($id, $files->display_name, $oldFolderId, $targetFolderId);
+
+        if (class_exists('MSTV_Hooks')) {
+            MSTV_Hooks::do_file_moved($id, $oldFolderId ? (int) $oldFolderId : null, $targetFolderId);
+        }
+
+        return ['success' => true];
     }
 
     public function download_files(\WP_REST_Request $request): void

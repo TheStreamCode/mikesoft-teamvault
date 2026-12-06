@@ -130,10 +130,7 @@
             tag.innerHTML = `
                 <span class="pdm-user-name">${this.escapeHtml(userName)} (${this.escapeHtml(userLogin)})</span>
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-remove-user" title="${this.escapeHtml(mstvConfig.i18n.remove)}" aria-label="${this.escapeHtml(mstvConfig.i18n.remove)}">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
+                    ${PDMIcons.svg('x', 14)}
                 </button>
                 <input type="hidden" name="mstv_allowed_users[]" value="${userId}">
             `;
@@ -190,11 +187,7 @@
             const footer = `
                 <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${mstvConfig.i18n.cancel}</button>
                 <button type="button" class="pdm-btn pdm-btn-primary pdm-export-confirm">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
+                    ${PDMIcons.svg('download', 18)}
                     <span>${mstvConfig.i18n.export}</span>
                 </button>
             `;
@@ -263,6 +256,7 @@
         startExport(options = {}) {
             const mode = options.mode || 'all';
             const folderIds = Array.isArray(options.folderIds) ? options.folderIds : [];
+            const fileIds = Array.isArray(options.fileIds) ? options.fileIds : [];
             const actionUrl = this.normalizeSameOriginUrl(mstvConfig.actionUrl);
 
             if (!actionUrl) {
@@ -271,6 +265,13 @@
             }
 
             this.showToast(mstvConfig.i18n.exporting, 'info');
+
+            const exportConfig = {
+                selection: ['mstv_export_selection', 'mstv_export_selection_nonce', mstvConfig.exportSelectionNonce],
+                files: ['mstv_export_files', 'mstv_export_files_nonce', mstvConfig.exportFilesNonce],
+                all: ['mstv_export_all', 'mstv_stream_nonce', mstvConfig.streamNonce],
+            };
+            const [actionName, nonceName, nonceValue] = exportConfig[mode] || exportConfig.all;
 
             const form = document.createElement('form');
             form.method = 'POST';
@@ -281,13 +282,13 @@
             const actionInput = document.createElement('input');
             actionInput.type = 'hidden';
             actionInput.name = 'action';
-            actionInput.value = mode === 'selection' ? 'mstv_export_selection' : 'mstv_export_all';
+            actionInput.value = actionName;
             form.appendChild(actionInput);
 
             const nonceInput = document.createElement('input');
             nonceInput.type = 'hidden';
-            nonceInput.name = mode === 'selection' ? 'mstv_export_selection_nonce' : 'mstv_stream_nonce';
-            nonceInput.value = mode === 'selection' ? mstvConfig.exportSelectionNonce : mstvConfig.streamNonce;
+            nonceInput.name = nonceName;
+            nonceInput.value = nonceValue;
             form.appendChild(nonceInput);
 
             if (mode === 'selection') {
@@ -297,6 +298,16 @@
                     folderInput.name = 'folder_ids[]';
                     folderInput.value = String(selectedFolderId);
                     form.appendChild(folderInput);
+                });
+            }
+
+            if (mode === 'files') {
+                fileIds.forEach((selectedFileId) => {
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'hidden';
+                    fileInput.name = 'file_ids[]';
+                    fileInput.value = String(selectedFileId);
+                    form.appendChild(fileInput);
                 });
             }
 

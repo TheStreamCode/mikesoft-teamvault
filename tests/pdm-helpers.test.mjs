@@ -133,3 +133,58 @@ test('normalizeSameOriginUrl falls back to the current window location', () => {
         'http://example.test/wp-json/mstv/v1/settings'
     );
 });
+
+test('computeStorageBreakdown separates TeamVault, other volume usage and free space', () => {
+    const helpers = loadHelpers();
+    const result = helpers.computeStorageBreakdown({
+        plugin_used_bytes: 100,
+        disk: { available: true, total_bytes: 1000, free_bytes: 400, used_bytes: 600 }
+    });
+
+    assert.equal(result.available, true);
+    assert.equal(result.teamVaultBytes, 100);
+    assert.equal(result.otherBytes, 500);
+    assert.equal(result.freeBytes, 400);
+    assert.equal(result.teamVaultPercentage, 10);
+    assert.equal(result.otherPercentage, 50);
+    assert.equal(result.freePercentage, 40);
+});
+
+test('computeStorageBreakdown reports unavailable disk stats without inventing capacity', () => {
+    const helpers = loadHelpers();
+    const result = helpers.computeStorageBreakdown({
+        plugin_used_bytes: 100,
+        disk: { available: false, total_bytes: 0, free_bytes: 0, used_bytes: 0 }
+    });
+
+    assert.equal(result.available, false);
+    assert.equal(result.teamVaultBytes, 100);
+    assert.equal(result.totalBytes, 0);
+    assert.equal(result.freeBytes, 0);
+    assert.equal(result.otherBytes, 0);
+    assert.equal(result.teamVaultPercentage, 0);
+    assert.equal(result.otherPercentage, 0);
+    assert.equal(result.freePercentage, 0);
+});
+
+test('computeStorageBreakdown treats zero capacity and negative values safely', () => {
+    const helpers = loadHelpers();
+    const zero = helpers.computeStorageBreakdown({
+        plugin_used_bytes: 0,
+        disk: { available: true, total_bytes: 0, free_bytes: 0 }
+    });
+    const clamped = helpers.computeStorageBreakdown({
+        plugin_used_bytes: 5000,
+        disk: { available: true, total_bytes: 1000, free_bytes: -50 }
+    });
+
+    assert.equal(zero.available, false);
+
+    assert.equal(clamped.available, true);
+    assert.equal(clamped.freeBytes, 0);
+    assert.equal(clamped.usedBytes, 1000);
+    assert.equal(clamped.otherBytes, 0);
+    assert.equal(clamped.teamVaultPercentage, 100);
+    assert.equal(clamped.otherPercentage, 0);
+    assert.equal(clamped.freePercentage, 0);
+});

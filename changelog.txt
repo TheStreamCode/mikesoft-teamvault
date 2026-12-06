@@ -2,6 +2,23 @@ Mikesoft TeamVault Changelog
 
 Entries are ordered newest first. Release dates are included where recorded.
 
+## 3.6.0 - 2026-12-06
+- Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
+- Feature: bulk move, delete, and ZIP download for selected files, with per-file results.
+- Feature: ZIP export restore. Exports include a `teamvault-export.json` manifest; imports validate entry paths, uncompressed size, and compression ratio before extracting.
+- Feature: Media Library import. Attachments are copied and validated; originals stay in the Media Library.
+- Feature: share links for single files with expiry, optional password, download limit, rate limiting, and immediate revocation. Tokens are stored only as SHA-256 hashes.
+- Feature: optional local file versioning with configurable retention and quota accounting.
+- Feature: WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
+- Feature: the storage panel now reads the hosting account quota through the cPanel UAPI or `quota(1)` when the server exposes it, and always shows the vault, other usage, and free space breakdown.
+- Admin UI: every screen shares the Paper design system, one left-aligned content canvas, a consistent page header with multiple actions, responsive tables, and Lucide icons.
+- Admin UI: the File Manager opens the preview on a double click, keeps the bulk bar announced to assistive technology, and the Activity Log renders action labels with readable `Key: value` details.
+- Security: new tables are created by versioned schema migrations; shared maintenance service; regression tests for the new permission, path, and output surfaces.
+- Security: uninstalling with data removal now drops the `mstv_trash`, `mstv_share_links` and `mstv_file_versions` tables and every feature option, including the schema migration and reindex claim rows.
+- Security: trash restore, permanent deletion, empty-trash and retention purges now write a single activity log entry each; trashing no longer writes both a `trash` and a legacy `delete` row.
+- Tests: the suite grows to 329 tests and 1247 assertions, including archive hardening, bulk actions, import, share links, versioning, page layouts, log labels and uninstall cleanup coverage.
+- Translations: new interface strings in Italian, French, Spanish, and German.
+
 ## 3.5.1 - 2026-11-26
 - Compatibility: tested with WordPress 7.2 RC1 and declared support for WordPress 7.2 in the plugin readme. No runtime changes were required for core 7.2.
 - Fixed: a maximum file size above the server upload limit (the 50 MB default on servers with a lower PHP limit) made the browser reject the whole Settings form, so no option was saved, including "Delete all data on uninstall". The value is now clamped to the server limit, the rendered field is always valid, and the success notice explains the adjustment. The REST settings endpoint applies the same clamp.

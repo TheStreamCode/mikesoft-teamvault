@@ -54,11 +54,11 @@ class MSTV_Assets
             MSTV_VERSION
         );
 
-        // admin-app is split across helper + core + governance + app files loaded in
-        // order: helpers expose window.PDMHelpers (pure, node-testable), then core
-        // (state + file browser + shared utilities) exposes window.PDM, then
-        // governance and the settings/export/bootstrap layer augment it via
-        // Object.assign.
+        // admin-app is split across helper + icon + core + governance + app files
+        // loaded in order: helpers expose window.PDMHelpers (pure, node-testable),
+        // icons expose window.PDMIcons (Lucide subset), then core (state + file
+        // browser + shared utilities) exposes window.PDM, then governance and the
+        // settings/export/bootstrap layer augment it via Object.assign.
         wp_enqueue_script(
             'mstv-admin-helpers',
             MSTV_PLUGIN_URL . 'assets/js/admin-app-helpers.js',
@@ -68,9 +68,17 @@ class MSTV_Assets
         );
 
         wp_enqueue_script(
+            'mstv-admin-icons',
+            MSTV_PLUGIN_URL . 'assets/js/admin-app-icons.js',
+            [],
+            MSTV_VERSION,
+            true
+        );
+
+        wp_enqueue_script(
             'mstv-admin-core',
             MSTV_PLUGIN_URL . 'assets/js/admin-app-core.js',
-            ['mstv-admin-helpers'],
+            ['mstv-admin-helpers', 'mstv-admin-icons'],
             MSTV_VERSION,
             true
         );
@@ -111,6 +119,7 @@ class MSTV_Assets
             'actionUrl' => admin_url('admin-post.php'),
             'streamNonce' => wp_create_nonce('mstv_stream_action'),
             'exportSelectionNonce' => wp_create_nonce('mstv_export_selection'),
+            'exportFilesNonce' => wp_create_nonce('mstv_export_files'),
             'auditCsvNonce' => wp_create_nonce('mstv_audit_csv'),
             'browserPerPage' => 50,
             'maxFileSize' => $this->get_effective_client_upload_limit(
@@ -148,6 +157,29 @@ class MSTV_Assets
                 'download' => __('Download', 'mikesoft-teamvault'),
                 'preview' => __('Preview', 'mikesoft-teamvault'),
                 'move' => __('Move', 'mikesoft-teamvault'),
+                'share' => __('Share', 'mikesoft-teamvault'),
+                'shareCreate' => __('Create share link', 'mikesoft-teamvault'),
+                'shareCreated' => __('Share link created.', 'mikesoft-teamvault'),
+                'sharePassword' => __('Password (optional)', 'mikesoft-teamvault'),
+                'shareExpiration' => __('Expiration', 'mikesoft-teamvault'),
+                'shareMaxDownloads' => __('Maximum downloads (optional)', 'mikesoft-teamvault'),
+                'shareNever' => __('Never', 'mikesoft-teamvault'),
+                'shareHour' => __('1 hour', 'mikesoft-teamvault'),
+                'shareDay' => __('24 hours', 'mikesoft-teamvault'),
+                'shareWeek' => __('7 days', 'mikesoft-teamvault'),
+                'shareMonth' => __('30 days', 'mikesoft-teamvault'),
+                'shareCopy' => __('Share link', 'mikesoft-teamvault'),
+                'shareError' => __('Error while creating the share link.', 'mikesoft-teamvault'),
+                'shareCopyLink' => __('Copy link', 'mikesoft-teamvault'),
+                'shareCopied' => __('Copied', 'mikesoft-teamvault'),
+                'versionHistory' => __('Version history', 'mikesoft-teamvault'),
+                'versionUpload' => __('Upload new version', 'mikesoft-teamvault'),
+                'versionRestore' => __('Restore this version', 'mikesoft-teamvault'),
+                'versionRestoreConfirm' => __('Restore this version? The current content will be saved as a new version.', 'mikesoft-teamvault'),
+                'versionNone' => __('No previous versions.', 'mikesoft-teamvault'),
+                'versionSaved' => __('Version saved.', 'mikesoft-teamvault'),
+                'versionRestored' => __('Version restored.', 'mikesoft-teamvault'),
+                'versionError' => __('Error while saving the version.', 'mikesoft-teamvault'),
                 'cancel' => __('Cancel', 'mikesoft-teamvault'),
                 'confirm' => __('Confirm', 'mikesoft-teamvault'),
                 'close' => __('Close', 'mikesoft-teamvault'),
@@ -194,6 +226,7 @@ class MSTV_Assets
                 'fileMissing' => __('File missing from storage', 'mikesoft-teamvault'),
                 'fileMissingDesc' => __('This record exists in the database, but the binary file is missing from the private storage directory.', 'mikesoft-teamvault'),
                 'fileMissingShort' => __('Missing from storage', 'mikesoft-teamvault'),
+                'previewUnavailable' => __('Preview is not available for this file type.', 'mikesoft-teamvault'),
                 'diskSpace' => __('Storage', 'mikesoft-teamvault'),
                 'used' => __('Used', 'mikesoft-teamvault'),
                 'free' => __('Free', 'mikesoft-teamvault'),
@@ -203,7 +236,11 @@ class MSTV_Assets
                 'usedByTeamVault' => __('Used by TeamVault', 'mikesoft-teamvault'),
                 'otherUsage' => __('Other usage', 'mikesoft-teamvault'),
                 'available' => __('Available', 'mikesoft-teamvault'),
+                'availableVolume' => __('Available (volume)', 'mikesoft-teamvault'),
+                'availableAccount' => __('Available (account)', 'mikesoft-teamvault'),
                 'capacity' => __('Capacity', 'mikesoft-teamvault'),
+                'capacityVolume' => __('Capacity (volume)', 'mikesoft-teamvault'),
+                'capacityAccount' => __('Capacity (account)', 'mikesoft-teamvault'),
                 'searchUsers' => __('Search users...', 'mikesoft-teamvault'),
                 'noUsersSelected' => __('No users selected', 'mikesoft-teamvault'),
                 'userNotFound' => __('User not found', 'mikesoft-teamvault'),
@@ -243,6 +280,7 @@ class MSTV_Assets
                 'permDefaultOpenWarning' => __('Heads up: some folders have rules but the Home (root) folder has none. Any folder without a rule in its parent chain stays accessible to every vault user. Add a rule on Home to restrict the default access.', 'mikesoft-teamvault'),
                 // Governance: groups.
                 'groupsEmpty' => __('No groups yet. Create one to organize document access.', 'mikesoft-teamvault'),
+                'groupsMember' => __('member', 'mikesoft-teamvault'),
                 'groupsMembers' => __('members', 'mikesoft-teamvault'),
                 'groupsMembersLabel' => __('Members', 'mikesoft-teamvault'),
                 'groupsName' => __('Group name', 'mikesoft-teamvault'),
