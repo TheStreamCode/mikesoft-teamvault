@@ -27,13 +27,42 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             </div>
             <div class="pdm-storage-indicator" id="pdm-storage-indicator">
                 <div class="pdm-storage-title"><?php esc_html_e('Storage', 'mikesoft-teamvault'); ?></div>
+                <div class="pdm-storage-bar">
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--teamvault" id="pdm-storage-bar-teamvault" style="width: 0%;"></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--other" id="pdm-storage-bar-other" style="width: 0%;"></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--free" id="pdm-storage-bar-free" style="width: 0%;"></div>
+                </div>
+                <div class="pdm-storage-legend" aria-hidden="true">
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--teamvault"></span>
+                        <span><?php esc_html_e('TeamVault', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--other"></span>
+                        <span><?php esc_html_e('Other usage', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-legend-item">
+                        <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--free"></span>
+                        <span><?php esc_html_e('Available', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                </div>
                 <span class="screen-reader-text" id="pdm-storage-summary" aria-live="polite"></span>
                 <div class="pdm-storage-stats">
                     <div class="pdm-storage-stat">
                         <span class="pdm-storage-stat-value" id="pdm-storage-teamvault">--</span>
                         <span class="pdm-storage-stat-label"><?php esc_html_e('Used by TeamVault', 'mikesoft-teamvault'); ?></span>
                     </div>
+                    <div class="pdm-storage-stat">
+                        <span class="pdm-storage-stat-value" id="pdm-storage-free">--</span>
+                        <span class="pdm-storage-stat-label" id="pdm-storage-free-label"><?php esc_html_e('Available (volume)', 'mikesoft-teamvault'); ?></span>
+                    </div>
+                    <div class="pdm-storage-stat">
+                        <span class="pdm-storage-stat-value" id="pdm-storage-total">--</span>
+                        <span class="pdm-storage-stat-label" id="pdm-storage-total-label"><?php esc_html_e('Capacity (volume)', 'mikesoft-teamvault'); ?></span>
+                    </div>
                 </div>
+                <p class="pdm-storage-note" id="pdm-storage-note-volume"><?php esc_html_e('Capacity and available space refer to the whole server volume and may be larger than your hosting account quota.', 'mikesoft-teamvault'); ?></p>
+                <p class="pdm-storage-note" id="pdm-storage-note-account" hidden><?php esc_html_e('Account quota values; other usage includes WordPress, email, databases, and other account files.', 'mikesoft-teamvault'); ?></p>
             </div>
         </div>
 

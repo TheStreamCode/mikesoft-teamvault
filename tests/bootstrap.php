@@ -787,6 +787,7 @@ require_once __DIR__ . '/../includes/class-mstv-auth.php';
 require_once __DIR__ . '/../includes/class-mstv-helpers.php';
 require_once __DIR__ . '/../includes/class-mstv-icons.php';
 require_once __DIR__ . '/../includes/class-mstv-filesystem.php';
+require_once __DIR__ . '/../includes/class-mstv-hosting-quota.php';
 require_once __DIR__ . '/../includes/class-mstv-storage.php';
 require_once __DIR__ . '/../includes/class-mstv-maintenance.php';
 require_once __DIR__ . '/../includes/class-mstv-archive-guard.php';

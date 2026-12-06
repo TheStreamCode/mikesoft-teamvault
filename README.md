@@ -95,7 +95,7 @@ Private files are never served through public media URLs: downloads and previews
 - Per-folder permissions limit access to the granted users, groups, and actions, with inheritance from parent folders. Folders without rules keep the capability-based behavior, and Administrators always keep full access.
 - Settings, groups, quotas, notifications, reports, logs, whitelist management, maintenance tools, and uninstall data controls require `manage_options`.
 - Storage defaults to `wp-content/uploads/private-documents/`, protected with server-level deny files: the generated `.htaccess` on Apache and LiteSpeed, `web.config` on IIS, and an equivalent Nginx rule that denies direct requests. Uploads are refused when these files cannot be created.
-- Recommended: a custom storage path outside the public webroot, especially on Nginx, which ignores `.htaccess`. The storage widget shows only TeamVault usage.
+- Recommended: a custom storage path outside the public webroot, especially on Nginx, which ignores `.htaccess`. The storage widget shows TeamVault usage and automatically reads the hosting account quota: the cPanel/CloudLinux UAPI on cPanel servers, or the standard `quota` command on other Linux panels that enforce OS quotas. Windows/IIS and hosts that block shell commands fall back to the server volume values.
 
 See [`SECURITY.md`](SECURITY.md) for vulnerability reporting.
 

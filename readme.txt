@@ -77,7 +77,7 @@ Key features:
 * ZIP export for folders or the full library
 * Activity logging for uploads, downloads, previews, moves, and deletions
 * Maintenance tools for orphan cleanup and storage reindex
-* Storage widget focused on the space used by TeamVault files
+* Storage widget with TeamVault usage and automatic hosting account quota detection (cPanel/CloudLinux), with volume fallback
 * Interface available in English, Italian, French, Spanish, and German, automatically matched to the WordPress language
 
 == Installation ==
@@ -154,7 +154,7 @@ Yes. Inline PDF preview can be enabled or disabled in the settings.
 
 = What does the storage widget show? =
 
-The sidebar widget shows only the space used by TeamVault files. On many shared hosting platforms, PHP cannot reliably read the account quota shown by the hosting panel, so the plugin avoids showing misleading total or available values.
+The sidebar widget shows the space used by TeamVault files, calculated from the files registered in the database (missing files are skipped and duplicate paths counted once). It also shows capacity and available space. On cPanel and CloudLinux the plugin reads the account quota through the UAPI `Quota::get_quota_info` call (using the full `/usr/local/cpanel/bin/uapi` path that CloudLinux requires); on other Linux panels that enforce operating-system quotas, such as Plesk, DirectAdmin, CWP, or ISPConfig, it reads the standard `quota` command. When the account quota is available, those values are labelled as account values. Otherwise, including on Windows/IIS and on hosts where PHP cannot run shell commands, the plugin falls back to the server volume values, labelled as volume-level. On a Windows server with a single data volume, the volume value is normally the real available space. Automatic detection requires PHP `exec()` or `shell_exec()` and the host quota tools.
 
 = What happens on uninstall? =
 

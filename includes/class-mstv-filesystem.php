@@ -532,34 +532,78 @@ class MSTV_Filesystem
 
     public function get_disk_stats(): array
     {
-        $targetPath = $this->basePath;
+        $unavailable = [
+            'available' => false,
+            'source' => 'volume',
+            'total_bytes' => 0,
+            'free_bytes' => 0,
+            'used_bytes' => 0,
+            'free_percentage' => 0,
+        ];
 
-        if (!file_exists($targetPath)) {
-            $targetPath = dirname($targetPath);
+        // disable_functions makes these undefined on PHP 8; @ does not suppress the Error.
+        if (!function_exists('disk_total_space') || !function_exists('disk_free_space')) {
+            return $unavailable;
+        }
+
+        $targetPath = $this->get_nearest_existing_directory($this->basePath);
+
+        if ($targetPath === '') {
+            return $unavailable;
         }
 
         $total = @disk_total_space($targetPath);
         $free = @disk_free_space($targetPath);
 
-        if ($total === false || $free === false || $total <= 0) {
-            return [
-                'available' => false,
-                'total_bytes' => 0,
-                'free_bytes' => 0,
-                'used_bytes' => 0,
-                'free_percentage' => 0,
-            ];
+        if (
+            $total === false
+            || $free === false
+            || !is_finite($total)
+            || !is_finite($free)
+            || $total <= 0
+            || $free < 0
+        ) {
+            return $unavailable;
         }
 
-        $used = max(0, (int) $total - (int) $free);
+        // These functions return floats. Casting a value above PHP_INT_MAX on a
+        // 32-bit build would wrap and report a wrong capacity.
+        if ($total > PHP_INT_MAX || $free > PHP_INT_MAX) {
+            return $unavailable;
+        }
+
+        $totalBytes = (int) $total;
+        $freeBytes = min($totalBytes, (int) $free);
+        $usedBytes = max(0, $totalBytes - $freeBytes);
 
         return [
             'available' => true,
-            'total_bytes' => (int) $total,
-            'free_bytes' => (int) $free,
-            'used_bytes' => $used,
-            'free_percentage' => round(((int) $free / (int) $total) * 100, 2),
+            'source' => 'volume',
+            'total_bytes' => $totalBytes,
+            'free_bytes' => $freeBytes,
+            'used_bytes' => $usedBytes,
+            'free_percentage' => round(($freeBytes / $totalBytes) * 100, 2),
         ];
+    }
+
+    /**
+     * Return the nearest existing directory at or above the given path.
+     */
+    private function get_nearest_existing_directory(string $path): string
+    {
+        $candidate = $path;
+
+        while ($candidate !== '' && !@is_dir($candidate)) {
+            $parent = dirname($candidate);
+
+            if ($parent === $candidate) {
+                return '';
+            }
+
+            $candidate = $parent;
+        }
+
+        return $candidate;
     }
 
     /**
