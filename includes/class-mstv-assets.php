@@ -226,6 +226,7 @@ class MSTV_Assets
                 'fileMissing' => __('File missing from storage', 'mikesoft-teamvault'),
                 'fileMissingDesc' => __('This record exists in the database, but the binary file is missing from the private storage directory.', 'mikesoft-teamvault'),
                 'fileMissingShort' => __('Missing from storage', 'mikesoft-teamvault'),
+                'previewUnavailable' => __('Preview is not available for this file type.', 'mikesoft-teamvault'),
                 'diskSpace' => __('Storage', 'mikesoft-teamvault'),
                 'used' => __('Used', 'mikesoft-teamvault'),
                 'free' => __('Free', 'mikesoft-teamvault'),

@@ -16,7 +16,7 @@ without the TeamVault capability to confirm the screens stay hidden.
 
 | Page | States to check | Notes |
 | --- | --- | --- |
-| File Manager | Empty folder, populated folder, grid and list view, bulk selection, details drawer, share modal, version history modal | Details open as a drawer at 1360px and below, with a scrim that closes on click |
+| File Manager | Empty folder, populated folder, grid and list view, bulk selection, details drawer, share modal, version history modal | Details open as a drawer at 1360px and below, with a scrim that closes on click. Double-click opens a folder, or the preview for a file; a file without a preview shows a warning toast |
 | Shared links | Empty state, active link, expired link, exhausted downloads, revoke | Uses `.pdm-status` pills and the shared page header |
 | Trash | Empty state, single file, empty-trash action | Empty-trash is a `danger` header action wired to a hidden form |
 | Import | No attachments, attachments present, upload error | File field and folder select are styled controls |
@@ -26,6 +26,9 @@ without the TeamVault capability to confirm the screens stay hidden.
 
 ## Responsive rules
 
+- Every non File Manager screen shares one canvas: `--pdm-page-max` (1200px), left aligned
+  with `--pdm-page-pad-x` padding. Do not center a page block or add a per-screen max width.
+- Settings controls cap at 720px so a wide canvas does not stretch single-line inputs.
 - Below 782px the Activity Log hides the `Tipo` and `IP` columns so the table fits without a
   sideways scroll whose scrollbar would sit below the fold; below 600px it also hides `Dettagli`.
   Keep those column positions stable or update the `nth-child` rules in `assets/css/admin.css`.

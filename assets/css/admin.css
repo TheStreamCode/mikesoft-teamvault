@@ -103,7 +103,6 @@
     --pdm-page-pad-x: 36px;
     --pdm-content-max: 760px;
     --pdm-page-max: 1200px;
-    --pdm-settings-max: 1120px;
 }
 
 @media (max-width: 782px) {
@@ -191,15 +190,10 @@ body.pdm-admin-page .pdm-governance-wrap {
 }
 
 body.pdm-admin-page .pdm-settings-wrapper > *,
-body.pdm-admin-page .pdm-logs-wrapper > * {
-    max-width: var(--pdm-settings-max);
-    margin-left: auto;
-    margin-right: auto;
-}
-
+body.pdm-admin-page .pdm-logs-wrapper > *,
 body.pdm-admin-page .pdm-governance-wrap > * {
     max-width: var(--pdm-page-max);
-    margin-left: auto;
+    margin-left: 0;
     margin-right: auto;
 }
 
@@ -2292,6 +2286,14 @@ body.pdm-admin-page .tv-settings-main {
     display: flex;
     flex-direction: column;
     gap: 20px;
+}
+
+/* The settings canvas is as wide as the other screens; keep the controls at a
+   readable length instead of stretching single-line inputs across the card. */
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-input,
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-select,
+body.pdm-admin-page .pdm-settings-section > .pdm-field .pdm-textarea {
+    max-width: 720px;
 }
 
 .pdm-settings-section {

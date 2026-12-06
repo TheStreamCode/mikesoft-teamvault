@@ -711,6 +711,14 @@
                         const id = parseInt(el.dataset.id);
                         this.openFolder(id);
                     });
+                } else {
+                    el.addEventListener('dblclick', (e) => {
+                        if (e.target.closest('input, .pdm-item-actions, .pdm-list-item-actions')) {
+                            return;
+                        }
+
+                        this.previewFile(parseInt(el.dataset.id));
+                    });
                 }
 
                 el.addEventListener('contextmenu', (e) => {
@@ -1903,7 +1911,12 @@
 
         previewFile(fileId) {
             const files = this.state.files.find(f => f.id === fileId);
-            if (!files || !files.is_previewable) return;
+            if (!files) return;
+
+            if (!files.is_previewable) {
+                this.showToast(mstvConfig.i18n.previewUnavailable, 'warning');
+                return;
+            }
 
             const previewUrl = this.normalizeSameOriginUrl(files.preview_url);
 
