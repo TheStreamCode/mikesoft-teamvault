@@ -32,7 +32,7 @@
                         ${cells}
                         <td style="text-align:center">
                             <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-perm-remove" data-rule-index="${idx}" title="${i18n.remove}" aria-label="${i18n.remove}">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                ${PDMIcons.svg('x', 16)}
                             </button>
                         </td>
                     </tr>`;
@@ -207,7 +207,7 @@
                             <div class="pdm-modal-header">
                                 <h3 class="pdm-modal-title" id="pdm-modal-title"></h3>
                                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-modal-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                    ${PDMIcons.svg('x', 20)}
                                 </button>
                             </div>
                             <div class="pdm-modal-body" id="pdm-modal-body"></div>
@@ -419,7 +419,7 @@
                     <td><span class="pdm-perm-principal">${this.escapeHtml(it.label)}</span> <span class="pdm-perm-type">${it.principal_type === 'group' ? i18n.permGroup : i18n.permUser}</span></td>
                     <td><input type="number" min="1" step="1" class="pdm-input mstv-quota-mb" data-idx="${idx}" value="${Math.max(1, Math.round(it.max_bytes / 1048576))}"> <span class="pdm-perm-type">MB</span></td>
                     <td>${this.formatBytes(it.used_bytes || 0)}</td>
-                    <td style="text-align:center"><button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost mstv-quota-remove" data-idx="${idx}" aria-label="${i18n.remove}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+                    <td style="text-align:center"><button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost mstv-quota-remove" data-idx="${idx}" aria-label="${i18n.remove}">${PDMIcons.svg('x', 16)}</button></td>
                 </tr>`).join('') : `<tr><td colspan="4" class="pdm-perm-empty">${i18n.quotasEmpty}</td></tr>`;
 
             const groupOptions = (q.groups || []).map(g => `<option value="${g.id}">${this.escapeHtml(g.name)}</option>`).join('');

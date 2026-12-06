@@ -14,7 +14,7 @@ if (!function_exists('mstv_get_action_label')) {
             'create' => __('Create', 'mikesoft-teamvault'),
         ];
 
-        return $labels[$action] ?? $action;
+        return $labels[$action] ?? str_replace('_', ' ', $action);
     }
 }
 
@@ -39,10 +39,15 @@ if (!function_exists('mstv_get_log_target_label')) {
 }
 ?>
 <div class="pdm-wrapper pdm-logs-wrapper">
-    <div class="pdm-logs-header">
-        <h1 class="pdm-logs-title"><?php esc_html_e('Activity Log', 'mikesoft-teamvault'); ?></h1>
-        <p class="pdm-logs-desc"><?php esc_html_e('History of operations performed on private documents.', 'mikesoft-teamvault'); ?></p>
-    </div>
+    <?php
+    $mstv_page_title = __('Activity Log', 'mikesoft-teamvault');
+    $mstv_page_description = __('History of operations performed on private documents.', 'mikesoft-teamvault');
+    $mstv_page_accent = 'sky';
+    $mstv_page_class = 'pdm-logs-header';
+    $mstv_page_title_class = 'pdm-logs-title';
+    $mstv_page_desc_class = 'pdm-logs-desc';
+    include __DIR__ . '/partials/page-header.php';
+    ?>
 
     <div class="pdm-logs-toolbar">
         <div class="pdm-pagination-summary">
@@ -77,13 +82,7 @@ if (!function_exists('mstv_get_log_target_label')) {
     <div class="pdm-logs-content">
         <?php if (empty($mstv_logs)) : ?>
             <div class="pdm-empty-state">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                    <polyline points="10 9 9 9 8 9"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('scroll-text', ['size' => 64, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
                 <h3><?php esc_html_e('No logs available', 'mikesoft-teamvault'); ?></h3>
                 <p><?php esc_html_e('Document operations will be recorded here.', 'mikesoft-teamvault'); ?></p>
             </div>

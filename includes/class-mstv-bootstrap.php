@@ -34,6 +34,7 @@ final class MSTV_Bootstrap
     {
         $includes = [
             'class-mstv-helpers',
+            'class-mstv-icons',
             'class-mstv-i18n',
             'class-mstv-activator',
             'class-mstv-deactivator',
