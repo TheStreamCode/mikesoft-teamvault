@@ -26,8 +26,10 @@
     --pdm-blue: #0075de;
     --pdm-blue-hover: #0068cc;
     --pdm-blue-text: #005fb8;
+    --pdm-blue-on-dark: #a9d6ff;
     --pdm-sky-tint: #e6f3fe;
     --pdm-sky-wash: #62aef0;
+    --pdm-violet: #7b5ad6;
 
     /* Accent cast */
     --pdm-marigold: #ffb110;
@@ -46,6 +48,8 @@
     --pdm-warning-text: #9a6200;
     --pdm-danger-tint: #fde6e2;
     --pdm-danger-text: #a82a16;
+    --pdm-danger-ink: #7a2113;
+    --pdm-danger-strong: #8f2212;
     --pdm-info-tint: #e6f3fe;
     --pdm-info-text: #005fae;
 
@@ -249,34 +253,34 @@ body.pdm-admin-page .mstv-governance-header {
     border-bottom: 1px solid var(--pdm-line);
 }
 
-.tv-page-header-main {
+body.pdm-admin-page .tv-page-header-main {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.tv-page-mark {
+body.pdm-admin-page .tv-page-mark {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     margin-bottom: 12px;
 }
 
-.tv-page-mark span {
+body.pdm-admin-page .tv-page-mark span {
     width: 7px;
     height: 7px;
     border-radius: 999px;
     background: var(--pdm-marigold);
 }
 
-.tv-page-mark span:nth-child(2) {
+body.pdm-admin-page .tv-page-mark span:nth-child(2) {
     background: var(--pdm-coral);
 }
 
-.tv-page-mark span:nth-child(3) {
+body.pdm-admin-page .tv-page-mark span:nth-child(3) {
     background: var(--pdm-sky-wash);
 }
 
-.tv-page-mark span:nth-child(4) {
+body.pdm-admin-page .tv-page-mark span:nth-child(4) {
     background: var(--pdm-midnight);
 }
 
@@ -294,7 +298,7 @@ body.pdm-admin-page .mstv-governance-title {
     text-wrap: balance;
 }
 
-.tv-title-mark {
+body.pdm-admin-page .tv-title-mark {
     display: inline-block;
     padding: 0.02em 0.28em 0.06em;
     margin-left: 0.04em;
@@ -306,15 +310,15 @@ body.pdm-admin-page .mstv-governance-title {
     animation: tv-mark-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.tv-page-header--peach .tv-title-mark {
+body.pdm-admin-page .tv-page-header--peach .tv-title-mark {
     background: var(--pdm-peach);
 }
 
-.tv-page-header--sky .tv-title-mark {
+body.pdm-admin-page .tv-page-header--sky .tv-title-mark {
     background: var(--pdm-sky-tint);
 }
 
-.tv-page-header--coral .tv-title-mark {
+body.pdm-admin-page .tv-page-header--coral .tv-title-mark {
     background: var(--pdm-coral);
 }
 
@@ -340,7 +344,7 @@ body.pdm-admin-page .mstv-governance-subtitle {
     color: var(--pdm-graphite);
 }
 
-.tv-page-actions {
+body.pdm-admin-page .tv-page-actions {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -352,7 +356,7 @@ body.pdm-admin-page .mstv-governance-subtitle {
    Cards
    ============================================================ */
 
-.tv-card {
+body.pdm-admin-page .tv-card {
     background: var(--pdm-surface);
     border: 1px solid var(--pdm-line);
     border-radius: var(--pdm-radius-lg);
@@ -360,26 +364,26 @@ body.pdm-admin-page .mstv-governance-subtitle {
     box-shadow: none;
 }
 
-.tv-card--paper {
+body.pdm-admin-page .tv-card--paper {
     background: var(--pdm-paper-soft);
 }
 
-.tv-card--danger {
+body.pdm-admin-page .tv-card--danger {
     background: var(--pdm-danger-tint);
     border-color: rgba(227, 45, 20, 0.24);
 }
 
-.tv-card--midnight {
+body.pdm-admin-page .tv-card--midnight {
     background: var(--pdm-midnight);
     border-color: var(--pdm-midnight);
     color: var(--pdm-surface);
 }
 
-.tv-card--midnight a {
-    color: #a9d6ff;
+body.pdm-admin-page .tv-card--midnight a {
+    color: var(--pdm-blue-on-dark);
 }
 
-.tv-card--midnight code {
+body.pdm-admin-page .tv-card--midnight code {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.2);
     color: var(--pdm-surface);
@@ -389,7 +393,7 @@ body.pdm-admin-page .mstv-governance-subtitle {
    Icons
    ============================================================ */
 
-.tv-icon {
+body.pdm-admin-page .tv-icon {
     display: inline-block;
     flex-shrink: 0;
     vertical-align: middle;
@@ -468,8 +472,8 @@ body.pdm-admin-page .mstv-governance-subtitle {
 }
 
 .pdm-btn-danger:hover:not(:disabled) {
-    background: #8f2212;
-    border-color: #8f2212;
+    background: var(--pdm-danger-strong);
+    border-color: var(--pdm-danger-strong);
     color: var(--pdm-surface);
 }
 
@@ -825,21 +829,24 @@ body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus-visible {
 /* Storage panel: the one accent block in the File Manager. */
 .pdm-storage-indicator {
     margin: 12px 12px 14px;
-    padding: 16px;
-    background: var(--pdm-marigold);
-    border: 0;
+    padding: 14px 16px;
+    background: var(--pdm-peach);
+    border: 1px solid var(--pdm-line);
+    border-left: 3px solid var(--pdm-marigold);
     border-radius: var(--pdm-radius-lg);
     flex-shrink: 0;
 }
 
 .pdm-storage-title {
-    margin-bottom: 10px;
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(0, 0, 0, 0.65);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .pdm-storage-stats {
@@ -866,7 +873,7 @@ body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus-visible {
 .pdm-storage-stat-label {
     font-size: 11px;
     line-height: 1.4;
-    color: rgba(0, 0, 0, 0.66);
+    color: var(--pdm-graphite);
 }
 
 /* ============================================================
@@ -1147,7 +1154,7 @@ body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus-visible {
 }
 
 .pdm-item-icon--image svg {
-    color: #7b5ad6;
+    color: var(--pdm-violet);
 }
 
 .pdm-item-icon--document svg {
@@ -1397,7 +1404,7 @@ body.pdm-admin-page .pdm-sidebar-search .pdm-input:focus-visible {
 }
 
 .pdm-details-preview--image svg {
-    color: #7b5ad6;
+    color: var(--pdm-violet);
 }
 
 .pdm-details-preview--document svg {
@@ -2190,14 +2197,14 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
    Settings
    ============================================================ */
 
-.tv-settings-layout {
+body.pdm-admin-page .tv-settings-layout {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr);
     gap: 28px;
     align-items: start;
 }
 
-.tv-settings-nav {
+body.pdm-admin-page .tv-settings-nav {
     position: sticky;
     top: calc(var(--pdm-admin-bar-offset) + 20px);
     display: flex;
@@ -2209,7 +2216,7 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
     border-radius: var(--pdm-radius-lg);
 }
 
-.tv-settings-nav a {
+body.pdm-admin-page .tv-settings-nav a {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -2223,7 +2230,7 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
     transition: background-color var(--pdm-transition), color var(--pdm-transition);
 }
 
-.tv-settings-nav a::before {
+body.pdm-admin-page .tv-settings-nav a::before {
     content: "";
     width: 6px;
     height: 6px;
@@ -2232,41 +2239,41 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
     background: var(--pdm-line-strong);
 }
 
-.tv-settings-nav a:nth-child(1)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(1)::before {
     background: var(--pdm-marigold);
 }
 
-.tv-settings-nav a:nth-child(2)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(2)::before {
     background: var(--pdm-coral);
 }
 
-.tv-settings-nav a:nth-child(3)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(3)::before {
     background: var(--pdm-sky-wash);
 }
 
-.tv-settings-nav a:nth-child(4)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(4)::before {
     background: var(--pdm-mocha);
 }
 
-.tv-settings-nav a:nth-child(5)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(5)::before {
     background: var(--pdm-signal-blue);
 }
 
-.tv-settings-nav a:nth-child(6)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(6)::before {
     background: var(--pdm-saffron);
 }
 
-.tv-settings-nav a:nth-child(7)::before {
+body.pdm-admin-page .tv-settings-nav a:nth-child(7)::before {
     background: var(--pdm-vermillion);
 }
 
-.tv-settings-nav a:hover,
-.tv-settings-nav a:focus-visible {
+body.pdm-admin-page .tv-settings-nav a:hover,
+body.pdm-admin-page .tv-settings-nav a:focus-visible {
     background: var(--pdm-paper);
     color: var(--pdm-ink);
 }
 
-.tv-settings-main {
+body.pdm-admin-page .tv-settings-main {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -2281,6 +2288,7 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
 
 .pdm-settings-section {
     scroll-margin-top: calc(var(--pdm-admin-bar-offset) + 24px);
+    scroll-margin-bottom: 96px;
     margin: 0;
     padding: 24px;
     background: var(--pdm-surface);
@@ -2353,7 +2361,7 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
 
 .pdm-settings-section--danger .pdm-field-desc,
 .pdm-settings-section--danger .pdm-checkbox-text {
-    color: #7a2113;
+    color: var(--pdm-danger-ink);
 }
 
 .pdm-settings-section--danger .pdm-checkbox-label {
@@ -2411,7 +2419,7 @@ body.pdm-admin-page .mstv-storage-security-notice.notice-error {
 }
 
 .pdm-settings-info a {
-    color: #a9d6ff;
+    color: var(--pdm-blue-on-dark);
 }
 
 body.pdm-admin-page .pdm-settings-actions,
@@ -2426,6 +2434,8 @@ body.pdm-admin-page .pdm-settings-actions,
     padding: 14px 0 max(14px, env(safe-area-inset-bottom));
     background: var(--pdm-paper);
     border-top: 1px solid var(--pdm-line);
+    /* Floating bar: the one place Paper allows a shadow on a screen surface. */
+    box-shadow: 0 -10px 18px -14px rgba(0, 0, 0, 0.28);
 }
 
 .pdm-settings-actions input[type="submit"] {
@@ -3650,29 +3660,34 @@ body.pdm-admin-page .pdm-toast-container {
    ============================================================ */
 
 @media (max-width: 1024px) {
-    .tv-settings-layout {
+    body.pdm-admin-page .tv-settings-layout {
         grid-template-columns: 1fr;
         gap: 20px;
     }
 
-    .tv-settings-nav {
+    body.pdm-admin-page .tv-settings-nav {
         position: static;
         flex-direction: row;
         flex-wrap: nowrap;
         overflow-x: auto;
         gap: 4px;
-        padding: 8px;
+        padding: 8px 16px 8px 8px;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        scroll-snap-type: x proximity;
+        /* Fade the right edge so the horizontal strip reads as scrollable. */
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
     }
 
-    .tv-settings-nav::-webkit-scrollbar {
+    body.pdm-admin-page .tv-settings-nav::-webkit-scrollbar {
         display: none;
     }
 
-    .tv-settings-nav a {
+    body.pdm-admin-page .tv-settings-nav a {
         flex: 0 0 auto;
         white-space: nowrap;
+        scroll-snap-align: start;
     }
 }
 
@@ -3730,15 +3745,15 @@ body.pdm-admin-page .pdm-toast-container {
         font-size: 15px;
     }
 
-    .tv-page-actions {
+    body.pdm-admin-page .tv-page-actions {
         width: 100%;
     }
 
-    .tv-page-actions .pdm-btn {
+    body.pdm-admin-page .tv-page-actions .pdm-btn {
         width: 100%;
     }
 
-    .tv-card,
+    body.pdm-admin-page .tv-card,
     .pdm-settings-section,
     .pdm-settings-info,
     .mstv-quotas-body,
@@ -4174,8 +4189,8 @@ body.pdm-admin-page .pdm-toast-container {
     .pdm-modal,
     .pdm-toast-container,
     .pdm-preview-modal,
-    .tv-settings-nav,
-    .tv-page-actions,
+    body.pdm-admin-page .tv-settings-nav,
+    body.pdm-admin-page .tv-page-actions,
     .pdm-logs-toolbar {
         display: none !important;
     }
@@ -4205,6 +4220,8 @@ body.pdm-admin-page .pdm-toast-container {
    Smooth anchor navigation for the settings side nav
    ============================================================ */
 
-html {
-    scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
