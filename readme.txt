@@ -5,7 +5,7 @@ Tags: documents, secure, collaboration, privacy, file-manager
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 3.6.0
+Stable tag: 3.6.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -179,6 +179,11 @@ If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/
 7. Settings: interface language, allowed file types, maximum upload size, and preview options.
 
 == Changelog ==
+
+= 3.6.1 =
+* Feature: a Buy Me a Coffee link in the TeamVault admin menu, after the Activity Log, and next to GitHub Sponsors in the Settings information panel.
+* Documentation: the readme and the five READMEs list both optional support channels; the GitHub sponsor button now shows both as well.
+* Translations: the new support label in Italian, French, Spanish, and German.
 
 = 3.6.0 =
 * Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
@@ -361,6 +366,10 @@ If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/
 For the full release history, see `changelog.txt` in the plugin package.
 
 == Upgrade Notice ==
+
+= 3.6.1 =
+
+Adds an optional Buy Me a Coffee link to the TeamVault menu and the Settings panel, next to GitHub Sponsors. No functional or configuration changes.
 
 = 3.6.0 =
 
