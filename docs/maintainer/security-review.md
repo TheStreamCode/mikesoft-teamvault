@@ -1,8 +1,10 @@
-# Security Review — 2026-11-26
+# Security Review — 2026-12-06
 
 ## Scope and Method
 
-This review covers the 3.5.1 working tree: the maximum-file-size settings fix, the WordPress 7.2 compatibility review and release metadata, and the previously reviewed permission, notification, export, and storage surfaces. It combines manual source review with the full PHPUnit suite (231 tests, 801 assertions) on PHP 8.4 and PHP 8.6, Composer validation and audit, PHP lint, JavaScript syntax checks, behavioral node tests, WordPress Plugin Check on a clean runtime payload under WordPress 7.2 RC1 on PHP 8.4 and PHP 8.5 (no errors or warnings), and scripted browser QA on the same WordPress 7.2 RC1 staging installation. The browser pass covered the admin menu icon in default, hover/current, and Coffee color-scheme states; folder creation and deletion; file upload, rename, move, download, image preview, and delete; a Settings save that persisted and then removed the uninstall data opt-in; the Activity Log and Reports screens; and a debug.log check. Real mail transport, Nginx-specific storage configuration, multisite, whitelist mode, and end-to-end uninstall data removal were not exercised in this cycle; the latter two remain covered by their PHPUnit suites. The Studio staging site uses SQLite, where the MySQL advisory quota lock is unavailable, so uploads were smoke-tested with quotas disabled; quota enforcement remains covered by its unit suite.
+This review covers the 3.6.0 working tree: the trash with retention, bulk file actions, ZIP export and restore with an embedded manifest, Media Library import, public share links, optional local file versioning, WP-CLI commands, hosting quota detection and the Paper admin UI, together with the previously reviewed permission, notification, export, storage and settings surfaces. It combines manual source review of the merged branches with the full PHPUnit suite (329 tests, 1247 assertions) on PHP 8.4, Composer validation and audit, PHP lint on 120 files, JavaScript syntax checks, behavioral node tests, WordPress Plugin Check on a clean runtime payload under WordPress 7.1.5 on PHP 8.4 (no errors or warnings), a service-level end-to-end script (41 checks: archive hardening, import variants, retention, share link state machine, quota math, permission fallbacks, reindex), WP-CLI smoke tests on the same installation, and scripted browser QA on the Studio staging site. The browser pass covered every admin screen at desktop width and the File Manager, Trash, Shared links, Import, Settings and Activity Log at 768 and 390 pixels, including uploads, folder operations, image and PDF previews including double-click, bulk move and delete, the trash restore, purge and empty flows, share link creation, revocation and public download, ZIP and Media Library import, version creation and restore, Settings saves, the Activity Log, Reports and CSV export, and the public share endpoint over HTTP.
+
+Real mail transport, Nginx-specific storage configuration, multisite, a real cPanel account and end-to-end uninstall data removal were not exercised in this cycle. The Studio staging site uses SQLite, where the MySQL advisory quota lock is unavailable, so uploads were tested with quotas disabled while quota enforcement was verified through the service API and its unit suite. The hosting quota detector fell back to volume values because neither cPanel UAPI nor `quota(1)` exists on the test machine. The Pester release tooling was not run because the `deployment/` directory is not part of this workspace.
 
 No critical issue remains open in this cycle. The findings below were fixed in the reviewed tree and carry regression coverage where practical. This document is a point-in-time engineering review, not a guarantee against every vulnerability or a substitute for production configuration testing.
 
@@ -68,6 +70,22 @@ No critical issue remains open in this cycle. The findings below were fixed in t
 - Resolution: the settings model now exposes the server limit and an effective value; the admin and REST save paths clamp the value to the server limit; the settings page renders the effective value and omits the `max` attribute when the server limit is unknown. A success notice explains any adjustment. Regression tests cover the settings model, admin handler, view, and REST update path. Verified live on WordPress 7.2 RC1: the form saves with the default 50 MB value, the uninstall opt-in persists, and the option is restored when unchecked.
 - Compatibility note: existing installs keep their stored value until the next save; the settings page and upload paths always use the effective limit.
 
+### SEC-012 — Uninstall: the 3.6.0 tables and options were left behind
+
+- Severity: Medium (data retention/privacy)
+- Status: Fixed in 3.6.0
+- Location: `uninstall.php`
+- Evidence: the opt-in "Delete all data on uninstall" promised to remove every plugin record, but the uninstall script only dropped the original six tables. The `mstv_trash`, `mstv_share_links` and `mstv_file_versions` tables, the trash, share link and versioning options, the schema migration option and the per-request reindex claim options survived the uninstall, so deleted documents and share metadata could remain in the database.
+- Resolution: the table list now covers every table the activator creates, the option list covers the feature and migration options, and the options sweep also removes `mstv_auto_reindex_claim_*` rows. `PDMUninstallSecurityTest` asserts that the script names every table and feature option so a new table cannot be added without a matching cleanup.
+
+### SEC-013 — Audit: destructive trash operations could leave no trace
+
+- Severity: Low (audit completeness)
+- Status: Fixed in 3.6.0
+- Location: `includes/class-mstv-admin.php`, `includes/class-mstv-rest-controller.php`, `includes/class-mstv-bootstrap.php`
+- Evidence: restoring, permanently deleting and emptying the trash through the admin page wrote no activity log entry, while the REST equivalents did. Trashing a file wrote both a `trash` and a legacy `delete` entry, and the daily retention cron deleted expired files silently. An operator reading the Activity Log or exporting the audit CSV could therefore see duplicate rows for one action and no rows at all for others.
+- Resolution: the three admin handlers now log `restore` and `purge` entries with the same shape as the REST controller, `delete` is recorded only for a permanent deletion, and the retention cron logs a `purge` entry with the purged count. Verified live on the staging site for the restore, single purge, empty trash and cron paths.
+
 ## Residual Risks
 
 - Storage protection still depends on server configuration: the generated `.htaccess`/`web.config` cover Apache/IIS, while Nginx requires an equivalent deny rule (surfaced to operators by the persistent notice; out-of-webroot storage is the documented recommendation).
@@ -75,15 +93,13 @@ No critical issue remains open in this cycle. The findings below were fixed in t
 - The whitelist, quota, and notification surfaces rely on the capability floor plus, where applicable, database advisory locks; they were re-verified through the live governance battery but not fuzzed beyond their regression suites.
 - The notification filter resolves access per recipient and folder, which adds one cached permission lookup per event recipient; very large selected-recipient sets are bounded by the notification configuration and were not benchmarked at extreme scale.
 - The uniqueness migration scans folders and files once during the upgrade; very large libraries pay a one-time upgrade cost that was not benchmarked at extreme scale.
-- The Studio staging site uses SQLite, which cannot execute the MySQL `GET_LOCK` advisory lock used for quota enforcement. Uploads were smoke-tested with quotas disabled; the quota lock path remains covered by unit tests but was not exercised against MySQL in this cycle.
+- The Studio staging site uses SQLite, which cannot execute the MySQL `GET_LOCK` advisory lock used for quota enforcement. Uploads were tested with quotas disabled and the quota math was verified through `MSTV_Quota::check_upload`; the lock path remains covered by unit tests but was not exercised against MySQL in this cycle.
+- The public share endpoint was verified over HTTP on the staging site (200 with `Cache-Control: no-store, max-age=0, private` and an attachment disposition; 404 after revocation), but it is not covered by an automated HTTP-level test in CI.
 
-## Unreleased Maintenance Review — 2026-12-05
+## Controls Introduced in 3.6.0
 
-### Scope and Method
-
-This addendum covers the unreleased changes: shared maintenance service, trash with retention, bulk file actions, ZIP export/restore with an embedded manifest, Media Library import, public share links, WP-CLI commands, and optional local file versioning. It combines manual source review with the PHPUnit suite (292 tests, 1070 assertions) on PHP 8.4, Composer validation and audit, PHP lint, JavaScript syntax checks, and the Node helper tests. WordPress Plugin Check and live browser QA were **not** run in this cycle.
-
-### Controls Introduced
+The following controls ship with this release. They combine manual review with the PHPUnit suites
+listed in the scope above and with the live staging checks.
 
 - Share links: 32-byte random tokens stored only as SHA-256 hashes, constant-time password verification with `password_verify`, per-IP and per-token rate limiting through transients, an atomic conditional `UPDATE` that enforces expiry and download limits, generic 404 responses for unknown or invalid links, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, and `X-Content-Type-Options: nosniff`. Links are revoked automatically when the file is deleted.
 - Share link creation requires the `download` folder action; revocation requires the creator or `manage_options`.
@@ -94,10 +110,9 @@ This addendum covers the unreleased changes: shared maintenance service, trash w
 - New tables are created by option-guarded schema migrations; existing tables are not altered.
 - All new documented translation strings are present in Italian, French, Spanish, and German, enforced by `PdmI18nCoverageTest`.
 
-### Residual Risks
+## Residual Risks for the 3.6.0 Controls
 
-- The public share endpoint (`template_redirect` + streamed download) has service-level tests but no automated HTTP-level test; it was not exercised in a browser in this cycle.
-- The share endpoint returns 404 for expired, revoked, and unknown tokens, which avoids enumeration but also removes a distinguishable "expired" signal for recipients.
 - ZIP import and Media Library import run as an administrator; they enforce per-file validation and quota for Media Library, while ZIP import intentionally skips quotas because it is an administrative restore path.
+- The share endpoint returns 404 for expired, revoked, and unknown tokens, which avoids enumeration but also removes a distinguishable "expired" signal for recipients.
 - The versioning UI depends on the REST upload route; `is_uploaded_file()` rejects non-upload sources, so automated tests cover the service rather than the HTTP upload path.
-- Plugin Check and a real WordPress installation are still required before release; the unreleased code has not been exercised against WordPress 7.2 in this cycle.
+- The hosting quota detector prefers the cPanel UAPI and then `quota(1)`; both were unavailable on the test machine, so only the volume fallback was exercised live. Operators can override the value with the `mstv_hosting_quota` filter.

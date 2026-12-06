@@ -5,7 +5,7 @@ Tags: documents, secure, collaboration, privacy, file-manager
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 3.5.1
+Stable tag: 3.6.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,15 +170,15 @@ For direct contact, email teamvault@mikesoft.it.
 
 1. File manager: folder tree, private file cards with type-aware icons and image thumbnails, and the details panel with inline preview.
 2. Per-folder access control: grant view, upload, download, delete, or manage rights to specific users or groups.
-3. Search across the vault by file name, with clear file-type badges for PDF, Word, Excel, PowerPoint, and more.
+3. Shared links: per-file links with an expiry date, optional password, download limit, and one-click revocation.
 4. Storage quotas: set per-user or per-group upload limits; existing files stay accessible and administrators are never limited.
 5. Groups: organize users into departments or teams, then grant folder access to a whole group at once.
-6. Activity log: a full audit trail of previews, downloads, uploads, and exports, with user, time, and IP address.
+6. Activity log: a full audit trail of uploads, downloads, previews, moves, and deletions, with user, time, and IP address.
 7. Settings: interface language, allowed file types, maximum upload size, and preview options.
 
 == Changelog ==
 
-= Unreleased =
+= 3.6.0 =
 * Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
 * Feature: bulk move, delete, and ZIP download for selected files, with per-file results.
 * Feature: ZIP export restore. Exports now include a teamvault-export.json manifest, and imports validate paths, size, and compression ratio before extracting.
@@ -186,7 +186,10 @@ For direct contact, email teamvault@mikesoft.it.
 * Feature: share links for single files with expiry, optional password, download limit, rate limiting, and immediate revocation. Tokens are stored only as SHA-256 hashes.
 * Feature: optional local file versioning. Previous versions are kept when a replacement is uploaded, with configurable retention and quota accounting.
 * Feature: WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
+* Feature: the storage panel reports the hosting account quota when the server exposes it and breaks usage down into vault, other usage, and free space.
+* Admin UI: a refreshed interface across every screen, with one left-aligned content canvas, responsive tables, double-click preview in the File Manager, and readable Activity Log details.
 * Security: shared maintenance service, versioned schema migrations for the new tables, and regression tests for the new permission, path, and output surfaces.
+* Security: uninstalling with data removal now drops every plugin table and option, and trash restore, purge, and retention events appear in the activity log.
 * Translations: added the new interface strings in Italian, French, Spanish, and German.
 
 = 3.5.1 =
@@ -356,6 +359,10 @@ For direct contact, email teamvault@mikesoft.it.
 For the full release history, see `changelog.txt` in the plugin package.
 
 == Upgrade Notice ==
+
+= 3.6.0 =
+
+Adds a trash with retention, bulk actions, ZIP export restore, Media Library import, per-file share links, file versioning, WP-CLI commands and a refreshed admin interface. Existing files stay in place; new tables are created on update. No configuration changes are required.
 
 = 3.5.1 =
 
