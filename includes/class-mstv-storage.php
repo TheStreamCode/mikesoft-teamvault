@@ -5,18 +5,24 @@ defined('ABSPATH') || exit;
 class MSTV_Storage
 {
     private const STORAGE_USAGE_CACHE_TTL = 300;
+    private const DISK_STATS_CACHE_TTL = 60;
 
     private MSTV_Settings $settings;
     private MSTV_Filesystem $filesystem;
+    private MSTV_Hosting_Quota $hostQuota;
 
     /** @var callable|null Optional writer used to create the storage protection files. */
     private $protectionWriter;
 
-    public function __construct(MSTV_Settings $settings, ?callable $protectionWriter = null)
-    {
+    public function __construct(
+        MSTV_Settings $settings,
+        ?callable $protectionWriter = null,
+        ?MSTV_Hosting_Quota $hostQuota = null
+    ) {
         $this->settings = $settings;
         $this->filesystem = new MSTV_Filesystem($settings->get_storage_path());
         $this->protectionWriter = $protectionWriter;
+        $this->hostQuota = $hostQuota ?? new MSTV_Hosting_Quota();
     }
 
     public function get_filesystem(): MSTV_Filesystem
@@ -32,10 +38,28 @@ class MSTV_Storage
     public function get_storage_stats(MSTV_Repository_Files $filesRepo): array
     {
         $pluginUsedBytes = $this->get_plugin_used_bytes($filesRepo);
+        $hostQuota = $this->hostQuota->detect();
+        $diskStats = !empty($hostQuota['available']) ? $hostQuota : $this->get_cached_disk_stats();
+
+        if (!isset($diskStats['source'])) {
+            $diskStats['source'] = 'volume';
+        }
+
+        $diskAvailable = !empty($diskStats['available']);
+
+        $otherUsedBytes = $diskAvailable
+            ? max(0, (int) $diskStats['used_bytes'] - $pluginUsedBytes)
+            : 0;
 
         return [
+            'disk' => $diskStats,
             'plugin_used_bytes' => $pluginUsedBytes,
             'plugin_used_formatted' => MSTV_Helpers::format_filesize($pluginUsedBytes),
+            'other_used_bytes' => $otherUsedBytes,
+            'other_used_formatted' => $diskAvailable ? MSTV_Helpers::format_filesize($otherUsedBytes) : '',
+            'disk_total_formatted' => $diskAvailable ? MSTV_Helpers::format_filesize((int) $diskStats['total_bytes']) : '',
+            'disk_free_formatted' => $diskAvailable ? MSTV_Helpers::format_filesize((int) $diskStats['free_bytes']) : '',
+            'disk_used_formatted' => $diskAvailable ? MSTV_Helpers::format_filesize((int) $diskStats['used_bytes']) : '',
         ];
     }
 
@@ -69,11 +93,33 @@ class MSTV_Storage
     private function invalidate_storage_usage_cache(): void
     {
         delete_transient($this->get_storage_usage_cache_key());
+        delete_transient($this->get_disk_stats_cache_key());
+        $this->hostQuota->clear_cache();
     }
 
     private function get_storage_usage_cache_key(): string
     {
         return 'mstv_storage_usage_' . get_current_blog_id() . '_' . md5(wp_normalize_path($this->get_base_path()));
+    }
+
+    private function get_cached_disk_stats(): array
+    {
+        $cacheKey = $this->get_disk_stats_cache_key();
+        $cached = get_transient($cacheKey);
+
+        if (is_array($cached) && isset($cached['available'])) {
+            return $cached;
+        }
+
+        $diskStats = $this->filesystem->get_disk_stats();
+        set_transient($cacheKey, $diskStats, self::DISK_STATS_CACHE_TTL);
+
+        return $diskStats;
+    }
+
+    private function get_disk_stats_cache_key(): string
+    {
+        return 'mstv_disk_stats_' . get_current_blog_id() . '_' . md5(wp_normalize_path($this->get_base_path()));
     }
 
     public function reindex_storage_records(

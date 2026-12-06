@@ -71,9 +71,35 @@ msgstr ""
 msgid "Storage"
 msgstr ""
 
-#: admin/views/file-manager-page.php:36
+#: admin/views/file-manager-page.php:55
 #: includes/class-mstv-assets.php:203
 msgid "Used by TeamVault"
+msgstr ""
+
+#: admin/views/file-manager-page.php:59
+#: includes/class-mstv-assets.php:206
+msgid "Available (volume)"
+msgstr ""
+
+#: admin/views/file-manager-page.php:63
+#: includes/class-mstv-assets.php:209
+msgid "Capacity (volume)"
+msgstr ""
+
+#: admin/views/file-manager-page.php:66
+msgid "Capacity and available space refer to the whole server volume and may be larger than your hosting account quota."
+msgstr ""
+
+#: includes/class-mstv-assets.php:207
+msgid "Available (account)"
+msgstr ""
+
+#: includes/class-mstv-assets.php:210
+msgid "Capacity (account)"
+msgstr ""
+
+#: admin/views/file-manager-page.php:67
+msgid "Account quota values; other usage includes WordPress, email, databases, and other account files."
 msgstr ""
 
 #: admin/views/file-manager-page.php:45

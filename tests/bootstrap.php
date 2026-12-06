@@ -756,6 +756,7 @@ require_once __DIR__ . '/../includes/class-mstv-permissions.php';
 require_once __DIR__ . '/../includes/class-mstv-auth.php';
 require_once __DIR__ . '/../includes/class-mstv-helpers.php';
 require_once __DIR__ . '/../includes/class-mstv-filesystem.php';
+require_once __DIR__ . '/../includes/class-mstv-hosting-quota.php';
 require_once __DIR__ . '/../includes/class-mstv-storage.php';
 require_once __DIR__ . '/../includes/class-mstv-validator.php';
 require_once __DIR__ . '/../includes/class-mstv-repository-files.php';

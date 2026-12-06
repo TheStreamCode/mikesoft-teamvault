@@ -245,6 +245,26 @@ add_filter('mstv_storage_path', function (string $path): string {
 });
 ```
 
+### `mstv_hosting_quota`
+
+Filters or disables automatic hosting account quota detection. Detection order: the filter override, the cPanel/CloudLinux UAPI CLI (`Quota::get_quota_info`), then the standard `quota` command used by other Linux panels (Plesk, DirectAdmin, CWP, ISPConfig). On Windows/IIS, or when PHP cannot run the commands, the plugin uses the filesystem volume values instead.
+
+Parameters:
+
+- `mixed $quota` (`null` by default)
+
+Return an array with `total_bytes` and `used_bytes` (and optionally `source`) to override detection:
+
+```php
+add_filter('mstv_hosting_quota', function ($quota) {
+    return [
+        'total_bytes' => 20 * GB_IN_BYTES,
+        'used_bytes' => 5 * GB_IN_BYTES,
+        'source' => 'account',
+    ];
+});
+```
+
 ### `mstv_file_name`
 
 Filters the display name used during upload before final normalization.

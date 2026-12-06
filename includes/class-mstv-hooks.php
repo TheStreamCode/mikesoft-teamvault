@@ -27,6 +27,7 @@ class MSTV_Hooks
     public const FILTER_FILE_NAME = 'mstv_file_name';
     public const FILTER_UPLOAD_VALIDATION = 'mstv_upload_validation';
     public const FILTER_NOTIFICATION_RECIPIENTS = 'mstv_notification_recipients';
+    public const FILTER_HOST_QUOTA = 'mstv_hosting_quota';
 
     public static function do_file_uploaded(int $fileId, array $fileData): void
     {
@@ -134,6 +135,18 @@ class MSTV_Hooks
     {
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Hook name is prefixed in constant value.
         return apply_filters(self::FILTER_UPLOAD_VALIDATION, $result, $files);
+    }
+
+    /**
+     * Override or disable automatic hosting quota detection.
+     *
+     * Return an array with total_bytes/used_bytes/source to override, or false
+     * to disable detection and use the filesystem volume values.
+     */
+    public static function filter_host_quota(mixed $quota): mixed
+    {
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Hook name is prefixed in constant value.
+        return apply_filters(self::FILTER_HOST_QUOTA, $quota);
     }
 
     /**

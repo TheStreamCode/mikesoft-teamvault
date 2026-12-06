@@ -2193,12 +2193,41 @@
             const stats = this.state.storageStats;
             if (!stats) return;
 
+            const breakdown = window.PDMHelpers.computeStorageBreakdown(stats);
+            const source = stats.disk && typeof stats.disk.source === 'string' ? stats.disk.source : 'volume';
+            const accountQuota = breakdown.available && source !== 'volume' && source !== 'host';
+            const freeLabelText = accountQuota ? mstvConfig.i18n.availableAccount : mstvConfig.i18n.availableVolume;
+            const totalLabelText = accountQuota ? mstvConfig.i18n.capacityAccount : mstvConfig.i18n.capacityVolume;
+            const teamVaultBar = document.getElementById('pdm-storage-bar-teamvault');
+            const otherBar = document.getElementById('pdm-storage-bar-other');
+            const freeBar = document.getElementById('pdm-storage-bar-free');
             const teamVaultEl = document.getElementById('pdm-storage-teamvault');
+            const freeEl = document.getElementById('pdm-storage-free');
+            const totalEl = document.getElementById('pdm-storage-total');
+            const freeLabelEl = document.getElementById('pdm-storage-free-label');
+            const totalLabelEl = document.getElementById('pdm-storage-total-label');
+            const volumeNoteEl = document.getElementById('pdm-storage-note-volume');
+            const accountNoteEl = document.getElementById('pdm-storage-note-account');
             const summaryEl = document.getElementById('pdm-storage-summary');
+            const teamVaultText = stats.plugin_used_formatted || '--';
+            const freeText = breakdown.available ? (stats.disk_free_formatted || '--') : '--';
+            const totalText = breakdown.available ? (stats.disk_total_formatted || '--') : '--';
+            const otherText = breakdown.available ? (stats.other_used_formatted || '--') : '--';
 
-            if (teamVaultEl) teamVaultEl.textContent = stats.plugin_used_formatted || '--';
+            if (teamVaultBar) teamVaultBar.style.width = `${breakdown.teamVaultPercentage}%`;
+            if (otherBar) otherBar.style.width = `${breakdown.otherPercentage}%`;
+            if (freeBar) freeBar.style.width = `${breakdown.freePercentage}%`;
+
+            if (teamVaultEl) teamVaultEl.textContent = teamVaultText;
+            if (freeEl) freeEl.textContent = freeText;
+            if (totalEl) totalEl.textContent = totalText;
+            if (freeLabelEl) freeLabelEl.textContent = freeLabelText;
+            if (totalLabelEl) totalLabelEl.textContent = totalLabelText;
+            if (volumeNoteEl) volumeNoteEl.hidden = accountQuota;
+            if (accountNoteEl) accountNoteEl.hidden = !accountQuota;
+
             if (summaryEl) {
-                summaryEl.textContent = `${mstvConfig.i18n.usedByTeamVault}: ${stats.plugin_used_formatted || '--'}.`;
+                summaryEl.textContent = `${mstvConfig.i18n.usedByTeamVault}: ${teamVaultText}. ${mstvConfig.i18n.otherUsage}: ${otherText}. ${freeLabelText}: ${freeText}. ${totalLabelText}: ${totalText}.`;
             }
         },
 

@@ -40,6 +40,7 @@ final class MSTV_Bootstrap
             'class-mstv-capabilities',
             'class-mstv-settings',
             'class-mstv-filesystem',
+            'class-mstv-hosting-quota',
             'class-mstv-validator',
             'class-mstv-storage',
             'class-mstv-auth',
