@@ -2,6 +2,13 @@ Mikesoft TeamVault Changelog
 
 Entries are ordered newest first. Release dates are included where recorded.
 
+## 3.6.1 - 2026-12-06
+- Feature: the TeamVault admin menu now ends with an optional "Buy me a coffee" entry that opens the Mikesoft Buy Me a Coffee page. The link is registered as an external menu slug, so WordPress renders the HTTPS URL directly.
+- Feature: the Settings information panel lists the Buy Me a Coffee page next to GitHub Sponsors.
+- Documentation: `readme.txt` and the five READMEs list both optional support channels; `.github/FUNDING.yml` declares the Buy Me a Coffee account so the GitHub sponsor button shows both.
+- Translations: the new support label is translated into Italian, French, Spanish, and German.
+- Tests: a regression test keeps the support entry after the Activity Log in the menu.
+
 ## 3.6.0 - 2026-12-06
 - Feature: trash with configurable retention, restore, and permanent deletion. Trashed files still count against quotas.
 - Feature: bulk move, delete, and ZIP download for selected files, with per-file results.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T14:01:29+00:00\n"
-"Project-Id-Version: Mikesoft TeamVault 3.5.1\n"
+"POT-Creation-Date: 2026-12-06T18:13:21+00:00\n"
+"Project-Id-Version: Mikesoft TeamVault 3.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mikesoft-teamvault\n"
 "X-Domain: mikesoft-teamvault\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -40,8 +40,8 @@ msgid "https://mikesoft.it"
 msgstr ""
 
 #: admin/views/file-manager-page.php:10
-#: includes/class-mstv-admin.php:160
-#: includes/class-mstv-admin.php:161
+#: includes/class-mstv-admin.php:162
+#: includes/class-mstv-admin.php:163
 msgid "File Manager"
 msgstr ""
 
@@ -253,7 +253,7 @@ msgid "Organize users into departments or teams, then grant folder access to a w
 msgstr ""
 
 #: admin/views/groups-page.php:16
-#: includes/class-mstv-assets.php:287
+#: includes/class-mstv-assets.php:288
 msgid "New group"
 msgstr ""
 
@@ -261,8 +261,8 @@ msgstr ""
 #: admin/views/import-page.php:70
 #: admin/views/import-page.php:151
 #: admin/views/logs-page.php:20
-#: includes/class-mstv-admin.php:187
-#: includes/class-mstv-admin.php:188
+#: includes/class-mstv-admin.php:189
+#: includes/class-mstv-admin.php:190
 msgid "Import"
 msgstr ""
 
@@ -363,8 +363,8 @@ msgstr ""
 #: admin/views/settings-page.php:287
 #: admin/views/trash-page.php:23
 #: admin/views/trash-page.php:45
-#: includes/class-mstv-admin.php:178
-#: includes/class-mstv-admin.php:179
+#: includes/class-mstv-admin.php:180
+#: includes/class-mstv-admin.php:181
 msgid "Trash"
 msgstr ""
 
@@ -443,8 +443,8 @@ msgid "Version"
 msgstr ""
 
 #: admin/views/logs-page.php:94
-#: includes/class-mstv-admin.php:241
-#: includes/class-mstv-admin.php:242
+#: includes/class-mstv-admin.php:243
+#: includes/class-mstv-admin.php:244
 msgid "Activity Log"
 msgstr ""
 
@@ -552,7 +552,7 @@ msgid "Apply a filter to see the report."
 msgstr ""
 
 #: admin/views/settings-page.php:27
-#: includes/class-mstv-admin.php:568
+#: includes/class-mstv-admin.php:580
 msgid "Settings saved successfully."
 msgstr ""
 
@@ -816,13 +816,19 @@ msgstr ""
 msgid "Sponsor TeamVault on GitHub"
 msgstr ""
 
-#: admin/views/settings-page.php:432
+#: admin/views/settings-page.php:434
+#: includes/class-mstv-admin.php:254
+#: includes/class-mstv-admin.php:255
+msgid "Buy me a coffee"
+msgstr ""
+
+#: admin/views/settings-page.php:436
 msgid "TeamVault is free and all governance features are included at no cost. Sponsorships keep development going."
 msgstr ""
 
 #: admin/views/shares-page.php:21
-#: includes/class-mstv-admin.php:169
-#: includes/class-mstv-admin.php:170
+#: includes/class-mstv-admin.php:171
+#: includes/class-mstv-admin.php:172
 msgid "Shared links"
 msgstr ""
 
@@ -913,98 +919,98 @@ msgstr ""
 msgid "Deleted by"
 msgstr ""
 
-#: includes/class-mstv-admin.php:54
+#: includes/class-mstv-admin.php:56
 msgid "Sponsor"
 msgstr ""
 
-#: includes/class-mstv-admin.php:89
+#: includes/class-mstv-admin.php:91
 msgid "TeamVault cannot write to the private storage directory, so uploads are refused. Make the directory writable by WordPress, then reload this page."
 msgstr ""
 
 #. translators: %s: comma-separated list of protection files that could not be created.
-#: includes/class-mstv-admin.php:95
+#: includes/class-mstv-admin.php:97
 #, php-format
 msgid "TeamVault could not create the protection files (%s) that block direct web access to the private storage directory. Uploads are refused until the directory is writable and the files exist."
 msgstr ""
 
-#: includes/class-mstv-admin.php:101
+#: includes/class-mstv-admin.php:103
 msgid "This server runs Nginx, which ignores .htaccess. Confirm that a server rule denies direct requests to the private storage directory, or set a custom storage path outside the public webroot (recommended)."
 msgstr ""
 
-#: includes/class-mstv-admin.php:196
-#: includes/class-mstv-admin.php:197
+#: includes/class-mstv-admin.php:198
+#: includes/class-mstv-admin.php:199
 msgid "Settings"
 msgstr ""
 
-#: includes/class-mstv-admin.php:205
-#: includes/class-mstv-admin.php:206
-#: includes/class-mstv-assets.php:309
+#: includes/class-mstv-admin.php:207
+#: includes/class-mstv-admin.php:208
+#: includes/class-mstv-assets.php:310
 msgid "Groups"
 msgstr ""
 
-#: includes/class-mstv-admin.php:214
-#: includes/class-mstv-admin.php:215
+#: includes/class-mstv-admin.php:216
+#: includes/class-mstv-admin.php:217
 msgid "Quotas"
 msgstr ""
 
-#: includes/class-mstv-admin.php:223
-#: includes/class-mstv-admin.php:224
+#: includes/class-mstv-admin.php:225
+#: includes/class-mstv-admin.php:226
 msgid "Notifications"
 msgstr ""
 
-#: includes/class-mstv-admin.php:232
-#: includes/class-mstv-admin.php:233
+#: includes/class-mstv-admin.php:234
+#: includes/class-mstv-admin.php:235
 msgid "Reports"
 msgstr ""
 
-#: includes/class-mstv-admin.php:296
-#: includes/class-mstv-admin.php:306
-#: includes/class-mstv-admin.php:328
-#: includes/class-mstv-admin.php:338
-#: includes/class-mstv-admin.php:348
-#: includes/class-mstv-admin.php:358
-#: includes/class-mstv-admin.php:368
-#: includes/class-mstv-admin.php:393
-#: includes/class-mstv-admin.php:438
-#: includes/class-mstv-admin.php:465
-#: includes/class-mstv-admin.php:486
-#: includes/class-mstv-admin.php:587
-#: includes/class-mstv-admin.php:608
-#: includes/class-mstv-admin.php:690
-#: includes/class-mstv-admin.php:765
-#: includes/class-mstv-admin.php:788
-#: includes/class-mstv-admin.php:826
-#: includes/class-mstv-admin.php:877
-#: includes/class-mstv-admin.php:968
-#: includes/class-mstv-admin.php:991
-#: includes/class-mstv-admin.php:1078
+#: includes/class-mstv-admin.php:308
+#: includes/class-mstv-admin.php:318
+#: includes/class-mstv-admin.php:340
+#: includes/class-mstv-admin.php:350
+#: includes/class-mstv-admin.php:360
+#: includes/class-mstv-admin.php:370
+#: includes/class-mstv-admin.php:380
+#: includes/class-mstv-admin.php:405
+#: includes/class-mstv-admin.php:450
+#: includes/class-mstv-admin.php:477
+#: includes/class-mstv-admin.php:498
+#: includes/class-mstv-admin.php:599
+#: includes/class-mstv-admin.php:620
+#: includes/class-mstv-admin.php:702
+#: includes/class-mstv-admin.php:777
+#: includes/class-mstv-admin.php:800
+#: includes/class-mstv-admin.php:838
+#: includes/class-mstv-admin.php:889
+#: includes/class-mstv-admin.php:980
+#: includes/class-mstv-admin.php:1003
+#: includes/class-mstv-admin.php:1090
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-mstv-admin.php:420
+#: includes/class-mstv-admin.php:432
 msgid "Deleted file"
 msgstr ""
 
-#: includes/class-mstv-admin.php:444
-#: includes/class-mstv-admin.php:491
-#: includes/class-mstv-admin.php:592
-#: includes/class-mstv-admin.php:613
-#: includes/class-mstv-admin.php:696
-#: includes/class-mstv-admin.php:770
-#: includes/class-mstv-admin.php:832
-#: includes/class-mstv-admin.php:883
-#: includes/class-mstv-admin.php:973
-#: includes/class-mstv-admin.php:996
+#: includes/class-mstv-admin.php:456
+#: includes/class-mstv-admin.php:503
+#: includes/class-mstv-admin.php:604
+#: includes/class-mstv-admin.php:625
+#: includes/class-mstv-admin.php:708
+#: includes/class-mstv-admin.php:782
+#: includes/class-mstv-admin.php:844
+#: includes/class-mstv-admin.php:895
+#: includes/class-mstv-admin.php:985
+#: includes/class-mstv-admin.php:1008
 #: includes/class-mstv-auth.php:131
 msgid "Invalid security token."
 msgstr ""
 
-#: includes/class-mstv-admin.php:454
+#: includes/class-mstv-admin.php:466
 msgid "Link revoked."
 msgstr ""
 
-#: includes/class-mstv-admin.php:455
-#: includes/class-mstv-admin.php:670
+#: includes/class-mstv-admin.php:467
+#: includes/class-mstv-admin.php:682
 #: includes/class-mstv-file-versions.php:127
 #: includes/class-mstv-file-versions.php:203
 #: includes/class-mstv-rest-controller.php:165
@@ -1025,31 +1031,31 @@ msgid "Unable to save the changes. Please try again."
 msgstr ""
 
 #. translators: %s: maximum file size allowed by the server.
-#: includes/class-mstv-admin.php:573
+#: includes/class-mstv-admin.php:585
 #, php-format
 msgid "Settings saved successfully. Maximum file size was limited to %s, the maximum allowed by the server."
 msgstr ""
 
-#: includes/class-mstv-admin.php:643
+#: includes/class-mstv-admin.php:655
 msgid "The item was restored."
 msgstr ""
 
-#: includes/class-mstv-admin.php:644
+#: includes/class-mstv-admin.php:656
 #: includes/class-mstv-rest-controller.php:1767
 #: includes/class-mstv-trash.php:187
 msgid "Unable to restore the item."
 msgstr ""
 
-#: includes/class-mstv-admin.php:669
+#: includes/class-mstv-admin.php:681
 msgid "The item was permanently deleted."
 msgstr ""
 
-#: includes/class-mstv-admin.php:683
+#: includes/class-mstv-admin.php:695
 msgid "The trash was emptied."
 msgstr ""
 
-#: includes/class-mstv-admin.php:721
-#: includes/class-mstv-admin.php:735
+#: includes/class-mstv-admin.php:733
+#: includes/class-mstv-admin.php:747
 #: includes/class-mstv-download.php:41
 #: includes/class-mstv-file-versions.php:72
 #: includes/class-mstv-file-versions.php:165
@@ -1075,10 +1081,10 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
-#: includes/class-mstv-admin.php:721
-#: includes/class-mstv-admin.php:735
-#: includes/class-mstv-admin.php:991
-#: includes/class-mstv-admin.php:1078
+#: includes/class-mstv-admin.php:733
+#: includes/class-mstv-admin.php:747
+#: includes/class-mstv-admin.php:1003
+#: includes/class-mstv-admin.php:1090
 #: includes/class-mstv-download.php:33
 #: includes/class-mstv-download.php:42
 #: includes/class-mstv-download.php:53
@@ -1118,19 +1124,19 @@ msgid "Error"
 msgstr ""
 
 #. translators: 1: restored files, 2: skipped entries.
-#: includes/class-mstv-admin.php:866
-#: includes/class-mstv-admin.php:943
+#: includes/class-mstv-admin.php:878
+#: includes/class-mstv-admin.php:955
 #, php-format
 msgid "Import completed: %1$d files restored, %2$d skipped."
 msgstr ""
 
-#: includes/class-mstv-admin.php:887
-#: includes/class-mstv-admin.php:895
+#: includes/class-mstv-admin.php:899
+#: includes/class-mstv-admin.php:907
 msgid "No ZIP file was uploaded."
 msgstr ""
 
-#: includes/class-mstv-admin.php:902
 #: includes/class-mstv-admin.php:914
+#: includes/class-mstv-admin.php:926
 msgid "The uploaded file must be a ZIP archive."
 msgstr ""
 
@@ -1438,7 +1444,7 @@ msgid "Preview is not available for this file type."
 msgstr ""
 
 #: includes/class-mstv-assets.php:231
-#: includes/class-mstv-assets.php:296
+#: includes/class-mstv-assets.php:297
 msgid "Used"
 msgstr ""
 
@@ -1579,97 +1585,101 @@ msgid "No groups yet. Create one to organize document access."
 msgstr ""
 
 #: includes/class-mstv-assets.php:283
-msgid "members"
+msgid "member"
 msgstr ""
 
 #: includes/class-mstv-assets.php:284
-msgid "Members"
+msgid "members"
 msgstr ""
 
 #: includes/class-mstv-assets.php:285
-msgid "Group name"
+msgid "Members"
 msgstr ""
 
 #: includes/class-mstv-assets.php:286
+msgid "Group name"
+msgstr ""
+
+#: includes/class-mstv-assets.php:287
 msgid "Description"
 msgstr ""
 
-#: includes/class-mstv-assets.php:288
+#: includes/class-mstv-assets.php:289
 msgid "Edit group"
 msgstr ""
 
-#: includes/class-mstv-assets.php:289
+#: includes/class-mstv-assets.php:290
 #: includes/class-mstv-rest-governance.php:154
 #: includes/class-mstv-rest-governance.php:201
 msgid "The group name cannot be empty."
 msgstr ""
 
-#: includes/class-mstv-assets.php:290
+#: includes/class-mstv-assets.php:291
 msgid "Group saved."
 msgstr ""
 
-#: includes/class-mstv-assets.php:291
+#: includes/class-mstv-assets.php:292
 msgid "Delete this group? Members and its folder permissions will be removed."
 msgstr ""
 
-#: includes/class-mstv-assets.php:292
+#: includes/class-mstv-assets.php:293
 msgid "Group deleted."
 msgstr ""
 
-#: includes/class-mstv-assets.php:294
+#: includes/class-mstv-assets.php:295
 msgid "No quotas set. All users have unlimited storage."
 msgstr ""
 
-#: includes/class-mstv-assets.php:295
+#: includes/class-mstv-assets.php:296
 msgid "Limit"
 msgstr ""
 
-#: includes/class-mstv-assets.php:297
+#: includes/class-mstv-assets.php:298
 msgid "Save quotas"
 msgstr ""
 
-#: includes/class-mstv-assets.php:298
+#: includes/class-mstv-assets.php:299
 msgid "Quotas updated."
 msgstr ""
 
-#: includes/class-mstv-assets.php:300
-#: includes/class-mstv-assets.php:304
+#: includes/class-mstv-assets.php:301
+#: includes/class-mstv-assets.php:305
 msgid "Events"
 msgstr ""
 
-#: includes/class-mstv-assets.php:301
+#: includes/class-mstv-assets.php:302
 msgid "Last access"
 msgstr ""
 
-#: includes/class-mstv-assets.php:303
+#: includes/class-mstv-assets.php:304
 msgid "Enable email notifications"
 msgstr ""
 
-#: includes/class-mstv-assets.php:305
+#: includes/class-mstv-assets.php:306
 msgid "Recipients"
 msgstr ""
 
-#: includes/class-mstv-assets.php:306
+#: includes/class-mstv-assets.php:307
 msgid "All administrators"
 msgstr ""
 
-#: includes/class-mstv-assets.php:307
+#: includes/class-mstv-assets.php:308
 msgid "Only notify people who can access the folder"
 msgstr ""
 
-#: includes/class-mstv-assets.php:308
+#: includes/class-mstv-assets.php:309
 msgid "Specific users"
 msgstr ""
 
-#: includes/class-mstv-assets.php:310
+#: includes/class-mstv-assets.php:311
 msgid "Access denied"
 msgstr ""
 
-#: includes/class-mstv-assets.php:311
+#: includes/class-mstv-assets.php:312
 msgid "Save notifications"
 msgstr ""
 
-#: includes/class-mstv-assets.php:312
+#: includes/class-mstv-assets.php:313
 msgid "Notification settings saved."
 msgstr ""
 

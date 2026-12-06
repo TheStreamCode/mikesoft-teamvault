@@ -8,6 +8,10 @@ Real mail transport, Nginx-specific storage configuration, multisite, a real cPa
 
 No critical issue remains open in this cycle. The findings below were fixed in the reviewed tree and carry regression coverage where practical. This document is a point-in-time engineering review, not a guarantee against every vulnerability or a substitute for production configuration testing.
 
+### 3.6.1 addendum
+
+Version 3.6.1 ships the same day with a single support-channel change: one hardcoded HTTPS link to the Buy Me a Coffee page in the TeamVault admin menu and one in the Settings information panel, next to the existing GitHub Sponsors link. The URL is a class constant with no user input, both anchors use `rel="noopener noreferrer"`, and no third-party script or remote asset is loaded; the Buy Me a Coffee embed snippet was deliberately rejected because WordPress.org guideline 8 forbids non-service third-party JavaScript in the plugin. There is no other runtime change in this release.
+
 ## Resolved Findings
 
 ### SEC-005 — Governance: free-fallback users could manage permission rules
