@@ -29,41 +29,42 @@ $mstv_page_description = $mstv_trash_retention_days > 0
     )
     : __('Files are kept until they are permanently deleted.', 'mikesoft-teamvault');
 
-$mstv_page_actions = '';
+$mstv_page_actions = [];
 
 if (!empty($mstv_trash_entries)) {
-    ob_start();
-    ?>
-    <form
-        method="post"
-        action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
-        class="pdm-inline-form"
-        onsubmit="<?php echo esc_attr("return confirm('" . esc_js(__('Are you sure you want to delete this item?', 'mikesoft-teamvault')) . "');"); ?>"
-    >
-        <input type="hidden" name="action" value="mstv_trash_empty">
-        <?php wp_nonce_field('mstv_trash_action', 'mstv_trash_nonce'); ?>
-        <button type="submit" class="pdm-btn pdm-btn-danger">
-            <?php esc_html_e('Empty trash', 'mikesoft-teamvault'); ?>
-        </button>
-    </form>
-    <?php
-    $mstv_page_actions = (string) ob_get_clean();
+    $mstv_page_actions[] = [
+        'id' => 'mstv-trash-empty-btn',
+        'label' => __('Empty trash', 'mikesoft-teamvault'),
+        'style' => 'danger',
+        'type' => 'submit',
+        'icon' => 'trash-2',
+        'attrs' => 'form="mstv-trash-empty-form"',
+    ];
 }
 
+$mstv_page_mark = __('Trash', 'mikesoft-teamvault');
+$mstv_page_accent = 'coral';
 $mstv_page_notice = $mstv_trash_notice;
 ?>
 <div class="wrap pdm-governance-wrap">
     <?php include MSTV_PLUGIN_DIR . 'admin/views/partials/page-header.php'; ?>
     <?php include MSTV_PLUGIN_DIR . 'admin/views/partials/page-notice.php'; ?>
 
+    <?php if (!empty($mstv_trash_entries)) : ?>
+        <form
+            id="mstv-trash-empty-form"
+            method="post"
+            action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+            onsubmit="<?php echo esc_attr("return confirm('" . esc_js(__('Are you sure you want to delete this item?', 'mikesoft-teamvault')) . "');"); ?>"
+        >
+            <input type="hidden" name="action" value="mstv_trash_empty">
+            <?php wp_nonce_field('mstv_trash_action', 'mstv_trash_nonce'); ?>
+        </form>
+    <?php endif; ?>
+
     <?php if (empty($mstv_trash_entries)) : ?>
         <div class="pdm-empty-state">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                <line x1="10" y1="11" x2="10" y2="17"/>
-                <line x1="14" y1="11" x2="14" y2="17"/>
-            </svg>
+            <?php echo wp_kses(MSTV_Icons::svg('trash-2', ['size' => 56, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
             <h3><?php esc_html_e('Trash is empty.', 'mikesoft-teamvault'); ?></h3>
             <p><?php esc_html_e('Deleted files will appear here and can be restored until they expire.', 'mikesoft-teamvault'); ?></p>
         </div>

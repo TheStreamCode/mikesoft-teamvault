@@ -31,7 +31,26 @@ final class PDMAdminLayoutTest extends TestCase
                 $source,
                 $file . ' must not fall back to the default WordPress notice markup.'
             );
+            self::assertStringNotContainsString(
+                'mstv-governance-header',
+                $source,
+                $file . ' must not hand-roll a second header next to the shared partial.'
+            );
         }
+    }
+
+    public function test_new_pages_render_actions_through_the_header_api(): void
+    {
+        $trash = $this->view('trash-page.php');
+        $shares = $this->view('shares-page.php');
+
+        self::assertStringContainsString('$mstv_page_actions[] = [', $trash);
+        self::assertStringContainsString("'style' => 'danger'", $trash);
+        self::assertStringContainsString('form="mstv-trash-empty-form"', $trash);
+
+        self::assertStringContainsString('$mstv_page_actions = [', $shares);
+        self::assertStringContainsString("'style' => 'secondary'", $shares);
+        self::assertStringContainsString("'href' =>", $shares);
     }
 
     public function test_trash_page_uses_the_design_system_table_and_empty_state(): void
@@ -107,6 +126,41 @@ final class PDMAdminLayoutTest extends TestCase
         self::assertLessThan($settings, $import, 'Import must appear before Settings.');
         self::assertLessThan($trash, $shares, 'Shared links must appear before Trash.');
         self::assertLessThan($import, $trash, 'Trash must appear before Import.');
+    }
+
+    public function test_settings_nav_and_section_accents_stay_in_sync(): void
+    {
+        $source = $this->view('settings-page.php');
+
+        preg_match_all(
+            "/'id' => '(mstv-settings-[a-z]+)',\\s*'label' => __\\([^)]*\\),\\s*'accent' => '([a-z]+)'/",
+            $source,
+            $navMatches,
+            PREG_SET_ORDER
+        );
+        preg_match_all(
+            '/id="(mstv-settings-[a-z]+)" data-accent="([a-z]+)"/',
+            $source,
+            $sectionMatches,
+            PREG_SET_ORDER
+        );
+
+        $nav = [];
+        foreach ($navMatches as $match) {
+            $nav[$match[1]] = $match[2];
+        }
+
+        $sections = [];
+        foreach ($sectionMatches as $match) {
+            $sections[$match[1]] = $match[2];
+        }
+
+        self::assertNotEmpty($nav, 'Every settings nav entry must declare an accent.');
+        self::assertSame(
+            $nav,
+            $sections,
+            'Settings nav dots and section title dots must share the same accent.'
+        );
     }
 
     private function view(string $file): string

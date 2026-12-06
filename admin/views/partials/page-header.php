@@ -145,6 +145,8 @@ foreach ($mstv_header_actions as $mstv_entry) {
         'icon' => isset($mstv_entry['icon']) ? (string) $mstv_entry['icon'] : '',
         'class' => isset($mstv_entry['class']) ? trim((string) $mstv_entry['class']) : '',
         'attrs' => isset($mstv_entry['attrs']) ? (string) $mstv_entry['attrs'] : '',
+        'href' => isset($mstv_entry['href']) ? (string) $mstv_entry['href'] : '',
+        'type' => (isset($mstv_entry['type']) && $mstv_entry['type'] === 'submit') ? 'submit' : 'button',
     ];
 }
 ?>
@@ -178,20 +180,37 @@ foreach ($mstv_header_actions as $mstv_entry) {
                     $mstv_button_classes .= ' ' . $mstv_action['class'];
                 }
                 ?>
-                <button
-                    type="button"
-                    class="<?php echo esc_attr($mstv_button_classes); ?>"
-                    id="<?php echo esc_attr($mstv_action['id']); ?>"
-                    <?php
-                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Callers pass sanitized attributes.
-                    echo $mstv_action['attrs'] !== '' ? ' ' . $mstv_action['attrs'] : '';
-                    ?>
-                >
-                    <?php if ($mstv_action['icon'] !== '') : ?>
-                        <?php echo wp_kses(MSTV_Icons::svg($mstv_action['icon'], ['size' => 18]), MSTV_Icons::allowed_html()); ?>
-                    <?php endif; ?>
-                    <span><?php echo esc_html($mstv_action['label']); ?></span>
-                </button>
+                <?php if ($mstv_action['href'] !== '') : ?>
+                    <a
+                        class="<?php echo esc_attr($mstv_button_classes); ?>"
+                        id="<?php echo esc_attr($mstv_action['id']); ?>"
+                        href="<?php echo esc_url($mstv_action['href']); ?>"
+                        <?php
+                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Callers pass sanitized attributes.
+                        echo $mstv_action['attrs'] !== '' ? ' ' . $mstv_action['attrs'] : '';
+                        ?>
+                    >
+                        <?php if ($mstv_action['icon'] !== '') : ?>
+                            <?php echo wp_kses(MSTV_Icons::svg($mstv_action['icon'], ['size' => 18]), MSTV_Icons::allowed_html()); ?>
+                        <?php endif; ?>
+                        <span><?php echo esc_html($mstv_action['label']); ?></span>
+                    </a>
+                <?php else : ?>
+                    <button
+                        type="<?php echo esc_attr($mstv_action['type']); ?>"
+                        class="<?php echo esc_attr($mstv_button_classes); ?>"
+                        id="<?php echo esc_attr($mstv_action['id']); ?>"
+                        <?php
+                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Callers pass sanitized attributes.
+                        echo $mstv_action['attrs'] !== '' ? ' ' . $mstv_action['attrs'] : '';
+                        ?>
+                    >
+                        <?php if ($mstv_action['icon'] !== '') : ?>
+                            <?php echo wp_kses(MSTV_Icons::svg($mstv_action['icon'], ['size' => 18]), MSTV_Icons::allowed_html()); ?>
+                        <?php endif; ?>
+                        <span><?php echo esc_html($mstv_action['label']); ?></span>
+                    </button>
+                <?php endif; ?>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

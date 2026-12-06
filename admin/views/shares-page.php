@@ -20,9 +20,16 @@ $mstv_format_datetime = static function (?string $value): string {
 
 $mstv_page_title = __('Shared links', 'mikesoft-teamvault');
 $mstv_page_description = __('Create a share link from the file details in the File Manager, then revoke it here at any time.', 'mikesoft-teamvault');
-$mstv_page_actions = '<a class="pdm-btn pdm-btn-secondary" href="' . esc_url(admin_url('admin.php?page=mikesoft-teamvault')) . '">'
-    . esc_html__('Open File Manager', 'mikesoft-teamvault')
-    . '</a>';
+$mstv_page_accent = 'sky';
+$mstv_page_actions = [
+    [
+        'id' => 'mstv-shares-open-manager',
+        'label' => __('Open File Manager', 'mikesoft-teamvault'),
+        'style' => 'secondary',
+        'icon' => 'folder-open',
+        'href' => admin_url('admin.php?page=mikesoft-teamvault'),
+    ],
+];
 $mstv_page_notice = $mstv_share_notice;
 ?>
 <div class="wrap pdm-governance-wrap">
@@ -31,13 +38,7 @@ $mstv_page_notice = $mstv_share_notice;
 
     <?php if (empty($mstv_shares)) : ?>
         <div class="pdm-empty-state">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <circle cx="18" cy="5" r="3"/>
-                <circle cx="6" cy="12" r="3"/>
-                <circle cx="18" cy="19" r="3"/>
-                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-            </svg>
+            <?php echo wp_kses(MSTV_Icons::svg('share-2', ['size' => 56, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
             <h3><?php esc_html_e('No share links yet.', 'mikesoft-teamvault'); ?></h3>
             <p><?php esc_html_e('Create a share link from the file details in the File Manager.', 'mikesoft-teamvault'); ?></p>
         </div>

@@ -40,15 +40,15 @@ $mstv_roles_with_capability = MSTV_Capabilities::get_roles_with_capability();
 $mstv_max_server_upload_size = $settings->get_server_max_upload_size();
 
 $mstv_settings_nav = [
-    ['id' => 'mstv-settings-language', 'label' => __('Interface language', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-access', 'label' => __('User Access', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-files', 'label' => __('Files', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-preview', 'label' => __('Preview', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-log', 'label' => __('Log', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-trash', 'label' => __('Trash', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-versioning', 'label' => __('Versioning', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-maintenance', 'label' => __('Maintenance', 'mikesoft-teamvault')],
-    ['id' => 'mstv-settings-uninstall', 'label' => __('Uninstall', 'mikesoft-teamvault')],
+    ['id' => 'mstv-settings-language', 'label' => __('Interface language', 'mikesoft-teamvault'), 'accent' => 'marigold'],
+    ['id' => 'mstv-settings-access', 'label' => __('User Access', 'mikesoft-teamvault'), 'accent' => 'coral'],
+    ['id' => 'mstv-settings-files', 'label' => __('Files', 'mikesoft-teamvault'), 'accent' => 'sky'],
+    ['id' => 'mstv-settings-preview', 'label' => __('Preview', 'mikesoft-teamvault'), 'accent' => 'mocha'],
+    ['id' => 'mstv-settings-log', 'label' => __('Log', 'mikesoft-teamvault'), 'accent' => 'blue'],
+    ['id' => 'mstv-settings-trash', 'label' => __('Trash', 'mikesoft-teamvault'), 'accent' => 'saffron'],
+    ['id' => 'mstv-settings-versioning', 'label' => __('Versioning', 'mikesoft-teamvault'), 'accent' => 'vermillion'],
+    ['id' => 'mstv-settings-maintenance', 'label' => __('Maintenance', 'mikesoft-teamvault'), 'accent' => 'graphite'],
+    ['id' => 'mstv-settings-uninstall', 'label' => __('Uninstall', 'mikesoft-teamvault'), 'accent' => 'danger'],
 ];
 ?>
 <div class="pdm-wrapper pdm-settings-wrapper">
@@ -122,7 +122,7 @@ $mstv_settings_nav = [
     <div class="tv-settings-layout">
         <nav class="tv-settings-nav" aria-label="<?php echo esc_attr__('TeamVault Settings', 'mikesoft-teamvault'); ?>">
             <?php foreach ($mstv_settings_nav as $mstv_nav_item) : ?>
-                <a href="#<?php echo esc_attr($mstv_nav_item['id']); ?>">
+                <a href="#<?php echo esc_attr($mstv_nav_item['id']); ?>" data-accent="<?php echo esc_attr($mstv_nav_item['accent']); ?>">
                     <?php echo esc_html($mstv_nav_item['label']); ?>
                 </a>
             <?php endforeach; ?>
@@ -133,7 +133,7 @@ $mstv_settings_nav = [
                 <input type="hidden" name="action" value="mstv_save_settings">
                 <?php wp_nonce_field('mstv_settings_nonce', 'mstv_settings_nonce'); ?>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-language">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-language" data-accent="marigold">
             <h2 class="pdm-section-title"><?php esc_html_e('Interface language', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -152,7 +152,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-access">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-access" data-accent="coral">
             <h2 class="pdm-section-title"><?php esc_html_e('User Access', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -204,7 +204,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-files">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-files" data-accent="sky">
             <h2 class="pdm-section-title"><?php esc_html_e('Files', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -247,7 +247,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-preview">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-preview" data-accent="mocha">
             <h2 class="pdm-section-title"><?php esc_html_e('Preview', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -265,7 +265,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-log">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-log" data-accent="blue">
             <h2 class="pdm-section-title"><?php esc_html_e('Log', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -283,7 +283,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-trash">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-trash" data-accent="saffron">
             <h2 class="pdm-section-title"><?php esc_html_e('Trash', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -313,7 +313,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-versioning">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-versioning" data-accent="vermillion">
             <h2 class="pdm-section-title"><?php esc_html_e('Versioning', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -344,7 +344,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section tv-card" id="mstv-settings-maintenance">
+        <section class="pdm-settings-section tv-card" id="mstv-settings-maintenance" data-accent="graphite">
             <h2 class="pdm-section-title"><?php esc_html_e('Maintenance', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
@@ -380,7 +380,7 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <section class="pdm-settings-section pdm-settings-section--danger tv-card tv-card--danger" id="mstv-settings-uninstall">
+        <section class="pdm-settings-section pdm-settings-section--danger tv-card tv-card--danger" id="mstv-settings-uninstall" data-accent="danger">
             <h2 class="pdm-section-title"><?php esc_html_e('Uninstall', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">

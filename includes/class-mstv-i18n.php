@@ -442,6 +442,15 @@ class MSTV_I18n
         'Restore a TeamVault ZIP export or copy attachments from the Media Library.' => 'Ripristina un\'esportazione ZIP di TeamVault o copia gli allegati dalla libreria media.',
         'Search the Media Library or upload files there first.' => 'Cerca nella libreria media o carica prima i file lì.',
         'Deleted file' => 'File eliminato',
+        'Count' => 'Conteggio',
+        'From folder' => 'Dalla cartella',
+        'To folder' => 'Alla cartella',
+        'Version' => 'Versione',
+        'Share link created' => 'Link di condivisione creato',
+        'Share link revoked' => 'Link di condivisione revocato',
+        'Share link used' => 'Link di condivisione usato',
+        'Version created' => 'Versione creata',
+        'Version restored' => 'Versione ripristinata',
     ];
 
     private const FRENCH_MAP = [
@@ -873,6 +882,15 @@ class MSTV_I18n
         'Restore a TeamVault ZIP export or copy attachments from the Media Library.' => 'Restaurez un export ZIP TeamVault ou copiez des pièces jointes depuis la bibliothèque de médias.',
         'Search the Media Library or upload files there first.' => 'Recherchez dans la bibliothèque de médias ou téléversez d\'abord des fichiers.',
         'Deleted file' => 'Fichier supprimé',
+        'Count' => 'Nombre',
+        'From folder' => 'Depuis le dossier',
+        'To folder' => 'Vers le dossier',
+        'Version' => 'Version',
+        'Share link created' => 'Lien de partage créé',
+        'Share link revoked' => 'Lien de partage révoqué',
+        'Share link used' => 'Lien de partage utilisé',
+        'Version created' => 'Version créée',
+        'Version restored' => 'Version restaurée',
     ];
 
     private const SPANISH_MAP = [
@@ -1304,6 +1322,15 @@ class MSTV_I18n
         'Restore a TeamVault ZIP export or copy attachments from the Media Library.' => 'Restaura una exportación ZIP de TeamVault o copia archivos adjuntos de la biblioteca de medios.',
         'Search the Media Library or upload files there first.' => 'Busca en la biblioteca de medios o sube primero los archivos.',
         'Deleted file' => 'Archivo eliminado',
+        'Count' => 'Recuento',
+        'From folder' => 'Desde la carpeta',
+        'To folder' => 'A la carpeta',
+        'Version' => 'Versión',
+        'Share link created' => 'Enlace para compartir creado',
+        'Share link revoked' => 'Enlace para compartir revocado',
+        'Share link used' => 'Enlace para compartir usado',
+        'Version created' => 'Versión creada',
+        'Version restored' => 'Versión restaurada',
     ];
 
     private const GERMAN_MAP = [
@@ -1735,6 +1762,15 @@ class MSTV_I18n
         'Restore a TeamVault ZIP export or copy attachments from the Media Library.' => 'Stellen Sie einen TeamVault-ZIP-Export wieder her oder kopieren Sie Anhänge aus der Mediathek.',
         'Search the Media Library or upload files there first.' => 'Durchsuchen Sie die Mediathek oder laden Sie zuerst Dateien hoch.',
         'Deleted file' => 'Gelöschte Datei',
+        'Count' => 'Anzahl',
+        'From folder' => 'Aus Ordner',
+        'To folder' => 'In Ordner',
+        'Version' => 'Version',
+        'Share link created' => 'Freigabelink erstellt',
+        'Share link revoked' => 'Freigabelink widerrufen',
+        'Share link used' => 'Freigabelink verwendet',
+        'Version created' => 'Version erstellt',
+        'Version restored' => 'Version wiederhergestellt',
     ];
 
     public function init(): void

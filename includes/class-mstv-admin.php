@@ -627,7 +627,15 @@ class MSTV_Admin
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by guard_trash_action().
         $trashId = isset($_POST['trash_id']) ? absint(wp_unslash($_POST['trash_id'])) : 0;
-        $result = $this->trash()->restore($trashId);
+        $trash = $this->trash();
+        $entry = $trash->find($trashId);
+        $result = $trash->restore($trashId);
+
+        if ($result['success'] && $entry) {
+            $this->logger()->log('restore', 'file', (int) ($result['file_id'] ?? 0), [
+                'name' => (string) $entry->display_name,
+            ]);
+        }
 
         $this->trash_notice(
             $result['success'] ? 'success' : 'error',
@@ -645,7 +653,15 @@ class MSTV_Admin
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by guard_trash_action().
         $trashId = isset($_POST['trash_id']) ? absint(wp_unslash($_POST['trash_id'])) : 0;
-        $result = $this->trash()->purge($trashId);
+        $trash = $this->trash();
+        $entry = $trash->find($trashId);
+        $result = $trash->purge($trashId);
+
+        if ($result['success'] && $entry) {
+            $this->logger()->log('purge', 'file', (int) $entry->original_file_id, [
+                'name' => (string) $entry->display_name,
+            ]);
+        }
 
         $this->trash_notice(
             $result['success'] ? 'success' : 'error',
@@ -661,7 +677,8 @@ class MSTV_Admin
     {
         $this->guard_trash_action();
 
-        $this->trash()->empty_all();
+        $purged = $this->trash()->empty_all();
+        $this->logger()->log('purge', 'file', null, ['count' => $purged]);
 
         $this->trash_notice('success', __('The trash was emptied.', 'mikesoft-teamvault'));
         $this->trash_redirect();
@@ -1119,6 +1136,11 @@ class MSTV_Admin
             $services['folder_repo'],
             new MSTV_Repository_Trash()
         );
+    }
+
+    private function logger(): MSTV_Logger
+    {
+        return new MSTV_Logger(new MSTV_Repository_Logs(), $this->settings);
     }
 
     private function current_user_can_manage(): bool

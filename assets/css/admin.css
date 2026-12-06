@@ -2239,32 +2239,40 @@ body.pdm-admin-page .tv-settings-nav a::before {
     background: var(--pdm-line-strong);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(1)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="marigold"]::before {
     background: var(--pdm-marigold);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(2)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="coral"]::before {
     background: var(--pdm-coral);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(3)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="sky"]::before {
     background: var(--pdm-sky-wash);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(4)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="mocha"]::before {
     background: var(--pdm-mocha);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(5)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="blue"]::before {
     background: var(--pdm-signal-blue);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(6)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="saffron"]::before {
     background: var(--pdm-saffron);
 }
 
-body.pdm-admin-page .tv-settings-nav a:nth-child(7)::before {
+body.pdm-admin-page .tv-settings-nav a[data-accent="vermillion"]::before {
     background: var(--pdm-vermillion);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="graphite"]::before {
+    background: var(--pdm-graphite);
+}
+
+body.pdm-admin-page .tv-settings-nav a[data-accent="danger"]::before {
+    background: var(--pdm-danger-text);
 }
 
 body.pdm-admin-page .tv-settings-nav a:hover,
@@ -2322,27 +2330,39 @@ body.pdm-admin-page .tv-settings-main {
     height: 8px;
     flex-shrink: 0;
     border-radius: 999px;
+    background: var(--pdm-line-strong);
+}
+
+.pdm-settings-section[data-accent="marigold"] .pdm-section-title::before {
     background: var(--pdm-marigold);
 }
 
-.pdm-settings-section:nth-of-type(2) .pdm-section-title::before {
+.pdm-settings-section[data-accent="coral"] .pdm-section-title::before {
     background: var(--pdm-coral);
 }
 
-.pdm-settings-section:nth-of-type(3) .pdm-section-title::before {
+.pdm-settings-section[data-accent="sky"] .pdm-section-title::before {
     background: var(--pdm-sky-wash);
 }
 
-.pdm-settings-section:nth-of-type(4) .pdm-section-title::before {
+.pdm-settings-section[data-accent="mocha"] .pdm-section-title::before {
     background: var(--pdm-mocha);
 }
 
-.pdm-settings-section:nth-of-type(5) .pdm-section-title::before {
+.pdm-settings-section[data-accent="blue"] .pdm-section-title::before {
     background: var(--pdm-signal-blue);
 }
 
-.pdm-settings-section:nth-of-type(6) .pdm-section-title::before {
+.pdm-settings-section[data-accent="saffron"] .pdm-section-title::before {
     background: var(--pdm-saffron);
+}
+
+.pdm-settings-section[data-accent="vermillion"] .pdm-section-title::before {
+    background: var(--pdm-vermillion);
+}
+
+.pdm-settings-section[data-accent="graphite"] .pdm-section-title::before {
+    background: var(--pdm-graphite);
 }
 
 .pdm-settings-section--danger {
@@ -2684,12 +2704,15 @@ body.pdm-admin-page .pdm-settings-actions,
 }
 
 .pdm-log-action--upload,
-.pdm-log-action--create {
+.pdm-log-action--create,
+.pdm-log-action--import,
+.pdm-log-action--version_created {
     background: var(--pdm-success-tint);
     color: var(--pdm-success-text);
 }
 
-.pdm-log-action--download {
+.pdm-log-action--download,
+.pdm-log-action--export {
     background: var(--pdm-info-tint);
     color: var(--pdm-info-text);
 }
@@ -2707,7 +2730,8 @@ body.pdm-admin-page .pdm-settings-actions,
 
 .pdm-log-action--preview,
 .pdm-log-action--share_created,
-.pdm-log-action--share_revoked {
+.pdm-log-action--share_revoked,
+.pdm-log-action--share_access {
     background: var(--pdm-info-tint);
     color: var(--pdm-info-text);
 }
@@ -3717,6 +3741,30 @@ body.pdm-admin-page .pdm-toast-container {
     body.pdm-admin-page .mstv-governance-subtitle {
         font-size: 16px;
     }
+
+    /* The log table is taller than a phone screen, so its scrollbar sits out of
+       reach. Drop the low-value columns instead of scrolling sideways. */
+    body.pdm-admin-page .pdm-logs-content .pdm-table-responsive .pdm-table {
+        min-width: 0;
+    }
+
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(4),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(4),
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(6),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(6) {
+        display: none;
+    }
+
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:first-child {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 600px) {
+    body.pdm-admin-page .pdm-logs-content .pdm-table th:nth-child(5),
+    body.pdm-admin-page .pdm-logs-content .pdm-table td:nth-child(5) {
+        display: none;
+    }
 }
 
 @media (max-width: 600px) {
@@ -4527,4 +4575,43 @@ body.pdm-admin-page .pdm-storage-note {
     font-size: 10px;
     line-height: 1.45;
     color: var(--pdm-graphite);
+}
+
+/* Danger outline for row and card actions (filled red is reserved for dialogs). */
+body.pdm-admin-page .pdm-table .pdm-btn-danger,
+body.pdm-admin-page .tv-card .pdm-btn-danger {
+    background: transparent;
+    border-color: rgba(227, 45, 20, 0.28);
+    color: var(--pdm-danger-text);
+}
+
+body.pdm-admin-page .pdm-table .pdm-btn-danger:hover:not(:disabled),
+body.pdm-admin-page .tv-card .pdm-btn-danger:hover:not(:disabled) {
+    background: var(--pdm-danger-tint);
+    border-color: var(--pdm-danger-text);
+    color: var(--pdm-danger-text);
+}
+
+/* The rail is narrow: stack the storage figures so big values never wrap. */
+body.pdm-admin-page .pdm-storage-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+body.pdm-admin-page .pdm-storage-stat {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+}
+
+body.pdm-admin-page .pdm-storage-stat-value {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.pdm-admin-page .pdm-storage-stat-label {
+    font-size: 10.5px;
+    line-height: 1.3;
 }

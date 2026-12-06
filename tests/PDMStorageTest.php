@@ -258,6 +258,46 @@ final class PDMStorageTest extends TestCase
         self::assertSame(['contract.pdf', 'nested/brief.txt'], array_column($createdFiles, 'relative_path'));
     }
 
+    public function test_reindex_skips_internal_version_and_trash_directories(): void
+    {
+        mkdir($this->storagePath . '/.mstv-versions/12', 0777, true);
+        file_put_contents($this->storagePath . '/.mstv-versions/12/abcdef.pdf', "%PDF-1.4\nv1");
+        mkdir($this->storagePath . '/.mstv-trash', 0777, true);
+        file_put_contents($this->storagePath . '/.mstv-trash/staged.pdf', "%PDF-1.4\nstaged");
+
+        $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();
+        $folderRepo->method('find_all')->willReturn([]);
+
+        $createdFolders = [];
+        $folderRepo->method('create')->willReturnCallback(static function (array $data) use (&$createdFolders): int {
+            $createdFolders[] = (string) $data['relative_path'];
+
+            return count($createdFolders);
+        });
+
+        $createdFiles = [];
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find_all')->willReturn([]);
+        $filesRepo->method('create')->willReturnCallback(static function (array $data) use (&$createdFiles): int {
+            $createdFiles[] = (string) $data['relative_path'];
+
+            return count($createdFiles);
+        });
+
+        $result = (new MSTV_Storage(new MSTV_Settings()))->reindex_storage_records($folderRepo, $filesRepo, 7);
+
+        self::assertTrue($result['success']);
+        self::assertSame(['nested'], $createdFolders, 'Only real folders may be imported; internal storage directories must stay out.');
+        self::assertNotContains('.mstv-versions', $createdFolders);
+        self::assertNotContains('.mstv-versions/12', $createdFolders);
+        self::assertSame(
+            ['contract.pdf', 'nested/brief.txt'],
+            array_values(array_intersect($createdFiles, ['contract.pdf', 'nested/brief.txt']))
+        );
+        self::assertNotContains('.mstv-versions/12/abcdef.pdf', $createdFiles);
+        self::assertNotContains('.mstv-trash/staged.pdf', $createdFiles);
+    }
+
     public function test_reindex_reports_metadata_insert_failure(): void
     {
         $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();

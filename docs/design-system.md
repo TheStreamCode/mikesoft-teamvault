@@ -134,12 +134,14 @@ The File Manager fills the viewport below the WordPress admin bar. All other scr
 Markup: `admin/views/partials/page-header.php`.
 
 - Four accent dots, 7px, in the order marigold, coral, sky, midnight.
-- Page title: 40px sans with the last translated word wrapped in `.tv-title-mark`.
+- Page title: 40px sans with one word wrapped in `.tv-title-mark`.
+- The mark is chosen per view: pass `$mstv_page_mark` with a word contained in the translated title. Without it, the longest word that is not the brand is marked, so Italian "Impostazioni TeamVault" marks "Impostazioni" rather than the brand. A single-word title marks the whole title.
 - The highlight pill is flat (`--pdm-marigold`, `--pdm-peach`, `--pdm-sky-tint`, or `--pdm-coral` depending on the page accent).
 - One-line serif introduction, maximum 68 characters per line.
-- Optional single primary action. Do not place a secondary button in the header; put it in the work surface.
+- Actions use `$mstv_page_actions`: `id`, `label`, `style` (`primary`, `secondary`, `danger`), optional `icon`, `href` for links, `type` and `attrs` for form-backed buttons. At most one primary action is rendered; extra primary entries degrade to secondary.
+- A destructive action that must post a form lives in the page body as a hidden form and is triggered with `type => 'submit'` plus `attrs => 'form="<form-id>"'`.
 
-The title is translated as a whole and split in PHP, so no new translation strings are introduced and translators keep word order.
+The title is translated as a whole and split in PHP, so no new translation strings are introduced and translators keep word order. The mark word is a substring of the translated title, never a separate string.
 
 ### Cards and panels
 
@@ -301,8 +303,10 @@ Do not:
 
 - Main stylesheet: `assets/css/admin.css`.
 - Shared header: `admin/views/partials/page-header.php`.
+- Every `tv-*` selector is scoped to `body.pdm-admin-page`, so the stylesheet cannot leak into other admin screens or themes even if WordPress loads it elsewhere.
 - Icon helpers: `includes/class-mstv-icons.php` and `assets/js/admin-app-icons.js` (Lucide subset, ISC; license in `assets/icons/LICENSE`).
 - Compatibility class prefix: `pdm-`. Do not rename existing classes, IDs, hooks, options, routes, or schema.
 - JavaScript markup from `assets/js/admin-app-core.js` and `assets/js/admin-app-governance.js` is styled through its existing `.pdm-*` and `.mstv-*` classes. New visual work should prefer CSS over JavaScript markup changes.
 - When adding a new screen, reuse `.tv-page-header`, `.tv-card`, `.pdm-btn`, `.pdm-input`, `.pdm-table`, and the functional tint tokens before introducing new components.
+- Settings sections and the settings side nav share one `data-accent` value per section (`marigold`, `coral`, `sky`, `mocha`, `blue`, `saffron`, `vermillion`, `graphite`, `danger`). Add the attribute to both the nav entry in `$mstv_settings_nav` and the matching `<section>`, otherwise the two dots drift apart; `PDMAdminLayoutTest` enforces the pairing.
 - Run PHP lint, the PHPUnit suite, and the JavaScript checks after any change that touches a view or the stylesheet.

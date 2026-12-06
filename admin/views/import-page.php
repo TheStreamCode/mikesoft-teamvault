@@ -12,7 +12,8 @@ defined('ABSPATH') || exit;
 
 $mstv_page_title = __('Import', 'mikesoft-teamvault');
 $mstv_page_description = __('Restore a TeamVault ZIP export or copy attachments from the Media Library.', 'mikesoft-teamvault');
-$mstv_page_actions = '';
+$mstv_page_actions = [];
+$mstv_page_accent = 'marigold';
 $mstv_page_notice = $mstv_import_notice;
 
 $mstv_render_folder_options = static function (array $nodes, int $depth) use (&$mstv_render_folder_options): void {
@@ -95,11 +96,7 @@ $mstv_render_folder_options = static function (array $nodes, int $depth) use (&$
 
         <?php if (empty($mstv_media_items)) : ?>
             <div class="pdm-empty-state">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                </svg>
+                <?php echo wp_kses(MSTV_Icons::svg('file-image', ['size' => 56, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
                 <h3><?php esc_html_e('No attachments found.', 'mikesoft-teamvault'); ?></h3>
                 <p><?php esc_html_e('Search the Media Library or upload files there first.', 'mikesoft-teamvault'); ?></p>
             </div>

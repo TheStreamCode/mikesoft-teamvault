@@ -1357,9 +1357,11 @@ class MSTV_REST_Controller
                 // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The file is logically deleted but private-storage cleanup needs attention.
                 error_log('TeamVault: unable to finalize a staged file deletion.');
             }
-        }
 
-        $this->logger->log_delete('file', $id, $files->display_name);
+            // A trashed file keeps its own `trash` entry above; only a permanent
+            // deletion adds the legacy `delete` entry.
+            $this->logger->log_delete('file', $id, $files->display_name);
+        }
 
         if ($this->shareLinks !== null) {
             $this->shareLinks->revoke_for_file($id);

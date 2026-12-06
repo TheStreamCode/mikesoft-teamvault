@@ -1298,23 +1298,13 @@
                         ${mstvConfig.i18n.download}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-share-btn" ${isAvailable ? '' : 'disabled'}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="18" cy="5" r="3"/>
-                            <circle cx="6" cy="12" r="3"/>
-                            <circle cx="18" cy="19" r="3"/>
-                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                        </svg>
+                        ${PDMIcons.svg('share-2', 16, '', 2)}
                         ${mstvConfig.i18n.share}
                     </button>
                     ` : ''}
                     ${this.can('manage') ? `
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-versions-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 3v5h5"/>
-                            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
-                            <polyline points="12 7 12 12 15 15"/>
-                        </svg>
+                        ${PDMIcons.svg('history', 16, '', 2)}
                         ${mstvConfig.i18n.versionHistory}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-btn">

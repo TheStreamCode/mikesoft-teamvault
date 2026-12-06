@@ -12,9 +12,60 @@ if (!function_exists('mstv_get_action_label')) {
             'rename' => __('Rename', 'mikesoft-teamvault'),
             'move' => __('Move', 'mikesoft-teamvault'),
             'create' => __('Create', 'mikesoft-teamvault'),
+            'preview' => __('Preview', 'mikesoft-teamvault'),
+            'export' => __('Export', 'mikesoft-teamvault'),
+            'trash' => __('Trash', 'mikesoft-teamvault'),
+            'restore' => __('Restore', 'mikesoft-teamvault'),
+            'purge' => __('Delete permanently', 'mikesoft-teamvault'),
+            'import' => __('Import', 'mikesoft-teamvault'),
+            'share_created' => __('Share link created', 'mikesoft-teamvault'),
+            'share_revoked' => __('Share link revoked', 'mikesoft-teamvault'),
+            'share_access' => __('Share link used', 'mikesoft-teamvault'),
+            'version_created' => __('Version created', 'mikesoft-teamvault'),
+            'version_restored' => __('Version restored', 'mikesoft-teamvault'),
         ];
 
         return $labels[$action] ?? str_replace('_', ' ', $action);
+    }
+}
+
+if (!function_exists('mstv_format_log_context')) {
+    /**
+     * Render a log context row as readable "key: value" pairs instead of raw JSON.
+     *
+     * @param array<string,mixed> $context
+     */
+    function mstv_format_log_context(array $context): string
+    {
+        $labels = [
+            'filename' => __('File', 'mikesoft-teamvault'),
+            'display_name' => __('File', 'mikesoft-teamvault'),
+            'name' => __('Name', 'mikesoft-teamvault'),
+            'folder' => __('Folder', 'mikesoft-teamvault'),
+            'from_folder' => __('From folder', 'mikesoft-teamvault'),
+            'to_folder' => __('To folder', 'mikesoft-teamvault'),
+            'files' => __('Files', 'mikesoft-teamvault'),
+            'count' => __('Count', 'mikesoft-teamvault'),
+            'share_id' => __('Share link', 'mikesoft-teamvault'),
+            'version_id' => __('Version', 'mikesoft-teamvault'),
+        ];
+
+        $parts = [];
+
+        foreach ($context as $key => $value) {
+            if (is_array($value)) {
+                $value = implode(', ', array_map('strval', array_filter($value, 'is_scalar')));
+            }
+
+            if (!is_scalar($value) || (string) $value === '') {
+                continue;
+            }
+
+            $label = $labels[(string) $key] ?? ucfirst(str_replace('_', ' ', (string) $key));
+            $parts[] = $label . ': ' . (string) $value;
+        }
+
+        return $parts === [] ? '-' : implode(' · ', $parts);
     }
 }
 
@@ -52,13 +103,15 @@ if (!function_exists('mstv_get_log_target_label')) {
     <div class="pdm-logs-toolbar">
         <div class="pdm-pagination-summary">
             <?php if ($mstv_pagination['total_items'] > 0) : ?>
-                <?php echo esc_html(sprintf(
-                                        /* translators: 1: first entry shown, 2: last entry shown, 3: total entries. */
-                                        __('Showing %1$d-%2$d of %3$d entries', 'mikesoft-teamvault'),
-                                        (int) $mstv_pagination['from_item'],
-                                        (int) $mstv_pagination['to_item'],
-                                        (int) $mstv_pagination['total_items']
-                                    )); ?>
+                <?php
+                echo esc_html(sprintf(
+                    /* translators: 1: first entry shown, 2: last entry shown, 3: total entries. */
+                    __('Showing %1$d-%2$d of %3$d entries', 'mikesoft-teamvault'),
+                    (int) $mstv_pagination['from_item'],
+                    (int) $mstv_pagination['to_item'],
+                    (int) $mstv_pagination['total_items']
+                ));
+                ?>
             <?php else : ?>
                 <?php echo esc_html(__('No entries', 'mikesoft-teamvault')); ?>
             <?php endif; ?>
@@ -121,7 +174,7 @@ if (!function_exists('mstv_get_log_target_label')) {
                                 </td>
                                 <td>
                                     <?php if (!empty($mstv_context)) : ?>
-                                        <span class="pdm-log-context"><?php echo esc_html(wp_json_encode($mstv_context, JSON_UNESCAPED_UNICODE)); ?></span>
+                                        <span class="pdm-log-context"><?php echo esc_html(mstv_format_log_context($mstv_context)); ?></span>
                                     <?php else : ?>
                                         <span class="pdm-log-context">-</span>
                                     <?php endif; ?>
