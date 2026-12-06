@@ -232,8 +232,15 @@ final class MSTV_Bootstrap
     {
         $maintenance = $this->service('maintenance');
 
-        if ($maintenance instanceof MSTV_Maintenance) {
-            $maintenance->purge_expired_trash();
+        if (!$maintenance instanceof MSTV_Maintenance) {
+            return;
+        }
+
+        $purged = $maintenance->purge_expired_trash();
+
+        if ($purged > 0) {
+            $logger = new MSTV_Logger(new MSTV_Repository_Logs(), new MSTV_Settings());
+            $logger->log('purge', 'file', null, ['count' => $purged]);
         }
     }
 

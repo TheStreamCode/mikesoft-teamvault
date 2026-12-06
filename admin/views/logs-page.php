@@ -209,12 +209,14 @@ if (!function_exists('mstv_get_log_target_label')) {
                         <?php endif; ?>
 
                         <span class="pdm-pagination-status">
-                            <?php echo esc_html(sprintf(
-                                                        /* translators: 1: current page number, 2: total number of pages. */
-                                                        __('Page %1$d of %2$d', 'mikesoft-teamvault'),
-                                                        (int) $mstv_pagination['page'],
-                                                        (int) $mstv_pagination['total_pages']
-                                                    )); ?>
+                            <?php
+                            echo esc_html(sprintf(
+                                /* translators: 1: current page number, 2: total number of pages. */
+                                __('Page %1$d of %2$d', 'mikesoft-teamvault'),
+                                (int) $mstv_pagination['page'],
+                                (int) $mstv_pagination['total_pages']
+                            ));
+                            ?>
                         </span>
 
                         <?php if ($mstv_pagination['has_next']) : ?>

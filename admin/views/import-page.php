@@ -157,7 +157,7 @@ $mstv_render_folder_options = static function (array $nodes, int $depth) use (&$
                     <span class="pdm-field-desc">
                         <?php
                         echo esc_html(sprintf(
-                            /* translators: 1: current page, 2: total pages. */
+                            /* translators: 1: current page number, 2: total number of pages. */
                             __('Page %1$d of %2$d', 'mikesoft-teamvault'),
                             $mstv_media_page,
                             $mstv_media_pages

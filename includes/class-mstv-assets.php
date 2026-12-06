@@ -280,6 +280,7 @@ class MSTV_Assets
                 'permDefaultOpenWarning' => __('Heads up: some folders have rules but the Home (root) folder has none. Any folder without a rule in its parent chain stays accessible to every vault user. Add a rule on Home to restrict the default access.', 'mikesoft-teamvault'),
                 // Governance: groups.
                 'groupsEmpty' => __('No groups yet. Create one to organize document access.', 'mikesoft-teamvault'),
+                'groupsMember' => __('member', 'mikesoft-teamvault'),
                 'groupsMembers' => __('members', 'mikesoft-teamvault'),
                 'groupsMembersLabel' => __('Members', 'mikesoft-teamvault'),
                 'groupsName' => __('Group name', 'mikesoft-teamvault'),

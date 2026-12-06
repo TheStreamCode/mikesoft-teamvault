@@ -38,6 +38,9 @@ function mstv_uninstall_site(array $storage_path_usage = []) {
         $prefix . 'mstv_groups',
         $prefix . 'mstv_group_members',
         $prefix . 'mstv_folder_permissions',
+        $prefix . 'mstv_trash',
+        $prefix . 'mstv_share_links',
+        $prefix . 'mstv_file_versions',
     ];
 
     foreach ($tables as $table) {
@@ -66,6 +69,12 @@ function mstv_uninstall_site(array $storage_path_usage = []) {
     delete_option('mstv_notify_recipients');
     delete_option('mstv_notify_folder_aware');
     delete_option('mstv_folder_notifications');
+    delete_option('mstv_trash_enabled');
+    delete_option('mstv_trash_retention_days');
+    delete_option('mstv_share_links_enabled');
+    delete_option('mstv_versioning_enabled');
+    delete_option('mstv_versioning_retention');
+    delete_option('mstv_schema_migrations');
     delete_option('mstv_white_label_enabled');
     delete_option('mstv_brand_name');
     delete_option('mstv_brand_logo_url');
@@ -74,12 +83,14 @@ function mstv_uninstall_site(array $storage_path_usage = []) {
     // Remove plugin transients (storage-usage cache + auto-reindex markers) and their timeouts.
     $transient_like = $wpdb->esc_like('_transient_mstv_') . '%';
     $transient_timeout_like = $wpdb->esc_like('_transient_timeout_mstv_') . '%';
+    $reindex_claim_like = $wpdb->esc_like('mstv_auto_reindex_claim_') . '%';
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Expected cleanup during uninstall.
     $wpdb->query(
         $wpdb->prepare(
-            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
             $transient_like,
-            $transient_timeout_like
+            $transient_timeout_like,
+            $reindex_claim_like
         )
     );
 

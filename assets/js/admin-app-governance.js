@@ -262,7 +262,7 @@
                     <div class="mstv-group-card-main">
                         <div class="mstv-group-name">${this.escapeHtml(g.name)}</div>
                         ${g.description ? `<div class="mstv-group-desc">${this.escapeHtml(g.description)}</div>` : ''}
-                        <div class="mstv-group-meta">${g.member_count} ${i18n.groupsMembers}</div>
+                        <div class="mstv-group-meta">${g.member_count} ${g.member_count === 1 ? i18n.groupsMember : i18n.groupsMembers}</div>
                     </div>
                     <div class="mstv-group-card-actions">
                         <button type="button" class="pdm-btn pdm-btn-secondary mstv-group-edit" data-id="${g.id}">${i18n.rename}</button>
