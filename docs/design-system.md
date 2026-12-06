@@ -122,7 +122,6 @@ Rules:
 | `--pdm-details-width` | 340px | Details panel |
 | `--pdm-admin-bar-offset` | 32px / 46px | WordPress admin bar offset |
 | `--pdm-page-max` | 1200px | Content width for every non File Manager screen, left aligned |
-| `--pdm-content-max` | 760px | Long-form readable width |
 
 The File Manager fills the viewport below the WordPress admin bar. All other screens sit on the warm canvas, cancel the WordPress content padding at the left edge and share the same `--pdm-page-max` block aligned to that edge; never center a page block or give one screen its own max width. Settings keeps its controls at 720px inside the wider cards.
 

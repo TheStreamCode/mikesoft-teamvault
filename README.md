@@ -49,15 +49,16 @@ Manual alternative: download the release package from [WordPress.org](https://wo
 - Media Library import that copies attachments without touching the originals.
 - Opt-in share links for single files with expiry, optional password, download limits, and revocation.
 - Optional local file versioning with configurable retention.
+- WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
 - English, Italian, French, Spanish, and German admin interfaces.
 
 All governance capabilities are included in the free plugin.
 
 ### Screenshots
 
-| Per-folder permissions | Search across the vault | Storage quotas |
+| Per-folder permissions | Shared links | Storage quotas |
 | :---: | :---: | :---: |
-| [![Per-folder access control](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Search with file-type badges](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Per-user and per-group quotas](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
+| [![Per-folder access control](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Per-file share links with revocation](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Per-user and per-group quotas](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
 | **Groups** | **Activity log** | **Settings** |
 | [![User groups](.wordpress-org/assets/screenshot-5.jpg)](.wordpress-org/assets/screenshot-5.jpg) | [![Audit trail](.wordpress-org/assets/screenshot-6.jpg)](.wordpress-org/assets/screenshot-6.jpg) | [![Plugin settings](.wordpress-org/assets/screenshot-7.jpg)](.wordpress-org/assets/screenshot-7.jpg) |
 
@@ -135,11 +136,15 @@ composer ci
 Additional checks:
 
 ```bash
+node --check assets/js/admin-app-helpers.js
+node --check assets/js/admin-app-icons.js
 node --check assets/js/admin-app-core.js
 node --check assets/js/admin-app-governance.js
 node --check assets/js/admin-app.js
 node --check assets/js/admin-notice-dismiss.js
+node --check tools/parse-plugin-check-output.mjs
 node --test tests/plugin-check-output.test.mjs
+node --test tests/pdm-helpers.test.mjs
 ```
 
 Runtime PHP, CSS, and JavaScript are committed as source. `git archive --format=zip --prefix=mikesoft-teamvault/ --output=mikesoft-teamvault.zip HEAD` builds a package from a committed revision using the `.gitattributes` export excludes.

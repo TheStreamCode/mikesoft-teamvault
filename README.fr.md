@@ -36,9 +36,9 @@ Solution manuelle : téléchargez le paquet de version depuis [WordPress.org](ht
 
 ## Captures d'écran
 
-| Autorisations par dossier | Recherche dans le coffre | Quotas de stockage |
+| Autorisations par dossier | Liens de partage | Quotas de stockage |
 | :---: | :---: | :---: |
-| [![Contrôle d'accès par dossier](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Recherche avec badges de type de fichier](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Quotas par utilisateur et par groupe](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
+| [![Contrôle d'accès par dossier](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Liens de partage par fichier avec révocation](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Quotas par utilisateur et par groupe](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
 | **Groupes** | **Journal d'activité** | **Réglages** |
 | [![Groupes d'utilisateurs](.wordpress-org/assets/screenshot-5.jpg)](.wordpress-org/assets/screenshot-5.jpg) | [![Piste d'audit](.wordpress-org/assets/screenshot-6.jpg)](.wordpress-org/assets/screenshot-6.jpg) | [![Réglages de l'extension](.wordpress-org/assets/screenshot-7.jpg)](.wordpress-org/assets/screenshot-7.jpg) |
 
@@ -51,6 +51,13 @@ Solution manuelle : téléchargez le paquet de version depuis [WordPress.org](ht
 - Quotas de stockage par utilisateur et par groupe, appliqués avant le téléversement.
 - Rapports d'accès, journal d'activité, export CSV et notifications par e-mail tenant compte du dossier pour les téléversements, téléchargements, suppressions et accès refusés.
 - Export ZIP, nettoyage des orphelins et outils de maintenance pour la réindexation du stockage.
+- Corbeille avec rétention configurable, restauration et suppression définitive.
+- Déplacement, suppression et export ZIP groupés pour les fichiers sélectionnés.
+- Restauration d'un export ZIP avec manifeste intégré, validation des chemins et vérification des sommes de contrôle.
+- Import depuis la médiathèque qui copie les pièces jointes sans modifier les originaux.
+- Liens de partage optionnels pour un fichier, avec expiration, mot de passe facultatif, limite de téléchargements et révocation.
+- Versionnement local optionnel des fichiers avec rétention configurable.
+- Commandes WP-CLI pour la réindexation, le nettoyage, la corbeille, l'export, l'import et le rapport des quotas.
 - Interfaces d'administration en anglais, italien, français, espagnol et allemand.
 
 Toutes les fonctionnalités de gouvernance sont incluses dans l'extension gratuite.
@@ -129,11 +136,15 @@ composer ci
 Contrôles supplémentaires :
 
 ```bash
+node --check assets/js/admin-app-helpers.js
+node --check assets/js/admin-app-icons.js
 node --check assets/js/admin-app-core.js
 node --check assets/js/admin-app-governance.js
 node --check assets/js/admin-app.js
 node --check assets/js/admin-notice-dismiss.js
+node --check tools/parse-plugin-check-output.mjs
 node --test tests/plugin-check-output.test.mjs
+node --test tests/pdm-helpers.test.mjs
 ```
 
 Aucune étape de compilation d'assets n'existe : le PHP, le CSS et le JavaScript d'exécution sont versionnés comme sources. `git archive --format=zip --prefix=mikesoft-teamvault/ --output=mikesoft-teamvault.zip HEAD` produit un paquet à partir d'une révision commitée en utilisant les exclusions d'export de `.gitattributes`.
@@ -164,4 +175,3 @@ GPL-2.0-or-later - voir [`LICENSE`](LICENSE).
 ---
 
 Maintained by [Michael Gasperini (Mikesoft)](https://mikesoft.it). Si ce projet vous est utile, envisagez de [soutenir sa maintenance](https://github.com/sponsors/TheStreamCode).
-

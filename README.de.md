@@ -36,9 +36,9 @@ Manuelle Alternative: Lade das Versionspaket von [WordPress.org](https://wordpre
 
 ## Screenshots
 
-| Ordnerberechtigungen | Suche im Vault | Speicherkontingente |
+| Ordnerberechtigungen | Freigabelinks | Speicherkontingente |
 | :---: | :---: | :---: |
-| [![Ordnerbezogene Zugriffskontrolle](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Suche mit Dateityp-Badges](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Kontingente pro Benutzer und Gruppe](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
+| [![Ordnerbezogene Zugriffskontrolle](.wordpress-org/assets/screenshot-2.jpg)](.wordpress-org/assets/screenshot-2.jpg) | [![Freigabelinks pro Datei mit Widerruf](.wordpress-org/assets/screenshot-3.jpg)](.wordpress-org/assets/screenshot-3.jpg) | [![Kontingente pro Benutzer und Gruppe](.wordpress-org/assets/screenshot-4.jpg)](.wordpress-org/assets/screenshot-4.jpg) |
 | **Gruppen** | **Aktivitätsprotokoll** | **Einstellungen** |
 | [![Benutzergruppen](.wordpress-org/assets/screenshot-5.jpg)](.wordpress-org/assets/screenshot-5.jpg) | [![Audit-Protokoll](.wordpress-org/assets/screenshot-6.jpg)](.wordpress-org/assets/screenshot-6.jpg) | [![Plugin-Einstellungen](.wordpress-org/assets/screenshot-7.jpg)](.wordpress-org/assets/screenshot-7.jpg) |
 
@@ -51,6 +51,13 @@ Manuelle Alternative: Lade das Versionspaket von [WordPress.org](https://wordpre
 - Speicherkontingente pro Benutzer und pro Gruppe, die vor dem Upload durchgesetzt werden.
 - Zugriffsberichte, Aktivitätsprotokollierung, CSV-Export und ordnerbewusste E-Mail-Benachrichtigungen für Uploads, Downloads, Löschungen und verweigerten Zugriff.
 - ZIP-Export, Bereinigung verwaister Dateien und Wartungswerkzeuge zur Neuindexierung des Speichers.
+- Papierkorb mit konfigurierbarer Aufbewahrung, Wiederherstellung und endgültigem Löschen.
+- Gebündeltes Verschieben, Löschen und ZIP-Export für ausgewählte Dateien.
+- Wiederherstellung von ZIP-Exporten mit integriertem Manifest, Pfadprüfung und Prüfsummenvergleich.
+- Import aus der Mediathek, der Anhänge kopiert, ohne die Originale zu verändern.
+- Optionale Freigabelinks für einzelne Dateien mit Ablaufdatum, optionalem Passwort, Downloadlimit und Widerruf.
+- Optionales lokales Versionieren von Dateien mit konfigurierbarer Aufbewahrung.
+- WP-CLI-Befehle für Reindex, Bereinigung, Papierkorb, Export, Import und Kontingentbericht.
 - Admin-Oberflächen in Englisch, Italienisch, Französisch, Spanisch und Deutsch.
 
 Alle Governance-Funktionen sind im kostenlosen Plugin enthalten.
@@ -129,11 +136,15 @@ composer ci
 Zusätzliche Prüfungen:
 
 ```bash
+node --check assets/js/admin-app-helpers.js
+node --check assets/js/admin-app-icons.js
 node --check assets/js/admin-app-core.js
 node --check assets/js/admin-app-governance.js
 node --check assets/js/admin-app.js
 node --check assets/js/admin-notice-dismiss.js
+node --check tools/parse-plugin-check-output.mjs
 node --test tests/plugin-check-output.test.mjs
+node --test tests/pdm-helpers.test.mjs
 ```
 
 Es gibt keinen Asset-Kompilierungsschritt: Laufzeit-PHP, CSS und JavaScript werden als Quellcode versioniert. `git archive --format=zip --prefix=mikesoft-teamvault/ --output=mikesoft-teamvault.zip HEAD` erzeugt ein Paket aus einer committeten Revision unter Verwendung der Export-Ausschlüsse aus `.gitattributes`.
@@ -164,4 +175,3 @@ GPL-2.0-or-later - siehe [`LICENSE`](LICENSE).
 ---
 
 Maintained by [Michael Gasperini (Mikesoft)](https://mikesoft.it). Wenn dieses Projekt für dich nützlich ist, erwäge, [seine Wartung zu unterstützen](https://github.com/sponsors/TheStreamCode).
-
