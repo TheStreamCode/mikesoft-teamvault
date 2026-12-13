@@ -160,7 +160,7 @@ Hinweise für Maintainer und Entwickler:
 ## Support
 
 - Endbenutzer-Support: [WordPress.org-Support-Forum](https://wordpress.org/support/plugin/mikesoft-teamvault/)
-- E-Mail: [teamvault@mikesoft.it](mailto:teamvault@mikesoft.it)
+- E-Mail: [support@mikesoft.it](mailto:support@mikesoft.it)
 - Website: [mikesoft.it](https://mikesoft.it)
 - Sicherheitsmeldungen: siehe [`SECURITY.md`](SECURITY.md), niemals ein öffentliches Issue.
 

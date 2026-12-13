@@ -164,7 +164,7 @@ By default, TeamVault keeps its data for safety. You can enable full data remova
 
 For end-user support, use the WordPress.org support forum for Mikesoft TeamVault.
 
-For direct contact, email teamvault@mikesoft.it.
+For direct contact, email support@mikesoft.it.
 
 If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/mikesoft) or [sponsor its maintenance on GitHub](https://github.com/sponsors/TheStreamCode). Both are optional: the plugin stays free and every governance feature is included.
 

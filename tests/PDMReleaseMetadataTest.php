@@ -9,7 +9,7 @@ final class PDMReleaseMetadataTest extends TestCase
     private const RELEASE_VERSION = '3.6.1';
     private const RELEASE_DATE = '2026-12-06';
     private const TESTED_UP_TO = '7.2';
-    private const CONTACT_EMAIL = 'teamvault@mikesoft.it';
+    private const CONTACT_EMAIL = 'support@mikesoft.it';
     private const PLUGIN_AUTHOR = 'Mikesoft';
 
     public function test_release_metadata_matches_wordpress_7_release(): void
@@ -53,7 +53,7 @@ final class PDMReleaseMetadataTest extends TestCase
         }
     }
 
-    public function test_public_contact_metadata_uses_teamvault_mailbox(): void
+    public function test_public_contact_metadata_uses_support_mailbox(): void
     {
         $readme = (string) file_get_contents(__DIR__ . '/../readme.txt');
         $githubReadme = (string) file_get_contents(__DIR__ . '/../README.md');
