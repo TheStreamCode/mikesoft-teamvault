@@ -46,7 +46,7 @@ individual is officially representing the project in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the maintainers at `teamvault@mikesoft.it`. All complaints will be
+reported to the maintainers at `support@mikesoft.it`. All complaints will be
 reviewed and investigated promptly and fairly.
 
 All maintainers are obligated to respect the privacy and security of the

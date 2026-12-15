@@ -13,7 +13,7 @@ Do not disclose security issues in public support forums or public issue tracker
 Report vulnerabilities privately to:
 
 - [GitHub Private Vulnerability Reporting](https://github.com/TheStreamCode/mikesoft-teamvault/security/advisories/new) (preferred)
-- `teamvault@mikesoft.it`
+- `support@mikesoft.it`
 
 Include the following details when possible:
 

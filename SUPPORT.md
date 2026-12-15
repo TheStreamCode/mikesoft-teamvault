@@ -24,4 +24,4 @@ Best effort, usually within a week. Reports without a version and a reproduction
 
 ## Maintainer
 
-Michael Gasperini (Mikesoft) - [teamvault@mikesoft.it](mailto:teamvault@mikesoft.it) - [mikesoft.it](https://mikesoft.it)
+Michael Gasperini (Mikesoft) - [support@mikesoft.it](mailto:support@mikesoft.it) - [mikesoft.it](https://mikesoft.it)
