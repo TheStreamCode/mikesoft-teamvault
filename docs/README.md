@@ -16,8 +16,7 @@ This directory contains repository documentation that is not shipped inside the 
 
 - `maintainer/local-development.md` describes the local environment, the validation commands and the WordPress Studio setup.
 - `maintainer/release.md` is the release checklist for the WordPress.org and GitHub publications.
-- `maintainer/security-review.md` records the dated security assessment, the resolved findings and the residual risks.
-- `maintainer/ui-qa.md` holds the admin UI QA matrix (pages, viewports, states) used before a release.
+- `maintainer/security-review.md` holds the dated public security summary and residual risks.
 
 ## Related repository documents
 
