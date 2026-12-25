@@ -37,20 +37,13 @@ Manual alternative: download the release package from [WordPress.org](https://wo
 ## Features
 
 - Private storage outside the normal Media Library workflow.
-- Capability, optional whitelist, user, group, and per-folder access controls, with inheritance and explicit child overrides.
+- Capability, optional whitelist, user, group, and per-folder access controls with inheritance and explicit child overrides.
 - Folder operations (create, rename, move, delete) and validated drag-and-drop uploads with inline previews, including PDFs.
-- Preview-only access that blocks downloads and ZIP exports.
-- Per-user and per-group storage quotas, enforced before upload.
+- Preview-only access that blocks downloads and ZIP exports, plus per-user and per-group storage quotas enforced before upload.
 - Access reports, activity logging, CSV export, and folder-aware email notifications for upload, download, delete, and denied-access events.
-- ZIP export plus orphan cleanup and storage reindex maintenance tools.
-- Trash with configurable retention, restore, and permanent deletion.
-- Bulk move, delete, and ZIP download for selected files.
-- ZIP export restore with an embedded manifest, path validation, and checksum verification.
-- Media Library import that copies attachments without touching the originals.
+- ZIP export and restore with an embedded manifest, path validation, and checksum verification, plus bulk move, delete, and ZIP download, Media Library import, trash with retention, optional local file versioning, and cleanup and reindex tools.
 - Opt-in share links for single files with expiry, optional password, download limits, and revocation.
-- Optional local file versioning with configurable retention.
-- WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting.
-- English, Italian, French, Spanish, and German admin interfaces.
+- WP-CLI commands for reindex, cleanup, trash, export, import, and quota reporting, and English, Italian, French, Spanish, and German admin interfaces.
 
 All governance capabilities are included in the free plugin.
 
@@ -170,7 +163,7 @@ This repository is the public source mirror for the plugin. External pull reques
 
 ## License
 
-GPL-2.0-or-later - see [`LICENSE`](LICENSE).
+GPL-2.0-or-later - see [`LICENSE`](LICENSE) and [`TRADEMARKS.md`](TRADEMARKS.md).
 
 ---
 
