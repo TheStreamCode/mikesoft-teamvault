@@ -55,6 +55,40 @@
         },
 
         initSettingsPage() {
+            const navLinks = Array.from(document.querySelectorAll('.tv-settings-nav a[href^="#"]'));
+            const sections = navLinks
+                .map(link => document.getElementById(link.getAttribute('href').slice(1)))
+                .filter(Boolean);
+            const setActiveSection = (id) => {
+                navLinks.forEach(link => {
+                    const active = link.getAttribute('href') === `#${id}`;
+                    link.classList.toggle('active', active);
+                    if (active) {
+                        link.setAttribute('aria-current', 'true');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => setActiveSection(link.getAttribute('href').slice(1)));
+            });
+
+            if (sections.length) {
+                if ('IntersectionObserver' in window) {
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                setActiveSection(entry.target.id);
+                            }
+                        });
+                    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+                    sections.forEach(section => observer.observe(section));
+                }
+                setActiveSection(sections[0].id);
+            }
+
             const whitelistCheckbox = document.getElementById('mstv_use_user_whitelist');
             const whitelistField = document.querySelector('.pdm-user-whitelist-field');
             const userSearch = document.getElementById('pdm-user-search');
@@ -345,5 +379,36 @@
         if (document.getElementById('mstv-notifications-app')) {
             window.PDM.initNotificationsPage();
         }
+
+        document.querySelectorAll('form[data-mstv-confirm]').forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                if (form.dataset.mstvConfirmed === '1') {
+                    return;
+                }
+
+                event.preventDefault();
+                const message = form.dataset.mstvConfirm || '';
+                const confirmLabel = form.dataset.mstvConfirmLabel || mstvConfig.i18n.confirm;
+                let confirmed = false;
+
+                if (window.PDM && typeof window.PDM.confirmDialog === 'function') {
+                    window.PDM.cacheModalElements();
+                    confirmed = await window.PDM.confirmDialog(message, { danger: true, confirmLabel });
+                } else {
+                    confirmed = window.confirm(message);
+                }
+
+                if (confirmed) {
+                    form.dataset.mstvConfirmed = '1';
+                    HTMLFormElement.prototype.submit.call(form);
+                }
+            });
+        });
+
+        document.querySelectorAll('.pdm-logs-toolbar select').forEach((select) => {
+            select.addEventListener('change', () => {
+                select.form?.requestSubmit ? select.form.requestSubmit() : select.form?.submit();
+            });
+        });
     });
 })();

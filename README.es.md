@@ -46,6 +46,7 @@ Alternativa manual: descarga el paquete de la versión desde [WordPress.org](htt
 
 - Almacenamiento privado fuera del flujo habitual de la Biblioteca de medios.
 - Controles de acceso por capability, lista de permitidos opcional, usuarios, grupos y carpetas, con herencia y anulaciones explícitas en las subcarpetas.
+- Permisos de la carpeta Inicio (raíz) gestionados desde el Gestor de archivos, heredados por los elementos de la raíz y las carpetas sin reglas propias.
 - Operaciones sobre carpetas (creación, cambio de nombre, movimiento, eliminación) y subidas validadas mediante arrastrar y soltar con vistas previas integradas, incluidos los PDF.
 - Acceso de solo vista previa que bloquea descargas y exportaciones ZIP.
 - Cuotas de almacenamiento por usuario y por grupo, aplicadas antes de la subida.
@@ -93,7 +94,7 @@ Los archivos privados nunca se sirven mediante URL públicas de medios: las desc
 
 - El acceso al vault usa la capability `manage_private_documents`; las nuevas activaciones solo la conceden a los administradores.
 - La lista de permitidos opcional añade una segunda capa de autorización para los usuarios seleccionados.
-- Los permisos por carpeta limitan el acceso a los usuarios, grupos y acciones concedidos, con herencia desde las carpetas principales. Las carpetas sin reglas mantienen el comportamiento basado en la capability, y los administradores conservan siempre el acceso completo.
+- Los permisos por carpeta limitan el acceso a los usuarios, grupos y acciones concedidos, con herencia desde las carpetas principales. Las reglas en Inicio (raíz) se aplican a los elementos de la raíz y a las carpetas sin reglas propias con acceso solo por concesión. Las carpetas sin reglas mantienen el comportamiento basado en la capability, y los administradores conservan siempre el acceso completo.
 - Los ajustes, grupos, cuotas, notificaciones, informes, registros, gestión de la lista de permitidos, herramientas de mantenimiento y controles de datos al desinstalar requieren `manage_options`.
 - El almacenamiento predeterminado es `wp-content/uploads/private-documents/` y está protegido con archivos de denegación a nivel de servidor: el archivo `.htaccess` generado en Apache y LiteSpeed, el archivo `web.config` en IIS y una regla Nginx equivalente que deniega las solicitudes directas. Las subidas se rechazan cuando estos archivos no se pueden crear.
 - Recomendado: una ruta de almacenamiento personalizada fuera de la raíz web pública, especialmente en Nginx, que ignora `.htaccess`. El widget de almacenamiento muestra solo el uso de TeamVault.

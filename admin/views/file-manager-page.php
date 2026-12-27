@@ -12,14 +12,19 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
         <div class="pdm-sidebar" id="pdm-sidebar">
             <div class="pdm-sidebar-header">
                 <img class="pdm-sidebar-logo" src="<?php echo esc_url($mstv_logo_src); ?>" alt="TeamVault">
-                <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost" id="pdm-new-folder-btn" title="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>">
-                    <?php echo wp_kses(MSTV_Icons::svg('plus', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
-                </button>
+                <div class="pdm-sidebar-header-actions">
+                    <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-sidebar-close" id="pdm-sidebar-close" title="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
+                        <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
+                    </button>
+                    <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost" id="pdm-new-folder-btn" title="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('New folder', 'mikesoft-teamvault'); ?>">
+                        <?php echo wp_kses(MSTV_Icons::svg('plus', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
+                    </button>
+                </div>
             </div>
             <div class="pdm-sidebar-search">
-                <input type="search" class="pdm-input" id="pdm-search-input" placeholder="<?php echo esc_attr__('Search files...', 'mikesoft-teamvault'); ?>">
+                <input type="search" class="pdm-input" id="pdm-search-input" placeholder="<?php echo esc_attr__('Search files...', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Search files...', 'mikesoft-teamvault'); ?>">
             </div>
-            <div class="pdm-folder-tree" id="pdm-folder-tree">
+            <div class="pdm-folder-tree" id="pdm-folder-tree" role="tree" aria-label="<?php echo esc_attr__('Folders', 'mikesoft-teamvault'); ?>">
                 <div class="pdm-loading">
                     <div class="pdm-spinner"></div>
                     <span><?php esc_html_e('Loading...', 'mikesoft-teamvault'); ?></span>
@@ -29,10 +34,10 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                 <div class="pdm-storage-title"><?php esc_html_e('Storage', 'mikesoft-teamvault'); ?></div>
                 <div class="pdm-storage-bar">
                     <div class="pdm-storage-bar-fill pdm-storage-bar-fill--teamvault" id="pdm-storage-bar-teamvault" style="width: 0%;"></div>
-                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--other" id="pdm-storage-bar-other" style="width: 0%;"></div>
-                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--free" id="pdm-storage-bar-free" style="width: 0%;"></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--other" id="pdm-storage-bar-other" style="width: 0%;"<?php echo current_user_can('manage_options') ? '' : ' hidden'; ?>></div>
+                    <div class="pdm-storage-bar-fill pdm-storage-bar-fill--free" id="pdm-storage-bar-free" style="width: 0%;"<?php echo current_user_can('manage_options') ? '' : ' hidden'; ?>></div>
                 </div>
-                <div class="pdm-storage-legend" aria-hidden="true">
+                <div class="pdm-storage-legend" aria-hidden="true"<?php echo current_user_can('manage_options') ? '' : ' hidden'; ?>>
                     <div class="pdm-storage-legend-item">
                         <span class="pdm-storage-legend-swatch pdm-storage-legend-swatch--teamvault"></span>
                         <span><?php esc_html_e('TeamVault', 'mikesoft-teamvault'); ?></span>
@@ -52,24 +57,26 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                         <span class="pdm-storage-stat-value" id="pdm-storage-teamvault">--</span>
                         <span class="pdm-storage-stat-label"><?php esc_html_e('Used by TeamVault', 'mikesoft-teamvault'); ?></span>
                     </div>
-                    <div class="pdm-storage-stat">
+                    <div class="pdm-storage-stat"<?php echo current_user_can('manage_options') ? '' : ' hidden'; ?>>
                         <span class="pdm-storage-stat-value" id="pdm-storage-free">--</span>
                         <span class="pdm-storage-stat-label" id="pdm-storage-free-label"><?php esc_html_e('Available (volume)', 'mikesoft-teamvault'); ?></span>
                     </div>
-                    <div class="pdm-storage-stat">
+                    <div class="pdm-storage-stat"<?php echo current_user_can('manage_options') ? '' : ' hidden'; ?>>
                         <span class="pdm-storage-stat-value" id="pdm-storage-total">--</span>
                         <span class="pdm-storage-stat-label" id="pdm-storage-total-label"><?php esc_html_e('Capacity (volume)', 'mikesoft-teamvault'); ?></span>
                     </div>
                 </div>
+                <?php if (current_user_can('manage_options')) : ?>
                 <p class="pdm-storage-note" id="pdm-storage-note-volume"><?php esc_html_e('Capacity and available space refer to the whole server volume and may be larger than your hosting account quota.', 'mikesoft-teamvault'); ?></p>
                 <p class="pdm-storage-note" id="pdm-storage-note-account" hidden><?php esc_html_e('Account quota values; other usage includes WordPress, email, databases, and other account files.', 'mikesoft-teamvault'); ?></p>
+                <?php endif; ?>
             </div>
         </div>
 
         <div class="pdm-main">
             <div class="pdm-toolbar">
                 <div class="pdm-toolbar-left">
-                    <button type="button" class="pdm-btn pdm-btn-ghost pdm-sidebar-toggle" id="pdm-sidebar-toggle" aria-label="<?php echo esc_attr__('Folders', 'mikesoft-teamvault'); ?>">
+                    <button type="button" class="pdm-btn pdm-btn-ghost pdm-sidebar-toggle" id="pdm-sidebar-toggle" aria-label="<?php echo esc_attr__('Folders', 'mikesoft-teamvault'); ?>" aria-expanded="false" aria-controls="pdm-sidebar">
                         <?php echo wp_kses(MSTV_Icons::svg('menu', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
                     </button>
                     <nav class="pdm-breadcrumb" id="pdm-breadcrumb">
@@ -105,7 +112,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                         </div>
                     </div>
                     <div class="pdm-sort-dropdown">
-                        <select class="pdm-select" id="pdm-sort-select">
+                        <select class="pdm-select" id="pdm-sort-select" aria-label="<?php echo esc_attr__('Sort by', 'mikesoft-teamvault'); ?>">
                             <option value="display_name"><?php esc_html_e('Name', 'mikesoft-teamvault'); ?></option>
                             <option value="created_at"><?php esc_html_e('Date', 'mikesoft-teamvault'); ?></option>
                             <option value="file_size"><?php esc_html_e('Size', 'mikesoft-teamvault'); ?></option>
@@ -131,6 +138,10 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                             <?php echo wp_kses(MSTV_Icons::svg('list', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         </button>
                     </div>
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-is-hidden" id="pdm-home-permissions-btn" title="<?php echo esc_attr__('Permissions', 'mikesoft-teamvault'); ?>" aria-label="<?php echo esc_attr__('Permissions', 'mikesoft-teamvault'); ?>">
+                        <?php echo wp_kses(MSTV_Icons::svg('shield-check', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
+                        <span><?php esc_html_e('Permissions', 'mikesoft-teamvault'); ?></span>
+                    </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-export-btn">
                         <?php echo wp_kses(MSTV_Icons::svg('download', ['size' => 18]), MSTV_Icons::allowed_html()); ?>
                         <span><?php esc_html_e('Export', 'mikesoft-teamvault'); ?></span>
@@ -142,8 +153,16 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
                 </div>
             </div>
 
+            <div class="pdm-compact-location" id="pdm-compact-location" hidden>
+                <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-compact-back" id="pdm-compact-back" aria-label="<?php echo esc_attr__('Back', 'mikesoft-teamvault'); ?>" title="<?php echo esc_attr__('Back', 'mikesoft-teamvault'); ?>">
+                    <?php echo wp_kses(MSTV_Icons::svg('arrow-left', ['size' => 16]), MSTV_Icons::allowed_html()); ?>
+                </button>
+                <span class="pdm-compact-path" id="pdm-compact-path"></span>
+            </div>
+
             <div class="pdm-bulk-bar pdm-hidden" id="pdm-bulk-bar">
                 <span class="pdm-bulk-count" id="pdm-bulk-count" aria-live="polite"></span>
+                <button type="button" class="pdm-btn pdm-btn-ghost pdm-bulk-clear" id="pdm-bulk-clear"><?php esc_html_e('Clear selection', 'mikesoft-teamvault'); ?></button>
                 <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-download"><?php esc_html_e('Download', 'mikesoft-teamvault'); ?></button>
                 <button type="button" class="pdm-btn pdm-btn-secondary" id="pdm-bulk-move"><?php esc_html_e('Move', 'mikesoft-teamvault'); ?></button>
                 <button type="button" class="pdm-btn pdm-btn-danger" id="pdm-bulk-delete"><?php esc_html_e('Delete', 'mikesoft-teamvault'); ?></button>
@@ -157,7 +176,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
             </div>
         </div>
 
-        <div class="pdm-details" id="pdm-details" aria-live="polite">
+        <div class="pdm-details pdm-details--empty" id="pdm-details" aria-live="polite">
             <div class="pdm-details-empty">
                 <?php echo wp_kses(MSTV_Icons::svg('search', ['size' => 48, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
                 <p><?php esc_html_e('Select a file or folder to view details', 'mikesoft-teamvault'); ?></p>
@@ -165,13 +184,20 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
         </div>
     </div>
 
-    <div class="pdm-upload-overlay" id="pdm-upload-overlay">
+    <div class="pdm-upload-overlay" id="pdm-upload-overlay" role="dialog" aria-modal="true" aria-labelledby="pdm-upload-title" tabindex="-1">
         <div class="pdm-upload-dropzone">
+            <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-upload-overlay-close" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>" title="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
+                <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 20]), MSTV_Icons::allowed_html()); ?>
+            </button>
             <div class="pdm-upload-icon">
                 <?php echo wp_kses(MSTV_Icons::svg('upload-cloud', ['size' => 64, 'stroke' => 1.5]), MSTV_Icons::allowed_html()); ?>
             </div>
-            <p class="pdm-upload-text"><?php esc_html_e('Drag files here to upload them', 'mikesoft-teamvault'); ?></p>
+            <p class="pdm-upload-text" id="pdm-upload-title"><?php esc_html_e('Drag files here to upload them', 'mikesoft-teamvault'); ?></p>
             <p class="pdm-upload-subtext"><?php esc_html_e('or', 'mikesoft-teamvault'); ?></p>
+            <p class="pdm-upload-constraints">
+                <span id="pdm-upload-allowed-types"><?php echo esc_html(sprintf(/* translators: %s: comma-separated list of allowed file extensions. */ __('Allowed file types: %s', 'mikesoft-teamvault'), implode(', ', $mstv_allowed_extensions))); ?></span>
+                <span id="pdm-upload-limit" hidden></span>
+            </p>
             <button type="button" class="pdm-btn pdm-btn-primary"><?php esc_html_e('Browse files', 'mikesoft-teamvault'); ?></button>
             <input type="file" id="pdm-file-input" multiple accept="<?php echo esc_attr($mstv_accept_attribute); ?>">
         </div>
@@ -179,7 +205,7 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
 
     <div class="pdm-modal" id="pdm-modal" role="dialog" aria-modal="true" aria-labelledby="pdm-modal-title">
         <div class="pdm-modal-backdrop"></div>
-        <div class="pdm-modal-content">
+        <div class="pdm-modal-content" tabindex="-1">
             <div class="pdm-modal-header">
                 <h3 class="pdm-modal-title" id="pdm-modal-title"></h3>
                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-modal-close" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
@@ -193,12 +219,16 @@ $mstv_logo_src = MSTV_PLUGIN_URL . 'assets/logo-teamvault.svg';
 
     <div class="pdm-toast-container" id="pdm-toast-container"></div>
 
-    <div class="pdm-preview-modal" id="pdm-preview-modal" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr__('Preview', 'mikesoft-teamvault'); ?>">
+    <div class="pdm-preview-modal" id="pdm-preview-modal" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr__('Preview', 'mikesoft-teamvault'); ?>" tabindex="-1">
         <div class="pdm-preview-backdrop"></div>
         <div class="pdm-preview-content">
             <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-preview-close" aria-label="<?php echo esc_attr__('Close', 'mikesoft-teamvault'); ?>">
                 <?php echo wp_kses(MSTV_Icons::svg('x', ['size' => 24]), MSTV_Icons::allowed_html()); ?>
             </button>
+            <div class="pdm-preview-header">
+                <span class="pdm-preview-title" id="pdm-preview-title"></span>
+                <span class="pdm-preview-meta" id="pdm-preview-meta"></span>
+            </div>
             <div class="pdm-preview-container" id="pdm-preview-container"></div>
             <div class="pdm-preview-toolbar">
                 <button type="button" class="pdm-btn pdm-btn-secondary pdm-preview-download" id="pdm-preview-download">

@@ -55,7 +55,8 @@ $mstv_page_notice = $mstv_trash_notice;
             id="mstv-trash-empty-form"
             method="post"
             action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
-            onsubmit="<?php echo esc_attr("return confirm('" . esc_js(__('Are you sure you want to delete this item?', 'mikesoft-teamvault')) . "');"); ?>"
+            data-mstv-confirm="<?php echo esc_attr__('Permanently delete all items in the trash? This cannot be undone.', 'mikesoft-teamvault'); ?>"
+            data-mstv-confirm-label="<?php echo esc_attr__('Empty trash', 'mikesoft-teamvault'); ?>"
         >
             <input type="hidden" name="action" value="mstv_trash_empty">
             <?php wp_nonce_field('mstv_trash_action', 'mstv_trash_nonce'); ?>
@@ -122,7 +123,8 @@ $mstv_page_notice = $mstv_trash_notice;
                                     <form
                                         method="post"
                                         action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
-                                        onsubmit="<?php echo esc_attr("return confirm('" . esc_js(__('Are you sure you want to delete this item?', 'mikesoft-teamvault')) . "');"); ?>"
+                                        data-mstv-confirm="<?php echo esc_attr__('Permanently delete this item? This cannot be undone.', 'mikesoft-teamvault'); ?>"
+                                        data-mstv-confirm-label="<?php echo esc_attr__('Delete permanently', 'mikesoft-teamvault'); ?>"
                                     >
                                         <input type="hidden" name="action" value="mstv_trash_purge">
                                         <input type="hidden" name="trash_id" value="<?php echo esc_attr((string) $mstv_entry->id); ?>">

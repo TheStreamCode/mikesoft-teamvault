@@ -46,6 +46,7 @@ Alternativa manuale: scarica il pacchetto di rilascio da [WordPress.org](https:/
 
 - Archiviazione privata al di fuori del normale flusso della Libreria media.
 - Controlli di accesso basati su capability, whitelist opzionale, utenti, gruppi e cartelle, con ereditarietà e override espliciti sulle sottocartelle.
+- Permessi sulla cartella Home (radice) gestiti dal File Manager, ereditati dagli elementi di primo livello e dalle cartelle senza regole proprie.
 - Operazioni sulle cartelle (creazione, rinomina, spostamento, eliminazione) e caricamenti drag-and-drop validati con anteprime inline, inclusi i PDF.
 - Accesso in sola anteprima che blocca download ed esportazioni ZIP.
 - Quote di archiviazione per utente e per gruppo, applicate prima del caricamento.
@@ -93,7 +94,7 @@ I file privati non vengono mai serviti tramite URL pubblici dei media: download 
 
 - L'accesso al vault usa la capability `manage_private_documents`; le nuove attivazioni la assegnano solo agli Amministratori.
 - La modalità whitelist opzionale aggiunge un secondo livello di autorizzazione per gli utenti selezionati.
-- I permessi per cartella limitano l'accesso agli utenti, ai gruppi e alle azioni concessi, con ereditarietà dalle cartelle padre. Le cartelle senza regole mantengono il comportamento basato sulla capability e gli Amministratori conservano sempre l'accesso completo.
+- I permessi per cartella limitano l'accesso agli utenti, ai gruppi e alle azioni concessi, con ereditarietà dalle cartelle padre. Le regole su Home (radice) si applicano agli elementi di primo livello e alle cartelle senza regole proprie con accesso solo su concessione. Le cartelle senza regole mantengono il comportamento basato sulla capability e gli Amministratori conservano sempre l'accesso completo.
 - Impostazioni, gruppi, quote, notifiche, report, registri, gestione della whitelist, strumenti di manutenzione e controlli sui dati alla disinstallazione richiedono `manage_options`.
 - L'archiviazione predefinita è `wp-content/uploads/private-documents/` ed è protetta con file di deny a livello di server: il file `.htaccess` generato su Apache e LiteSpeed, il file `web.config` su IIS e una regola Nginx equivalente che nega le richieste dirette. I caricamenti vengono rifiutati quando questi file non possono essere creati.
 - Consigliato: un percorso di archiviazione personalizzato all'esterno della webroot pubblica, soprattutto su Nginx, che ignora `.htaccess`. Il widget di archiviazione mostra solo l'utilizzo di TeamVault.

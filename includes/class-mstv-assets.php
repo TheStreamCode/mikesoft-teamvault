@@ -122,6 +122,7 @@ class MSTV_Assets
             'exportFilesNonce' => wp_create_nonce('mstv_export_files'),
             'auditCsvNonce' => wp_create_nonce('mstv_audit_csv'),
             'browserPerPage' => 50,
+            'isAdmin' => current_user_can('manage_options'),
             'maxFileSize' => $this->get_effective_client_upload_limit(
                 (int) $this->settings->get_max_file_size(),
                 (string) ini_get('post_max_size'),
@@ -148,6 +149,14 @@ class MSTV_Assets
                 'dragDropHere' => __('Drag files here to upload them', 'mikesoft-teamvault'),
                 'or' => __('or', 'mikesoft-teamvault'),
                 'browseFiles' => __('Browse files', 'mikesoft-teamvault'),
+                'clearSelection' => __('Clear selection', 'mikesoft-teamvault'),
+                'back' => __('Back', 'mikesoft-teamvault'),
+                /* translators: %s: maximum upload size, for example "50 MB". */
+                'uploadMaxSize' => __('Maximum file size: %s', 'mikesoft-teamvault'),
+                /* translators: %s: comma-separated list of allowed file extensions. */
+                'uploadAllowedTypes' => __('Allowed file types: %s', 'mikesoft-teamvault'),
+                'confirmEmptyTrash' => __('Permanently delete all items in the trash? This cannot be undone.', 'mikesoft-teamvault'),
+                'confirmPurgeTrash' => __('Permanently delete this item? This cannot be undone.', 'mikesoft-teamvault'),
                 'emptyState' => __('This folder is empty', 'mikesoft-teamvault'),
                 'emptyStateDesc' => __('Upload files or create a new folder to get started', 'mikesoft-teamvault'),
                 'searchPlaceholder' => __('Search files...', 'mikesoft-teamvault'),
@@ -215,6 +224,7 @@ class MSTV_Assets
                 'expand' => __('Expand', 'mikesoft-teamvault'),
                 'collapse' => __('Collapse', 'mikesoft-teamvault'),
                 'selectItem' => __('Select a file or folder to view details', 'mikesoft-teamvault'),
+                'viewOnlyHint' => __('You have view-only access in this folder.', 'mikesoft-teamvault'),
                 'untitledFolder' => __('New folder', 'mikesoft-teamvault'),
                 'moveTo' => __('Move to...', 'mikesoft-teamvault'),
                 'selectDestination' => __('Select destination', 'mikesoft-teamvault'),
@@ -278,6 +288,8 @@ class MSTV_Assets
                 'permSaved' => __('Permissions updated.', 'mikesoft-teamvault'),
                 'permAlreadyAdded' => __('This user or group is already in the list.', 'mikesoft-teamvault'),
                 'permDefaultOpenWarning' => __('Heads up: some folders have rules but the Home (root) folder has none. Any folder without a rule in its parent chain stays accessible to every vault user. Add a rule on Home to restrict the default access.', 'mikesoft-teamvault'),
+                'permConfigureHome' => __('Configure Home permissions', 'mikesoft-teamvault'),
+                'permHomeHint' => __('Only listed users and groups can access Home and folders without their own rules. Grant View and Download to those who should keep access; administrators always keep full access.', 'mikesoft-teamvault'),
                 // Governance: groups.
                 'groupsEmpty' => __('No groups yet. Create one to organize document access.', 'mikesoft-teamvault'),
                 'groupsMember' => __('member', 'mikesoft-teamvault'),

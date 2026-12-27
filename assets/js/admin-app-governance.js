@@ -18,20 +18,23 @@
                 manage: i18n.permManage,
             };
 
-            const head = p.actions.map(a => `<th>${this.escapeHtml(actionLabels[a] || a)}</th>`).join('');
+            const head = p.actions.map(a => `<th scope="col">${this.escapeHtml(actionLabels[a] || a)}</th>`).join('');
 
             const rows = p.rules.length ? p.rules.map((rule, idx) => {
-                const cells = p.actions.map(a => `
-                    <td style="text-align:center">
-                        <input type="checkbox" data-rule-index="${idx}" data-action="${a}" ${rule.actions.has(a) ? 'checked' : ''}>
-                    </td>`).join('');
+                const cells = p.actions.map(a => {
+                    const label = actionLabels[a] || a;
+                    return `
+                    <td class="pdm-perm-action-cell" data-label="${this.escapeHtml(label)}">
+                        <input type="checkbox" data-rule-index="${idx}" data-action="${a}" aria-label="${this.escapeHtml(label + ': ' + rule.principal_label)}" ${rule.actions.has(a) ? 'checked' : ''}>
+                    </td>`;
+                }).join('');
                 const typeLabel = rule.principal_type === 'group' ? i18n.permGroup : i18n.permUser;
                 return `
                     <tr>
-                        <td><span class="pdm-perm-principal">${this.escapeHtml(rule.principal_label)}</span> <span class="pdm-perm-type">${typeLabel}</span></td>
+                        <td class="pdm-perm-principal-cell"><span class="pdm-perm-principal">${this.escapeHtml(rule.principal_label)}</span> <span class="pdm-perm-type">${typeLabel}</span></td>
                         ${cells}
-                        <td style="text-align:center">
-                            <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-perm-remove" data-rule-index="${idx}" title="${i18n.remove}" aria-label="${i18n.remove}">
+                        <td class="pdm-perm-remove-cell">
+                            <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-perm-remove" data-rule-index="${idx}" title="${this.escapeHtml(i18n.remove)}" aria-label="${this.escapeHtml(i18n.remove)}">
                                 ${PDMIcons.svg('x', 16)}
                             </button>
                         </td>
@@ -40,39 +43,57 @@
 
             const groupOptions = p.groups.map(g => `<option value="${g.id}">${this.escapeHtml(g.name)}</option>`).join('');
 
-            const warning = p.defaultAccessOpen
-                ? `<div class="pdm-perm-warning" role="alert">${i18n.permDefaultOpenWarning}</div>`
+            const showDefaultOpenWarning = p.defaultAccessOpen && !(p.folderId === 0 && p.rules.length > 0);
+            const warning = showDefaultOpenWarning
+                ? `<div class="pdm-perm-warning" role="alert">
+                    <span>${i18n.permDefaultOpenWarning}</span>
+                    ${p.canManageRootRules && p.folderId !== 0
+                        ? `<button type="button" class="pdm-btn pdm-btn-secondary pdm-perm-configure-home">${i18n.permConfigureHome}</button>`
+                        : ''}
+                </div>`
+                : '';
+
+            const homeHint = p.folderId === 0
+                ? `<p class="pdm-field-desc pdm-perm-home-hint">${i18n.permHomeHint}</p>`
                 : '';
 
             const body = `
                 ${warning}
-                <p class="pdm-field-desc">${i18n.permIntro}</p>
+                ${homeHint}
+                ${p.folderId === 0 ? '' : `<p class="pdm-field-desc">${i18n.permIntro}</p>`}
                 <div class="pdm-perm-table-wrap">
                     <table class="pdm-perm-table">
-                        <thead><tr><th>${i18n.permPrincipal}</th>${head}<th></th></tr></thead>
+                        <thead><tr><th scope="col">${i18n.permPrincipal}</th>${head}<th scope="col"><span class="screen-reader-text">${i18n.remove}</span></th></tr></thead>
                         <tbody class="pdm-perm-rows">${rows}</tbody>
                     </table>
                 </div>
                 <div class="pdm-perm-add">
-                    <select class="pdm-select pdm-perm-add-type">
+                    <select class="pdm-select pdm-perm-add-type" aria-label="${this.escapeHtml(i18n.permPrincipal)}">
                         <option value="user">${i18n.permUser}</option>
                         <option value="group">${i18n.permGroup}</option>
                     </select>
                     <div class="pdm-perm-add-user">
-                        <input type="text" class="pdm-input pdm-perm-user-search" placeholder="${i18n.searchUsers}" autocomplete="off">
+                        <input type="text" class="pdm-input pdm-perm-user-search" placeholder="${i18n.searchUsers}" aria-label="${this.escapeHtml(i18n.searchUsers)}" autocomplete="off">
                         <div class="pdm-perm-user-results"></div>
                     </div>
                     <div class="pdm-perm-add-group pdm-is-hidden">
-                        <select class="pdm-select pdm-perm-group-select">${groupOptions || `<option value="">${i18n.permNoGroups}</option>`}</select>
+                        <select class="pdm-select pdm-perm-group-select" aria-label="${this.escapeHtml(i18n.permGroup)}">${groupOptions || `<option value="">${i18n.permNoGroups}</option>`}</select>
                         <button type="button" class="pdm-btn pdm-btn-secondary pdm-perm-add-group-btn">${i18n.permAdd}</button>
                     </div>
                 </div>
             `;
 
             const footer = `
-                <button type="button" class="pdm-btn pdm-btn-ghost pdm-perm-reset">${i18n.permReset}</button>
-                <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${i18n.cancel}</button>
-                <button type="button" class="pdm-btn pdm-btn-primary pdm-perm-save">${i18n.permSave}</button>
+                <div class="pdm-perm-footer-left">
+                    ${p.canManageRootRules && p.folderId !== 0
+                        ? `<button type="button" class="pdm-btn pdm-btn-secondary pdm-perm-configure-home-footer">${i18n.permConfigureHome}</button>`
+                        : ''}
+                    <button type="button" class="pdm-btn pdm-btn-ghost pdm-perm-reset">${i18n.permReset}</button>
+                </div>
+                <div class="pdm-perm-footer-right">
+                    <button type="button" class="pdm-btn pdm-btn-secondary pdm-modal-cancel">${i18n.cancel}</button>
+                    <button type="button" class="pdm-btn pdm-btn-primary pdm-perm-save">${i18n.permSave}</button>
+                </div>
             `;
 
             this.showModal(`${i18n.permTitle}${p.folderName ? ' — ' + p.folderName : ''}`, body, footer);
@@ -84,6 +105,11 @@
             const p = this._perm;
 
             modal.querySelector('.pdm-modal-cancel')?.addEventListener('click', () => this.hideModal());
+            modal.querySelectorAll('.pdm-perm-configure-home, .pdm-perm-configure-home-footer').forEach((button) => {
+                button.addEventListener('click', () => {
+                    this.openFolderPermissions(0, mstvConfig.i18n.rootFolder);
+                });
+            });
 
             modal.querySelectorAll('.pdm-perm-rows input[type="checkbox"]').forEach(cb => {
                 cb.addEventListener('change', () => {
@@ -203,7 +229,7 @@
                 wrap.innerHTML = `
                     <div class="pdm-modal" id="pdm-modal" role="dialog" aria-modal="true" aria-labelledby="pdm-modal-title">
                         <div class="pdm-modal-backdrop"></div>
-                        <div class="pdm-modal-content">
+                        <div class="pdm-modal-content" tabindex="-1">
                             <div class="pdm-modal-header">
                                 <h3 class="pdm-modal-title" id="pdm-modal-title"></h3>
                                 <button type="button" class="pdm-btn pdm-btn-icon pdm-btn-ghost pdm-modal-close" aria-label="${this.escapeHtml(mstvConfig.i18n.close)}">
@@ -220,6 +246,7 @@
             }
 
             this.elements.modal = document.getElementById('pdm-modal');
+            this.elements.modalContent = this.elements.modal.querySelector('.pdm-modal-content');
             this.elements.modalTitle = document.getElementById('pdm-modal-title');
             this.elements.modalBody = document.getElementById('pdm-modal-body');
             this.elements.modalFooter = document.getElementById('pdm-modal-footer');
@@ -228,11 +255,14 @@
             this.elements.modal.querySelector('.pdm-modal-close')?.addEventListener('click', () => this.hideModal());
             this.elements.modal.querySelector('.pdm-modal-backdrop')?.addEventListener('click', () => this.hideModal());
 
-            // Close the on-demand governance modal with the Escape key (bound once).
+            // Close the on-demand governance modal with Escape and keep Tab inside it (bound once).
             if (!this._modalEscBound) {
                 document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && this.elements.modal && this.elements.modal.classList.contains('active')) {
+                    if (!this.elements.modal || !this.elements.modal.classList.contains('active')) return;
+                    if (e.key === 'Escape') {
                         this.hideModal();
+                    } else if (e.key === 'Tab') {
+                        this.trapFocus(e, this.elements.modal);
                     }
                 });
                 this._modalEscBound = true;
@@ -533,6 +563,10 @@
             this._reportsRoot = document.getElementById('mstv-reports-app');
             this._reportsRoot.querySelector('#mstv-report-apply')?.addEventListener('click', () => this.loadReport());
             this._reportsRoot.querySelector('#mstv-report-csv')?.addEventListener('click', () => this.downloadAuditCsv());
+            ['#mstv-report-group', '#mstv-report-from', '#mstv-report-to', '#mstv-report-action'].forEach((selector) => {
+                this._reportsRoot.querySelector(selector)?.addEventListener('change', () => this.loadReport());
+            });
+            this.loadReport();
         },
 
         reportFilters() {

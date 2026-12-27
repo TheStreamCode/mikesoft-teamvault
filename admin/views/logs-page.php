@@ -174,7 +174,8 @@ if (!function_exists('mstv_get_log_target_label')) {
                                 </td>
                                 <td>
                                     <?php if (!empty($mstv_context)) : ?>
-                                        <span class="pdm-log-context"><?php echo esc_html(mstv_format_log_context($mstv_context)); ?></span>
+                                        <?php $mstv_context_text = mstv_format_log_context($mstv_context); ?>
+                                        <span class="pdm-log-context" title="<?php echo esc_attr($mstv_context_text); ?>"><?php echo esc_html($mstv_context_text); ?></span>
                                     <?php else : ?>
                                         <span class="pdm-log-context">-</span>
                                     <?php endif; ?>

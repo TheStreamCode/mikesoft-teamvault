@@ -2,6 +2,18 @@ Mikesoft TeamVault Changelog
 
 Entries are ordered newest first. Release dates are included where recorded.
 
+## 3.7.0 - 2026-12-27
+- Feature: Home (root) folder permissions can now be managed directly from the File Manager toolbar, the Home context menu, and the Home permissions dialog. Rules on Home apply to root-level items and folders without their own rules, use grant-only access, and administrators always retain full access.
+- Feature: folder permission details and mobile permission cards now expose the Home shortcut, warn when Home has no rules, and refresh the Home badge and warning state after rules change.
+- Admin UI: the File Manager gains a compact current-location bar on tablet and compact desktop widths, a closable folder drawer that closes after navigation, folder open buttons, a bulk selection clear action, danger-outline bulk delete, a collapsible empty details panel, a compact non-image details preview, and a preview header with file context.
+- Accessibility: the folder tree supports keyboard navigation and tree semantics; folder cards, list rows, and context menus are keyboard operable; shared modals and overlays trap focus, restore focus on close, and mark the background inert; upload overlays expose a close button, allowed file types, and the maximum upload size.
+- Admin UI: Trash confirmations use the shared styled dialog with dedicated copy; Reports load automatically and refresh when filters change; Import presents one primary action; Settings removes duplicated labels, adds active-section scroll-spy and keeps the save bar persistent; Quotas, Notifications, Reports, and File Manager tables and filters fit mobile widths; Activity Log context exposes its full value.
+- Fixed: single-file delete and move permission denials now return HTTP 403 `mstv_forbidden` instead of generic storage errors, and REST settings updates accept allowed extensions as either an array or a string.
+- Fixed: bulk actions and version restoration reload the current folder correctly, and non-administrator File Manager users no longer receive server-volume storage figures.
+- Translations: added new interface strings in Italian, French, Spanish, and German and refreshed the POT template.
+- Tests: the suite grows to 348 tests and 1342 assertions (2 environment skips when symlinks are unavailable), including coverage for Home permissions UI and REST flags, permission-denial status propagation, settings round-trips, keyboard/modal accessibility wiring, custom confirmations, and automatic report loading.
+- Compatibility: verified on WordPress 7.2 with WordPress Plugin Check reporting no errors.
+
 ## 3.6.1 - 2026-12-06
 - Feature: the TeamVault admin menu now ends with an optional "Buy me a coffee" entry that opens the Mikesoft Buy Me a Coffee page. The link is registered as an external menu slug, so WordPress renders the HTTPS URL directly.
 - Feature: the Settings information panel lists the Buy Me a Coffee page next to GitHub Sponsors.

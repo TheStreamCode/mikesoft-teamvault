@@ -72,6 +72,132 @@ final class PDMGovernancePermissionsTest extends TestCase
         self::assertInstanceOf(WP_REST_Response::class, $response);
     }
 
+    public function test_folder_permissions_payload_reports_root_rule_management_for_administrators(): void
+    {
+        $this->set_current_user(admin: true);
+        $controller = $this->buildRuleController(ruleManage: false);
+
+        $response = $controller->get_folder_permissions(new WP_REST_Request(['id' => 0]));
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_folder_permissions_payload_reports_root_rule_management_with_root_manage_rule(): void
+    {
+        $this->set_current_user(admin: false);
+        $controller = $this->buildRuleController(ruleManage: true);
+
+        $response = $controller->get_folder_permissions(new WP_REST_Request(['id' => 0]));
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_folder_permissions_payload_hides_root_rule_management_from_child_only_managers(): void
+    {
+        $this->set_current_user(admin: false);
+
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissions->method('has_rule_based_manage')->willReturnCallback(
+            static fn (int $userId, ?int $folderId): bool => $folderId === 5
+        );
+
+        $permissionsRepo = $this->getMockBuilder(MSTV_Repository_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissionsRepo->method('find_rules_for_folder')->willReturn([]);
+        $permissionsRepo->method('has_any_rules')->willReturn(false);
+        $permissionsRepo->method('has_any_rule')->willReturn(false);
+
+        $groupsRepo = $this->getMockBuilder(MSTV_Repository_Groups::class)->disableOriginalConstructor()->getMock();
+        $groupsRepo->method('find_all_groups')->willReturn([]);
+
+        $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();
+        $folderRepo->method('find')->willReturnCallback(
+            static fn (int $id): ?object => $id === 5 ? (object) ['id' => 5] : null
+        );
+
+        $controller = new MSTV_REST_Governance_Controller(
+            $this->createMock(MSTV_Auth::class),
+            $groupsRepo,
+            $permissionsRepo,
+            $folderRepo,
+            $permissions
+        );
+
+        $response = $controller->get_folder_permissions(new WP_REST_Request(['id' => 5]));
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertFalse($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_set_home_permissions_persists_sanitized_rules_on_the_virtual_root(): void
+    {
+        $this->set_current_user(admin: true);
+
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissionsRepo = $this->getMockBuilder(MSTV_Repository_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissionsRepo->expects(self::once())
+            ->method('set_rules')
+            ->with(
+                0,
+                [[
+                    'principal_type' => 'group',
+                    'principal_id' => 3,
+                    'actions' => ['view', 'download'],
+                ]],
+                7
+            )
+            ->willReturn(true);
+
+        $groupsRepo = $this->getMockBuilder(MSTV_Repository_Groups::class)->disableOriginalConstructor()->getMock();
+        $auth = $this->createMock(MSTV_Auth::class);
+        $auth->method('get_current_user_id')->willReturn(7);
+
+        $controller = new MSTV_REST_Governance_Controller(
+            $auth,
+            $groupsRepo,
+            $permissionsRepo,
+            $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock(),
+            $permissions
+        );
+
+        $response = $controller->set_folder_permissions(new WP_REST_Request([
+            'id' => 0,
+            'rules' => [[
+                'principal_type' => 'group',
+                'principal_id' => 3,
+                'actions' => ['view', 'download', 'bogus'],
+            ]],
+        ]));
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['success']);
+    }
+
+    public function test_reset_home_permissions_deletes_virtual_root_rules(): void
+    {
+        $this->set_current_user(admin: true);
+
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissionsRepo = $this->getMockBuilder(MSTV_Repository_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissionsRepo->expects(self::once())->method('delete_for_folder')->with(0)->willReturn(true);
+
+        $groupsRepo = $this->getMockBuilder(MSTV_Repository_Groups::class)->disableOriginalConstructor()->getMock();
+
+        $controller = new MSTV_REST_Governance_Controller(
+            $this->createMock(MSTV_Auth::class),
+            $groupsRepo,
+            $permissionsRepo,
+            $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock(),
+            $permissions
+        );
+
+        $response = $controller->reset_folder_permissions(new WP_REST_Request(['id' => 0]));
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['success']);
+    }
+
     private function set_current_user(bool $admin): void
     {
         $caps = $admin

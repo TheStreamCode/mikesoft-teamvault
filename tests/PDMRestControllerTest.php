@@ -34,6 +34,20 @@ final class PDMRestControllerTest extends TestCase
         }
     }
 
+    public function test_update_settings_round_trips_allowed_extensions_from_get_payload(): void
+    {
+        $GLOBALS['pdm_test_options']['mstv_allowed_extensions'] = 'pdf,txt,docx';
+        $controller = $this->buildController($this->createMock(MSTV_Repository_Folders::class));
+
+        $current = $controller->get_settings(new WP_REST_Request());
+        $response = $controller->update_settings(new WP_REST_Request([
+            'allowed_extensions' => $current->data['data']['allowed_extensions'],
+        ]));
+
+        self::assertTrue($response->data['success']);
+        self::assertSame('pdf,txt,docx', (string) get_option('mstv_allowed_extensions', ''));
+    }
+
     public function test_resolve_folder_id_returns_error_for_missing_folder(): void
     {
         $folderRepo = $this->createMock(MSTV_Repository_Folders::class);
@@ -683,6 +697,77 @@ final class PDMRestControllerTest extends TestCase
         self::assertSame(403, $result->data['status']);
     }
 
+    public function test_delete_file_permission_denial_returns_forbidden_instead_of_storage_error(): void
+    {
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissions->method('current_user_can')->willReturn(false);
+
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find')->with(7)->willReturn((object) [
+            'id' => 7,
+            'folder_id' => null,
+            'display_name' => 'Restricted file',
+        ]);
+
+        $storage = $this->getMockBuilder(MSTV_Storage::class)->disableOriginalConstructor()->getMock();
+        $storage->expects(self::never())->method('delete_file');
+
+        $controller = new MSTV_REST_Controller(
+            new MSTV_Settings(),
+            $this->createMock(MSTV_Auth::class),
+            $storage,
+            $this->createMock(MSTV_Validator::class),
+            $this->createMock(MSTV_Repository_Folders::class),
+            $filesRepo,
+            $this->getMockBuilder(MSTV_Download::class)->disableOriginalConstructor()->getMock(),
+            $this->getMockBuilder(MSTV_Preview::class)->disableOriginalConstructor()->getMock(),
+            $this->createMock(MSTV_Logger::class),
+            $permissions
+        );
+
+        $result = $controller->delete_file(new WP_REST_Request(['id' => 7]));
+
+        self::assertInstanceOf(WP_Error::class, $result);
+        self::assertSame('mstv_forbidden', $result->get_error_code());
+        self::assertSame(403, $result->data['status']);
+    }
+
+    public function test_move_file_permission_denial_returns_forbidden_instead_of_storage_error(): void
+    {
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissions->method('current_user_can')->willReturn(false);
+
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('find')->with(7)->willReturn((object) [
+            'id' => 7,
+            'folder_id' => null,
+            'display_name' => 'Restricted file',
+            'relative_path' => 'restricted.txt',
+        ]);
+
+        $storage = $this->getMockBuilder(MSTV_Storage::class)->disableOriginalConstructor()->getMock();
+        $storage->expects(self::never())->method('move_file');
+
+        $controller = new MSTV_REST_Controller(
+            new MSTV_Settings(),
+            $this->createMock(MSTV_Auth::class),
+            $storage,
+            $this->createMock(MSTV_Validator::class),
+            $this->createMock(MSTV_Repository_Folders::class),
+            $filesRepo,
+            $this->getMockBuilder(MSTV_Download::class)->disableOriginalConstructor()->getMock(),
+            $this->getMockBuilder(MSTV_Preview::class)->disableOriginalConstructor()->getMock(),
+            $this->createMock(MSTV_Logger::class),
+            $permissions
+        );
+
+        $result = $controller->move_file(new WP_REST_Request(['id' => 7]));
+
+        self::assertInstanceOf(WP_Error::class, $result);
+        self::assertSame('mstv_forbidden', $result->get_error_code());
+        self::assertSame(403, $result->data['status']);
+    }
+
     public function test_browser_grants_full_permission_map_without_engine(): void
     {
         $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();
@@ -713,6 +798,77 @@ final class PDMRestControllerTest extends TestCase
         self::assertInstanceOf(WP_REST_Response::class, $response);
         self::assertTrue($response->data['data']['permissions']['view']);
         self::assertTrue($response->data['data']['permissions']['manage']);
+    }
+
+    public function test_browser_payload_reports_root_rule_management_to_administrators(): void
+    {
+        $controller = $this->build_browser_controller_with_permissions(
+            userId: 5,
+            userCaps: ['manage_options' => true],
+            ruleManage: false
+        );
+
+        $response = $controller->get_browser_data(new WP_REST_Request());
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_browser_payload_hides_root_rule_management_from_non_admin_free_fallback(): void
+    {
+        $controller = $this->build_browser_controller_with_permissions(
+            userId: 5,
+            userCaps: [MSTV_Capabilities::CAP_MANAGE => true],
+            ruleManage: false
+        );
+
+        $response = $controller->get_browser_data(new WP_REST_Request());
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertFalse($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_browser_payload_reports_root_rule_management_with_explicit_root_rule(): void
+    {
+        $controller = $this->build_browser_controller_with_permissions(
+            userId: 5,
+            userCaps: [MSTV_Capabilities::CAP_MANAGE => true],
+            ruleManage: true
+        );
+
+        $response = $controller->get_browser_data(new WP_REST_Request());
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['data']['can_manage_root_rules']);
+    }
+
+    public function test_browser_payload_reports_when_home_has_explicit_rules(): void
+    {
+        $controller = $this->build_browser_controller_with_permissions(
+            userId: 5,
+            userCaps: ['manage_options' => true],
+            ruleManage: true,
+            ruledFolderIds: [0, 12]
+        );
+
+        $response = $controller->get_browser_data(new WP_REST_Request());
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertTrue($response->data['data']['has_root_rules']);
+    }
+
+    public function test_browser_payload_omits_home_rule_badge_without_root_rules(): void
+    {
+        $controller = $this->build_browser_controller_with_permissions(
+            userId: 5,
+            userCaps: ['manage_options' => true],
+            ruleManage: true
+        );
+
+        $response = $controller->get_browser_data(new WP_REST_Request());
+
+        self::assertInstanceOf(WP_REST_Response::class, $response);
+        self::assertFalse($response->data['data']['has_root_rules']);
     }
 
     public function test_browser_promotes_shared_descendant_and_redacts_hidden_breadcrumb_parent(): void
@@ -904,6 +1060,51 @@ final class PDMRestControllerTest extends TestCase
             $this->createMock(MSTV_Validator::class),
             $this->createMock(MSTV_Repository_Folders::class),
             $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock(),
+            $this->getMockBuilder(MSTV_Download::class)->disableOriginalConstructor()->getMock(),
+            $this->getMockBuilder(MSTV_Preview::class)->disableOriginalConstructor()->getMock(),
+            $this->createMock(MSTV_Logger::class),
+            $permissions
+        );
+    }
+
+    private function build_browser_controller_with_permissions(int $userId, array $userCaps, bool $ruleManage, array $ruledFolderIds = []): MSTV_REST_Controller
+    {
+        $GLOBALS['pdm_test_users'] = [5 => new FakePDMUser($userId, $userCaps)];
+        $GLOBALS['pdm_test_current_user_id'] = $userId;
+
+        $folderRepo = $this->getMockBuilder(MSTV_Repository_Folders::class)->disableOriginalConstructor()->getMock();
+        $folderRepo->method('find_by_parent')->willReturn([]);
+        $folderRepo->method('find_all_with_hierarchy')->willReturn([]);
+        $folderRepo->method('find_all')->willReturn([]);
+
+        $filesRepo = $this->getMockBuilder(MSTV_Repository_Files::class)->disableOriginalConstructor()->getMock();
+        $filesRepo->method('get_count')->willReturn(0);
+        $filesRepo->method('find_by_folder_paginated')->willReturn([
+            'items' => [],
+            'pagination' => $this->emptyPagination(),
+        ]);
+
+        $storage = $this->getMockBuilder(MSTV_Storage::class)->disableOriginalConstructor()->getMock();
+        $storage->method('get_storage_stats')->willReturn(['plugin_used_bytes' => 0, 'plugin_used_formatted' => '0 B']);
+        $storage->method('has_reindexable_content')->willReturn(false);
+
+        $auth = $this->createMock(MSTV_Auth::class);
+        $auth->method('get_current_user_id')->willReturn($userId);
+
+        $permissions = $this->getMockBuilder(MSTV_Permissions::class)->disableOriginalConstructor()->getMock();
+        $permissions->method('current_user_can')->willReturn(true);
+        $permissions->method('ruled_folder_ids')->willReturn($ruledFolderIds);
+        $permissions->method('effective_actions')->willReturn(array_fill_keys(MSTV_Permissions::ACTIONS, true));
+        $permissions->method('has_rule_based_manage')->willReturn($ruleManage);
+        $permissions->method('user_can')->willReturn(true);
+
+        return new MSTV_REST_Controller(
+            new MSTV_Settings(),
+            $auth,
+            $storage,
+            $this->createMock(MSTV_Validator::class),
+            $folderRepo,
+            $filesRepo,
             $this->getMockBuilder(MSTV_Download::class)->disableOriginalConstructor()->getMock(),
             $this->getMockBuilder(MSTV_Preview::class)->disableOriginalConstructor()->getMock(),
             $this->createMock(MSTV_Logger::class),

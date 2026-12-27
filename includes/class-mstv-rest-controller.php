@@ -654,6 +654,8 @@ class MSTV_REST_Controller
                 'breadcrumb' => $breadcrumb,
                 'storage_stats' => $this->storage->get_storage_stats($this->filesRepo),
                 'permissions' => $this->permissions_for($folderId),
+                'can_manage_root_rules' => $this->can_manage_rules(null),
+                'has_root_rules' => isset($this->ruledFolderIds[0]),
             ],
         ]));
     }
@@ -671,14 +673,22 @@ class MSTV_REST_Controller
             return array_fill_keys(MSTV_Permissions::ACTIONS, true) + ['can_manage_rules' => true];
         }
 
+        return $this->permissions->effective_actions($this->auth->get_current_user_id(), $folderId) + [
+            'can_manage_rules' => $this->can_manage_rules($folderId),
+        ];
+    }
+
+    private function can_manage_rules(?int $folderId): bool
+    {
+        if (!$this->permissions) {
+            return true;
+        }
+
         $userId = $this->auth->get_current_user_id();
         $user = $userId > 0 ? get_user_by('id', $userId) : null;
         $isAdmin = $user && $user->has_cap('manage_options');
 
-        return $this->permissions->effective_actions($userId, $folderId) + [
-            'can_manage_rules' => $isAdmin
-                || $this->permissions->has_rule_based_manage($userId, $folderId),
-        ];
+        return $isAdmin || $this->permissions->has_rule_based_manage($userId, $folderId);
     }
 
     /**
@@ -1289,9 +1299,9 @@ class MSTV_REST_Controller
 
         if (!$result['success']) {
             return new \WP_Error(
-                'storage_error',
+                $result['code'] ?? 'storage_error',
                 (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
-                ['status' => 500]
+                ['status' => (int) ($result['status'] ?? 500)]
             );
         }
 
@@ -1299,7 +1309,7 @@ class MSTV_REST_Controller
     }
 
     /**
-     * @return array{success:bool,error?:string}
+     * @return array{success:bool,error?:string,code?:string,status?:int}
      */
     private function delete_file_record(object $files): array
     {
@@ -1309,6 +1319,8 @@ class MSTV_REST_Controller
             return [
                 'success' => false,
                 'error' => $denied->get_error_message(),
+                'code' => $denied->get_error_code(),
+                'status' => (int) ($denied->data['status'] ?? 403),
             ];
         }
 
@@ -1865,9 +1877,9 @@ class MSTV_REST_Controller
 
         if (!$result['success']) {
             return new \WP_Error(
-                'storage_error',
+                $result['code'] ?? 'storage_error',
                 (string) ($result['error'] ?? __('Unable to save the changes. Please try again.', 'mikesoft-teamvault')),
-                ['status' => 400]
+                ['status' => (int) ($result['status'] ?? 400)]
             );
         }
 
@@ -1878,7 +1890,7 @@ class MSTV_REST_Controller
     }
 
     /**
-     * @return array{success:bool,error?:string}
+     * @return array{success:bool,error?:string,code?:string,status?:int}
      */
     private function move_file_record(object $files, ?int $targetFolderId): array
     {
@@ -1888,6 +1900,8 @@ class MSTV_REST_Controller
             return [
                 'success' => false,
                 'error' => $denied->get_error_message(),
+                'code' => $denied->get_error_code(),
+                'status' => (int) ($denied->data['status'] ?? 403),
             ];
         }
 
@@ -1895,6 +1909,8 @@ class MSTV_REST_Controller
             return [
                 'success' => false,
                 'error' => $denied->get_error_message(),
+                'code' => $denied->get_error_code(),
+                'status' => (int) ($denied->data['status'] ?? 403),
             ];
         }
 
@@ -2086,7 +2102,19 @@ class MSTV_REST_Controller
         $settings = $request->get_json_params();
 
         if (isset($settings['allowed_extensions'])) {
-            $this->settings->update('mstv_allowed_extensions', $this->settings->sanitize_extensions((string) $settings['allowed_extensions']));
+            $allowedExtensions = $settings['allowed_extensions'];
+
+            if (is_array($allowedExtensions)) {
+                $allowedExtensions = implode(',', array_map(
+                    static fn($extension): string => is_scalar($extension) ? trim((string) $extension) : '',
+                    $allowedExtensions
+                ));
+            }
+
+            $this->settings->update(
+                'mstv_allowed_extensions',
+                $this->settings->sanitize_extensions(is_scalar($allowedExtensions) ? (string) $allowedExtensions : '')
+            );
         }
 
         if (isset($settings['max_file_size'])) {

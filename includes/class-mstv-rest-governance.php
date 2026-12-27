@@ -515,6 +515,7 @@ class MSTV_REST_Governance_Controller
                 // whose ancestry has no rule falls back to full access for all users.
                 'default_access_open' => $this->permissionsRepo->has_any_rules()
                     && !$this->permissionsRepo->has_any_rule(0),
+                'can_manage_root_rules' => $this->can_manage_rules(null),
             ],
         ]);
     }
@@ -583,12 +584,7 @@ class MSTV_REST_Governance_Controller
         // Permission rules are a governance surface: only administrators or users
         // whose 'manage' grant comes from an explicit folder rule may read or change
         // them. The capability-based free fallback never delegates rule management.
-        $userId = get_current_user_id();
-        $user = $userId > 0 ? get_user_by('id', $userId) : null;
-
-        if (!$user
-            || (!$user->has_cap('manage_options')
-                && !$this->permissions->has_rule_based_manage($userId, $target))) {
+        if (!$this->can_manage_rules($target)) {
             return new \WP_Error(
                 'mstv_forbidden',
                 __('You do not have permission to manage this folder.', 'mikesoft-teamvault'),
@@ -597,6 +593,16 @@ class MSTV_REST_Governance_Controller
         }
 
         return null;
+    }
+
+    private function can_manage_rules(?int $folderId): bool
+    {
+        $userId = get_current_user_id();
+        $user = $userId > 0 ? get_user_by('id', $userId) : null;
+
+        return (bool) ($user
+            && ($user->has_cap('manage_options')
+                || $this->permissions->has_rule_based_manage($userId, $folderId)));
     }
 
     private function database_write_error(): \WP_Error

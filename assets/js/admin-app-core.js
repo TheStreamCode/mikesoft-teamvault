@@ -14,6 +14,7 @@
             selectedFile: null,
             selectedFolder: null,
             selectedFiles: new Set(),
+            hasRootRules: false,
             draggedItem: null,
             viewMode: 'grid',
             sortBy: 'display_name',
@@ -23,6 +24,7 @@
             detailsOpen: false,
             storageStats: null,
             permissions: null,
+            canManageRootRules: false,
             _loadSeq: 0,
             pagination: {
                 page: 1,
@@ -49,6 +51,7 @@
             this._boundHideContextMenu = this.hideContextMenu.bind(this);
             this.syncPerPageSelect();
             this.syncSortOrderButton();
+            this.syncUploadConstraints();
             this.bindEvents();
             this.loadBrowser();
         },
@@ -67,10 +70,14 @@
             this.elements = {
                 sidebar: document.getElementById('pdm-sidebar'),
                 sidebarToggle: document.getElementById('pdm-sidebar-toggle'),
+                sidebarClose: document.getElementById('pdm-sidebar-close'),
                 folderTree: document.getElementById('pdm-folder-tree'),
                 searchInput: document.getElementById('pdm-search-input'),
                 newFolderBtn: document.getElementById('pdm-new-folder-btn'),
                 breadcrumb: document.getElementById('pdm-breadcrumb'),
+                compactLocation: document.getElementById('pdm-compact-location'),
+                compactBack: document.getElementById('pdm-compact-back'),
+                compactPath: document.getElementById('pdm-compact-path'),
                 content: document.getElementById('pdm-content'),
                 sortSelect: document.getElementById('pdm-sort-select'),
                 perPageSelect: document.getElementById('pdm-per-page-select'),
@@ -79,21 +86,28 @@
                 viewListBtn: document.getElementById('pdm-view-list'),
                 uploadBtn: document.getElementById('pdm-upload-btn'),
                 exportBtn: document.getElementById('pdm-export-btn'),
+                homePermissionsBtn: document.getElementById('pdm-home-permissions-btn'),
                 bulkBar: document.getElementById('pdm-bulk-bar'),
                 bulkCount: document.getElementById('pdm-bulk-count'),
+                bulkClearBtn: document.getElementById('pdm-bulk-clear'),
                 bulkDownloadBtn: document.getElementById('pdm-bulk-download'),
                 bulkMoveBtn: document.getElementById('pdm-bulk-move'),
                 bulkDeleteBtn: document.getElementById('pdm-bulk-delete'),
                 uploadOverlay: document.getElementById('pdm-upload-overlay'),
+                uploadOverlayClose: document.querySelector('#pdm-upload-overlay .pdm-upload-overlay-close'),
+                uploadLimit: document.getElementById('pdm-upload-limit'),
                 fileInput: document.getElementById('pdm-file-input'),
                 details: document.getElementById('pdm-details'),
                 modal: document.getElementById('pdm-modal'),
+                modalContent: document.querySelector('#pdm-modal .pdm-modal-content'),
                 modalTitle: document.getElementById('pdm-modal-title'),
                 modalBody: document.getElementById('pdm-modal-body'),
                 modalFooter: document.getElementById('pdm-modal-footer'),
                 toastContainer: document.getElementById('pdm-toast-container'),
                 previewModal: document.getElementById('pdm-preview-modal'),
                 previewContainer: document.getElementById('pdm-preview-container'),
+                previewTitle: document.getElementById('pdm-preview-title'),
+                previewMeta: document.getElementById('pdm-preview-meta'),
                 previewDownload: document.getElementById('pdm-preview-download'),
                 filtersToggle: document.getElementById('pdm-filters-toggle'),
                 filtersDropdown: document.getElementById('pdm-filters-dropdown'),
@@ -120,8 +134,134 @@
             this.elements.backdrop = backdrop;
         },
 
+        isCompactLocationViewport() {
+            return window.innerWidth <= 1500;
+        },
+
+        syncUploadConstraints() {
+            const limitEl = this.elements.uploadLimit;
+            if (!limitEl) return;
+
+            const maxSize = Number(mstvConfig.maxFileSize || 0);
+            if (maxSize > 0 && mstvConfig.i18n.uploadMaxSize) {
+                limitEl.textContent = mstvConfig.i18n.uploadMaxSize.replace('%s', this.formatBytes(maxSize));
+                limitEl.hidden = false;
+            } else {
+                limitEl.hidden = true;
+            }
+        },
+
+        activeDialogElement() {
+            if (this.elements.modal?.classList.contains('active')) {
+                return this.elements.modal;
+            }
+            if (this.elements.previewModal?.classList.contains('active')) {
+                return this.elements.previewModal;
+            }
+            if (this.elements.uploadOverlay?.classList.contains('active')) {
+                return this.elements.uploadOverlay;
+            }
+            return null;
+        },
+
+        setBackgroundInert(dialog) {
+            this.clearBackgroundInert();
+            if (!dialog) return;
+
+            const targets = [];
+            let node = dialog;
+            while (node && node.parentElement) {
+                const parent = node.parentElement;
+                Array.from(parent.children).forEach((sibling) => {
+                    if (sibling === node || sibling.id === 'pdm-toast-container') return;
+                    if (sibling.tagName === 'SCRIPT' || sibling.tagName === 'STYLE' || sibling.tagName === 'LINK') return;
+                    sibling.inert = true;
+                    targets.push(sibling);
+                });
+                node = parent;
+            }
+            this._inertElements = targets;
+        },
+
+        clearBackgroundInert() {
+            (this._inertElements || []).forEach((el) => {
+                el.inert = false;
+            });
+            this._inertElements = [];
+        },
+
+        syncDialogAccessibility() {
+            const dialog = this.activeDialogElement();
+            if (dialog) {
+                this.setBackgroundInert(dialog);
+            } else {
+                this.clearBackgroundInert();
+            }
+        },
+
+        trapFocus(event, container) {
+            const focusable = Array.from(container.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
+
+            if (focusable.length === 0) {
+                event.preventDefault();
+                container.focus();
+                return;
+            }
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            const active = document.activeElement;
+
+            if (!focusable.includes(active)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+                return;
+            }
+
+            if (event.shiftKey && active === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && active === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        },
+
+        renderCompactLocation() {
+            const compact = this.elements.compactLocation;
+            if (!compact) return;
+
+            const isCompact = this.isCompactLocationViewport();
+            compact.hidden = !isCompact || this.state.isSearchMode;
+            if (!isCompact || this.state.isSearchMode) return;
+
+            const items = this.state.breadcrumb || [];
+            const rootLabel = mstvConfig.i18n.rootFolder;
+            let path = rootLabel;
+            if (items.length > 0) {
+                const narrow = window.innerWidth < 600;
+                const names = narrow && items.length > 1
+                    ? `… / ${items[items.length - 1].name}`
+                    : items.map((item) => item.name).join(' / ');
+                path = `${rootLabel} / ${names}`;
+            }
+
+            if (this.elements.compactPath) {
+                this.elements.compactPath.textContent = path;
+            }
+            if (this.elements.compactBack) {
+                this.elements.compactBack.disabled = this.state.currentFolder === null || items.length === 0;
+            }
+        },
+
         bindEvents() {
             this.elements.sidebarToggle?.addEventListener('click', () => this.toggleSidebar());
+            this.elements.sidebarClose?.addEventListener('click', () => {
+                this.closeSidebar();
+                this.elements.sidebarToggle?.focus();
+            });
             
             const sidebarHeader = this.elements.sidebar?.querySelector('.pdm-sidebar-header');
             sidebarHeader?.addEventListener('click', (e) => {
@@ -132,6 +272,21 @@
 
             this.elements.newFolderBtn?.addEventListener('click', () => this.showNewFolderModal());
             this.elements.searchInput?.addEventListener('input', this.debounce((e) => this.search(e.target.value), 300));
+            this.elements.searchInput?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.search(this.elements.searchInput.value);
+                    if (this.isSidebarDrawerViewport()) {
+                        this.closeSidebar();
+                    }
+                }
+            });
+            this.elements.compactBack?.addEventListener('click', () => {
+                const items = this.state.breadcrumb || [];
+                const parentId = items.length > 1 ? items[items.length - 2].id : null;
+                this.loadBrowser(parentId, 1, { clearSearchInput: true });
+            });
+            this.elements.bulkClearBtn?.addEventListener('click', () => this.clearSelection());
             this.elements.sortSelect?.addEventListener('change', (e) => this.updateSort(e.target.value));
             this.elements.perPageSelect?.addEventListener('change', (e) => this.updatePerPage(e.target.value));
             this.elements.sortOrderBtn?.addEventListener('click', () => this.toggleSortOrder());
@@ -139,12 +294,16 @@
             this.elements.viewListBtn?.addEventListener('click', () => this.setViewMode('list'));
             this.elements.uploadBtn?.addEventListener('click', () => this.showUploadOverlay());
             this.elements.exportBtn?.addEventListener('click', () => this.showExportModal());
+            this.elements.homePermissionsBtn?.addEventListener('click', () => {
+                this.openFolderPermissions(0, mstvConfig.i18n.rootFolder);
+            });
             this.elements.bulkDeleteBtn?.addEventListener('click', () => this.bulkDeleteFiles());
             this.elements.bulkMoveBtn?.addEventListener('click', () => this.bulkMoveFiles());
             this.elements.bulkDownloadBtn?.addEventListener('click', () => this.bulkDownloadFiles());
             this.elements.uploadOverlay?.addEventListener('click', (e) => {
                 if (e.target === this.elements.uploadOverlay) this.hideUploadOverlay();
             });
+            this.elements.uploadOverlayClose?.addEventListener('click', () => this.hideUploadOverlay());
             this.elements.fileInput?.addEventListener('change', (e) => this.handleFileSelect(e.target.files));
 
             this.elements.uploadOverlay?.querySelector('.pdm-btn-primary')?.addEventListener('click', () => {
@@ -179,12 +338,30 @@
                 }
             });
 
+            window.addEventListener('resize', this.debounce(() => {
+                if (!this.isSidebarDrawerViewport()) {
+                    this.closeSidebar();
+                }
+                this.renderCompactLocation();
+            }, 150));
+
             document.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    const activeDialog = this.activeDialogElement();
+                    if (activeDialog) {
+                        this.trapFocus(e, activeDialog);
+                    }
+                    return;
+                }
+
                 if (e.key === 'Escape') {
+                    const hadContextMenu = Boolean(document.querySelector('.context-menu'));
+                    if (hadContextMenu) {
+                        this.hideContextMenu(true);
+                    }
                     this.closeMobilePanels();
                     this.elements.filtersDropdown?.classList.remove('active');
                     this.elements.filtersToggle?.setAttribute('aria-expanded', 'false');
-                    this.hideContextMenu();
                     this.hideModal();
                     this.hidePreview();
                     this.hideUploadOverlay();
@@ -246,11 +423,9 @@
                 if (!toggle) return;
                 e.stopPropagation();
                 const folderItem = toggle.closest('.pdm-folder-item');
-                toggle.classList.toggle('collapsed');
-                const children = folderItem?.nextElementSibling;
-                if (children) {
-                    children.style.display = toggle.classList.contains('collapsed') ? 'none' : 'block';
-                }
+                if (!folderItem) return;
+                const expanded = item => item.getAttribute('aria-expanded') === 'true';
+                this.setTreeNodeExpanded(folderItem, !expanded(folderItem));
             });
         },
 
@@ -290,6 +465,8 @@
                     this.state.breadcrumb = response.data.breadcrumb;
                     this.state.storageStats = response.data.storage_stats;
                     this.state.permissions = response.data.permissions || null;
+                    this.state.canManageRootRules = response.data.can_manage_root_rules === true;
+                    this.state.hasRootRules = response.data.has_root_rules === true;
                     this.state.pagination = this.normalizePagination(response.data.pagination);
                     this.syncPerPageSelect();
 
@@ -297,6 +474,12 @@
                     this.renderBreadcrumb();
                     this.renderStorageIndicator();
                     this.applyToolbarPermissions();
+                    if (this.elements.details?.classList.contains('pdm-details--empty')) {
+                        this.renderDetailsPlaceholder();
+                    }
+                    if (this.isSidebarDrawerViewport()) {
+                        this.closeSidebar();
+                    }
                 }
             } catch (error) {
                 // Do not leave the previous folder's items visible under the
@@ -322,21 +505,35 @@
         },
 
         renderFolderTree() {
+            const isRootActive = this.state.currentFolder === null;
             const html = `
-                <div class="pdm-folder-item pdm-folder-item--root ${this.state.currentFolder === null ? 'active' : ''}" data-folder-id="">
+                <div class="pdm-folder-item pdm-folder-item--root ${isRootActive ? 'active' : ''}" data-folder-id="" role="treeitem" aria-level="1" aria-selected="${isRootActive}" tabindex="${isRootActive ? '0' : '-1'}">
                     <span class="pdm-folder-spacer"></span>
                     ${PDMIcons.svg('house', 18, '', 2)}
                     <span class="pdm-folder-name">${mstvConfig.i18n.rootFolder}</span>
+                    ${this.folderRulesBadge({ has_rules: this.state.hasRootRules })}
                 </div>
                 ${this.buildFolderTreeHtml(this.state.folderTree)}
             `;
             this.elements.folderTree.innerHTML = html;
 
             this.elements.folderTree.querySelectorAll('.pdm-folder-item').forEach(el => {
-                el.addEventListener('click', (e) => {
-                    e.preventDefault();
+                const activate = () => {
                     const folderId = el.dataset.folderId;
                     this.loadBrowser(folderId ? parseInt(folderId, 10) : null, 1, { clearSearchInput: true });
+                };
+
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    activate();
+                });
+
+                el.addEventListener('keydown', (e) => this.handleTreeKeydown(e, el));
+
+                el.addEventListener('focus', () => {
+                    this.elements.folderTree.querySelectorAll('.pdm-folder-item').forEach((item) => {
+                        item.tabIndex = item === el ? 0 : -1;
+                    });
                 });
 
                 el.addEventListener('contextmenu', (e) => {
@@ -369,6 +566,85 @@
 
         },
 
+        visibleTreeItems() {
+            return Array.from(this.elements.folderTree.querySelectorAll('.pdm-folder-item'))
+                .filter((item) => item.offsetParent !== null);
+        },
+
+        setTreeNodeExpanded(item, expanded) {
+            const toggle = item.querySelector(':scope > .pdm-folder-toggle');
+            if (!toggle) return;
+            toggle.classList.toggle('collapsed', !expanded);
+            const children = item.nextElementSibling;
+            if (children && children.classList.contains('pdm-folder-children')) {
+                children.style.display = expanded ? 'block' : 'none';
+            }
+            item.setAttribute('aria-expanded', String(expanded));
+        },
+
+        handleTreeKeydown(e, item) {
+            const key = e.key;
+            if (key === 'Enter' || key === ' ') {
+                e.preventDefault();
+                const folderId = item.dataset.folderId;
+                this.loadBrowser(folderId ? parseInt(folderId, 10) : null, 1, { clearSearchInput: true });
+                return;
+            }
+
+            if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+                e.preventDefault();
+                const items = this.visibleTreeItems();
+                if (!items.length) return;
+                const index = items.indexOf(item);
+                let next = index;
+                if (key === 'Home') next = 0;
+                else if (key === 'End') next = items.length - 1;
+                else if (key === 'ArrowDown') next = Math.min(items.length - 1, index + 1);
+                else next = Math.max(0, index - 1);
+                items[next]?.focus();
+                return;
+            }
+
+            if (key === 'ArrowRight') {
+                const children = item.nextElementSibling;
+                if (!children || !children.classList.contains('pdm-folder-children')) return;
+                e.preventDefault();
+                if (item.getAttribute('aria-expanded') === 'false') {
+                    this.setTreeNodeExpanded(item, true);
+                } else {
+                    children.querySelector('.pdm-folder-item')?.focus();
+                }
+                return;
+            }
+
+            if (key === 'ArrowLeft') {
+                const children = item.nextElementSibling;
+                e.preventDefault();
+                if (children && children.classList.contains('pdm-folder-children') && item.getAttribute('aria-expanded') === 'true') {
+                    this.setTreeNodeExpanded(item, false);
+                    return;
+                }
+                const depth = parseInt(item.dataset.depth || '0', 10);
+                if (depth <= 0) return;
+                let prev = item.previousElementSibling;
+                while (prev) {
+                    if (prev.classList.contains('pdm-folder-item') && parseInt(prev.dataset.depth || '0', 10) === depth - 1) {
+                        prev.focus();
+                        return;
+                    }
+                    prev = prev.previousElementSibling;
+                }
+                this.elements.folderTree.querySelector('.pdm-folder-item--root')?.focus();
+                return;
+            }
+
+            if (key === 'ContextMenu' || (e.shiftKey && key === 'F10')) {
+                e.preventDefault();
+                const folderId = item.dataset.folderId;
+                this.showFolderContextMenu(e, folderId ? parseInt(folderId, 10) : null);
+            }
+        },
+
         buildFolderTreeHtml(folders, level = 0) {
             if (!folders || folders.length === 0) return '';
 
@@ -376,12 +652,13 @@
                 const isActive = this.state.currentFolder === folder.id;
                 const hasChildren = folder.has_children;
                 const isDeep = level >= this.FOLDER_MAX_EXPANDED_DEPTH;
+                const expanded = !isDeep;
                 const childrenCount = hasChildren ? this.countDescendants(folder) : 0;
                 
                 let html = `
-                    <div class="pdm-folder-item ${isActive ? 'active' : ''} ${isDeep && hasChildren ? 'collapsed' : ''}" data-folder-id="${folder.id}" data-depth="${level}">
+                    <div class="pdm-folder-item ${isActive ? 'active' : ''}" data-folder-id="${folder.id}" data-depth="${level}" role="treeitem" aria-level="${level + 2}" aria-selected="${isActive}" ${hasChildren ? `aria-expanded="${expanded}"` : ''} tabindex="${isActive ? '0' : '-1'}">
                         ${hasChildren ? `
-                            <span class="pdm-folder-toggle" title="${isDeep ? mstvConfig.i18n.expand : mstvConfig.i18n.collapse}">
+                            <span class="pdm-folder-toggle ${expanded ? '' : 'collapsed'}" title="${expanded ? mstvConfig.i18n.collapse : mstvConfig.i18n.expand}" aria-hidden="true">
                                 ${PDMIcons.svg('chevron-down', 12, '', 2)}
                             </span>
                         ` : '<span class="pdm-folder-spacer"></span>'}
@@ -393,7 +670,7 @@
                 `;
 
                 if (hasChildren) {
-                    html += `<div class="pdm-folder-children" style="display: ${isDeep ? 'none' : 'block'};">`;
+                    html += `<div class="pdm-folder-children" role="group" style="display: ${expanded ? 'block' : 'none'};">`;
                     html += this.buildFolderTreeHtml(folder.children, level + 1);
                     html += `</div>`;
                 }
@@ -479,6 +756,8 @@
                     this.handleInternalFileDrop(folderId);
                 });
             });
+
+            this.renderCompactLocation();
         },
 
         renderContent() {
@@ -554,8 +833,12 @@
             let html = '<div class="pdm-content-grid">';
 
             this.state.folders.forEach(folder => {
+                const folderLabel = `${folder.name} — ${mstvConfig.i18n.folder}`;
                 html += `
-                    <div class="pdm-item pdm-item--folder" data-type="folder" data-id="${folder.id}">
+                    <div class="pdm-item pdm-item--folder" data-type="folder" data-id="${folder.id}" tabindex="0" role="button" aria-label="${this.escapeHtml(folderLabel)}">
+                        <button type="button" class="pdm-item-open pdm-folder-open-btn" title="${this.escapeHtml(mstvConfig.i18n.open)}" aria-label="${this.escapeHtml(mstvConfig.i18n.open + ' ' + folder.name)}">
+                            ${PDMIcons.svg('folder-open', 16, '', 2)}
+                        </button>
                         <div class="pdm-item-icon pdm-item-icon--folder">
                             ${PDMIcons.svg('folder', 48, '', 1.5)}
                         </div>
@@ -574,7 +857,7 @@
                     : `<div class="pdm-item-status pdm-item-status--missing">${mstvConfig.i18n.fileMissingShort}</div>`;
                 
                 html += `
-                    <div class="pdm-item pdm-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                    <div class="pdm-item pdm-item--files" data-type="files" data-id="${files.id}" draggable="true" tabindex="0">
                         <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
                             <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
                         </label>
@@ -597,8 +880,9 @@
             let html = '<div class="pdm-content-list">';
 
             this.state.folders.forEach(folder => {
+                const folderLabel = `${folder.name} — ${mstvConfig.i18n.folder}`;
                 html += `
-                    <div class="pdm-list-item pdm-list-item--folder" data-type="folder" data-id="${folder.id}">
+                    <div class="pdm-list-item pdm-list-item--folder" data-type="folder" data-id="${folder.id}" tabindex="0" role="button" aria-label="${this.escapeHtml(folderLabel)}">
                         <div class="pdm-list-item-icon pdm-item-icon--folder">
                             ${PDMIcons.svg('folder', 32, '', 1.5)}
                         </div>
@@ -606,6 +890,9 @@
                             <div class="pdm-list-item-name">${this.escapeHtml(folder.name)}${this.folderRulesBadge(folder)}</div>
                             <div class="pdm-list-item-meta">${mstvConfig.i18n.folder}</div>
                         </div>
+                        <button type="button" class="pdm-item-open pdm-folder-open-btn" title="${this.escapeHtml(mstvConfig.i18n.open)}" aria-label="${this.escapeHtml(mstvConfig.i18n.open + ' ' + folder.name)}">
+                            ${PDMIcons.svg('folder-open', 16, '', 2)}
+                        </button>
                     </div>
                 `;
             });
@@ -618,7 +905,7 @@
                 const statusText = files.exists_on_disk ? '' : ` · ${mstvConfig.i18n.fileMissingShort}`;
                 
                 html += `
-                    <div class="pdm-list-item pdm-list-item--files" data-type="files" data-id="${files.id}" draggable="true">
+                    <div class="pdm-list-item pdm-list-item--files" data-type="files" data-id="${files.id}" draggable="true" tabindex="0">
                         <label class="pdm-item-select" title="${this.escapeHtml(files.display_name)}">
                             <input type="checkbox" class="pdm-file-select" value="${files.id}" aria-label="${this.escapeHtml(files.display_name)}" ${this.state.selectedFiles.has(files.id) ? 'checked' : ''}>
                         </label>
@@ -693,9 +980,7 @@
 
         bindContentEvents() {
             this.elements.content.querySelectorAll('.pdm-item, .pdm-list-item').forEach(el => {
-                el.addEventListener('click', (e) => {
-                    if (e.target.closest('.pdm-item-actions') || e.target.closest('.pdm-list-item-actions')) return;
-                    
+                const selectItem = () => {
                     const type = el.dataset.type;
                     const id = parseInt(el.dataset.id);
 
@@ -703,6 +988,19 @@
                         this.selectFolder(id);
                     } else {
                         this.selectFile(id);
+                    }
+                };
+
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('.pdm-item-actions') || e.target.closest('.pdm-list-item-actions') || e.target.closest('.pdm-folder-open-btn')) return;
+                    selectItem();
+                });
+
+                el.addEventListener('keydown', (e) => {
+                    if (e.target.closest('input, button')) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectItem();
                     }
                 });
 
@@ -841,6 +1139,17 @@
                 });
             });
 
+            this.elements.content.querySelectorAll('.pdm-folder-open-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const el = btn.closest('[data-type="folder"]');
+                    const id = parseInt(el?.dataset.id, 10);
+                    if (id) {
+                        this.openFolder(id);
+                    }
+                });
+            });
+
             this.elements.content.querySelectorAll('.pdm-file-select').forEach(checkbox => {
                 checkbox.addEventListener('click', (e) => e.stopPropagation());
                 checkbox.addEventListener('change', () => {
@@ -872,6 +1181,15 @@
             if (this.elements.bulkCount) {
                 this.elements.bulkCount.textContent = `${count} ${mstvConfig.i18n.selected}`;
             }
+        },
+
+        clearSelection() {
+            this.state.selectedFiles.clear();
+            this.elements.content?.querySelectorAll('.pdm-file-select').forEach((checkbox) => {
+                checkbox.checked = false;
+                checkbox.closest('.pdm-item, .pdm-list-item')?.classList.remove('pdm-item--selected');
+            });
+            this.updateBulkBar();
         },
 
         selectedFileIds() {
@@ -906,7 +1224,7 @@
                         : mstvConfig.i18n.deleteSuccess,
                     failed > 0 ? 'error' : 'success'
                 );
-                await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                await this.loadBrowser(this.state.currentFolder ?? null, this.state.pagination.page);
             } catch (error) {
                 this.showToast(this.apiErrorMessage(error, 'deleteError'), 'error');
             }
@@ -974,7 +1292,7 @@
                             : mstvConfig.i18n.moveSuccess,
                         failed > 0 ? 'error' : 'success'
                     );
-                    await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                    await this.loadBrowser(this.state.currentFolder ?? null, this.state.pagination.page);
                 } catch (error) {
                     this.showToast(this.apiErrorMessage(error, 'moveError'), 'error');
                 }
@@ -1047,7 +1365,7 @@
                             await this.apiPost(`versions/${versionId}/restore`, {});
                             this.showToast(mstvConfig.i18n.versionRestored, 'success');
                             this.hideModal();
-                            await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                            await this.loadBrowser(this.state.currentFolder ?? null, this.state.pagination.page);
                         } catch (error) {
                             this.showToast(this.apiErrorMessage(error, 'versionError'), 'error');
                             button.disabled = false;
@@ -1080,7 +1398,7 @@
 
                         this.showToast(mstvConfig.i18n.versionSaved, 'success');
                         this.hideModal();
-                        await this.loadBrowser(this.state.currentFolder?.id ?? null, this.state.pagination.page);
+                        await this.loadBrowser(this.state.currentFolder ?? null, this.state.pagination.page);
                     } catch (error) {
                         this.showToast(mstvConfig.i18n.versionError, 'error');
                     }
@@ -1247,6 +1565,8 @@
         renderFileDetails(files) {
             const isAvailable = this.isFileAvailable(files);
             const previewUrl = this.normalizeSameOriginUrl(files.preview_url);
+            const hasImagePreview = isAvailable && files.is_previewable && files.icon === 'image' && previewUrl;
+            this.elements.details.classList.remove('pdm-details--empty');
             const html = `
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
@@ -1254,8 +1574,8 @@
                             ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview pdm-details-preview--${this.getFileIconClass(files.icon)}">
-                        ${isAvailable && files.is_previewable && files.icon === 'image' && previewUrl
+                    <div class="pdm-details-preview pdm-details-preview--${this.getFileIconClass(files.icon)} ${hasImagePreview ? '' : 'pdm-details-preview--compact'}">
+                        ${hasImagePreview
                             ? `<img src="${this.escapeHtml(previewUrl)}" alt="${this.escapeHtml(files.display_name)}">`
                             : this.getFileIconSvg(files.icon, 64)
                         }
@@ -1371,6 +1691,7 @@
         },
 
         renderFolderDetails(folder) {
+            this.elements.details.classList.remove('pdm-details--empty');
             const html = `
                 <div class="pdm-details-header">
                     <div class="pdm-details-header-top">
@@ -1378,7 +1699,7 @@
                             ${PDMIcons.svg('x', 18, '', 2)}
                         </button>
                     </div>
-                    <div class="pdm-details-preview pdm-details-preview--folder">
+                    <div class="pdm-details-preview pdm-details-preview--folder pdm-details-preview--compact">
                         ${this.getFileIconSvg('folder', 64)}
                     </div>
                     <div class="pdm-details-name">${this.escapeHtml(folder.name)}</div>
@@ -1411,7 +1732,7 @@
                     </button>
                     ${this.folderCanManageRules(folder) ? `
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-permissions-folder-btn">
-                        ${PDMIcons.svg('lock', 16, '', 2)}
+                        ${PDMIcons.svg('shield-check', 16, '', 2)}
                         ${mstvConfig.i18n.permissions}
                     </button>
                     <button type="button" class="pdm-btn pdm-btn-secondary pdm-details-rename-folder-btn">
@@ -1925,7 +2246,16 @@
                 return;
             }
 
+            this._previewReturnFocus = document.activeElement;
             this.elements.previewContainer.innerHTML = '';
+
+            if (this.elements.previewTitle) {
+                this.elements.previewTitle.textContent = files.display_name || '';
+            }
+            if (this.elements.previewMeta) {
+                const meta = [files.file_size_formatted, files.created_at_human].filter(Boolean).join(' · ');
+                this.elements.previewMeta.textContent = meta;
+            }
 
             if (files.mime_type === 'application/pdf') {
                 const iframe = document.createElement('iframe');
@@ -1945,11 +2275,23 @@
                 this.elements.previewDownload.onclick = () => this.downloadFile(fileId);
             }
             this.elements.previewModal.classList.add('active');
+            this.syncDialogAccessibility();
+            this.elements.previewModal.querySelector('.pdm-preview-close')?.focus();
         },
 
         hidePreview() {
-            this.elements.previewModal.classList.remove('active');
+            const modal = this.elements.previewModal;
+            if (!modal || !modal.classList.contains('active')) return;
+            modal.classList.remove('active');
             this.elements.previewContainer.innerHTML = '';
+            if (this.elements.previewTitle) this.elements.previewTitle.textContent = '';
+            if (this.elements.previewMeta) this.elements.previewMeta.textContent = '';
+            this.syncDialogAccessibility();
+            const target = this._previewReturnFocus;
+            this._previewReturnFocus = null;
+            if (target && target.isConnected && typeof target.focus === 'function') {
+                target.focus({ preventScroll: true });
+            }
         },
 
         async search(query, page = 1) {
@@ -1992,6 +2334,10 @@
                     this.state.permissions = null;
                     this.applyToolbarPermissions();
                     this.syncPerPageSelect();
+                    this.renderCompactLocation();
+                    if (this.isSidebarDrawerViewport()) {
+                        this.closeSidebar();
+                    }
                 }
             } catch (error) {
                 this.showToast(mstvConfig.i18n.errorGeneric, 'error');
@@ -2005,12 +2351,27 @@
         },
 
         showUploadOverlay() {
-            this.elements.uploadOverlay?.classList.add('active');
+            const overlay = this.elements.uploadOverlay;
+            if (!overlay || overlay.classList.contains('active')) return;
+            this._uploadReturnFocus = document.activeElement;
+            overlay.classList.add('active');
+            this.syncDialogAccessibility();
+            overlay.focus({ preventScroll: true });
         },
 
         hideUploadOverlay() {
-            this.elements.uploadOverlay?.classList.remove('active');
-            this.elements.uploadOverlay?.querySelector('.pdm-upload-dropzone')?.classList.remove('drag-over');
+            const overlay = this.elements.uploadOverlay;
+            if (!overlay) return;
+            const wasActive = overlay.classList.contains('active');
+            overlay.classList.remove('active');
+            overlay.querySelector('.pdm-upload-dropzone')?.classList.remove('drag-over');
+            if (!wasActive) return;
+            this.syncDialogAccessibility();
+            const target = this._uploadReturnFocus;
+            this._uploadReturnFocus = null;
+            if (target && target.isConnected && typeof target.focus === 'function') {
+                target.focus({ preventScroll: true });
+            }
         },
 
         showUploadProgress(controller) {
@@ -2190,31 +2551,43 @@
 
             this.state.sidebarOpen = !this.state.sidebarOpen;
             this.elements.sidebar?.classList.toggle('open', this.state.sidebarOpen);
+            this.elements.sidebarToggle?.setAttribute('aria-expanded', String(this.state.sidebarOpen));
             
             if (this.state.sidebarOpen) {
                 this.showBackdrop();
                 document.body.classList.add('pdm-no-scroll');
+                this.elements.sidebarClose?.focus({ preventScroll: true });
             } else {
                 this.hideBackdrop();
                 document.body.classList.remove('pdm-no-scroll');
+                this.elements.sidebarToggle?.focus({ preventScroll: true });
             }
         },
 
         closeSidebar() {
             if (this.state.sidebarOpen) {
+                const activeInside = this.elements.sidebar?.contains(document.activeElement);
                 this.state.sidebarOpen = false;
                 this.elements.sidebar?.classList.remove('open');
+                this.elements.sidebarToggle?.setAttribute('aria-expanded', 'false');
                 this.hideBackdrop();
                 document.body.classList.remove('pdm-no-scroll');
+                if (activeInside && this.isSidebarDrawerViewport()) {
+                    this.elements.sidebarToggle?.focus({ preventScroll: true });
+                }
             }
         },
 
         closeDetails() {
             if (this.state.detailsOpen) {
+                const activeInside = this.elements.details?.contains(document.activeElement);
                 this.state.detailsOpen = false;
                 this.elements.details?.classList.remove('open');
                 this.hideBackdrop();
                 document.body.classList.remove('pdm-no-scroll');
+                if (activeInside) {
+                    this.elements.content?.querySelector('.pdm-item.selected, .pdm-list-item.selected')?.focus({ preventScroll: true });
+                }
             }
         },
 
@@ -2279,10 +2652,19 @@
                 el.classList.remove('selected');
             });
             this.closeDetails();
+            this.elements.details?.classList.add('pdm-details--empty');
+            this.renderDetailsPlaceholder();
+        },
+
+        renderDetailsPlaceholder() {
+            if (!this.elements.details) return;
+            const perms = this.state.permissions;
+            const readOnly = perms && perms.view !== false && perms.upload === false && perms.manage === false && perms.delete === false;
             this.elements.details.innerHTML = `
                 <div class="pdm-details-empty">
                     ${PDMIcons.svg('search', 48, '', 1.5)}
                     <p>${mstvConfig.i18n.selectItem}</p>
+                    ${readOnly ? `<p class="pdm-details-hint">${mstvConfig.i18n.viewOnlyHint}</p>` : ''}
                 </div>
             `;
         },
@@ -2294,19 +2676,44 @@
         },
 
         showModal(title, body, footer) {
+            const modal = this.elements.modal;
+            if (!modal) return;
+
+            const wasActive = modal.classList.contains('active');
+            if (!wasActive) {
+                this._modalReturnFocus = this._pendingModalTrigger || document.activeElement;
+                this._pendingModalTrigger = null;
+            }
+
             this.elements.modalTitle.textContent = title;
             this.elements.modalBody.innerHTML = body;
             this.elements.modalFooter.innerHTML = footer;
-            this.elements.modal.classList.add('active');
+            modal.classList.add('active');
+            this.syncDialogAccessibility();
 
-            const firstInput = this.elements.modalBody.querySelector('input, textarea');
-            if (firstInput) {
-                setTimeout(() => firstInput.focus(), 100);
+            const autofocusTarget = this.elements.modalBody.querySelector('[autofocus], textarea');
+            if (autofocusTarget) {
+                setTimeout(() => {
+                    if (autofocusTarget.isConnected) {
+                        autofocusTarget.focus();
+                    }
+                }, 60);
+            } else {
+                this.elements.modalContent?.focus({ preventScroll: true });
             }
         },
 
         hideModal() {
-            this.elements.modal.classList.remove('active');
+            const modal = this.elements.modal;
+            if (!modal || !modal.classList.contains('active')) return;
+
+            modal.classList.remove('active');
+            this.syncDialogAccessibility();
+            const target = this._modalReturnFocus;
+            this._modalReturnFocus = null;
+            if (target && target.isConnected && typeof target.focus === 'function') {
+                target.focus({ preventScroll: true });
+            }
         },
 
         confirmDialog(message, options = {}) {
@@ -2384,32 +2791,49 @@
         buildContextMenu(e, items) {
             this.hideContextMenu();
 
+            const trigger = document.activeElement && document.activeElement !== document.body
+                ? document.activeElement
+                : null;
+
             const menu = document.createElement('div');
             menu.className = 'context-menu';
+            menu.setAttribute('role', 'menu');
             menu.innerHTML = items.map(item => {
                 if (item.divider) {
-                    return '<div class="context-menu-divider"></div>';
+                    return '<div class="context-menu-divider" role="separator"></div>';
                 }
 
+                const disabled = !item.onClick || (item.className || '').includes('context-menu-item--disabled');
                 return `
-                    <div class="context-menu-item pdm-context-${item.key} ${item.className || ''}" data-context-action="${item.key}">
+                    <button type="button" class="context-menu-item pdm-context-${item.key} ${item.className || ''}" role="menuitem" data-context-action="${item.key}" ${disabled ? 'disabled aria-disabled="true"' : ''}>
                         ${item.icon}
                         ${item.label}
-                    </div>
+                    </button>
                 `;
             }).join('');
 
-            menu.style.left = `${e.pageX}px`;
-            menu.style.top = `${e.pageY}px`;
+            let x = Number(e.clientX || 0);
+            let y = Number(e.clientY || 0);
+            if (x === 0 && y === 0) {
+                const target = e.target && typeof e.target.getBoundingClientRect === 'function' ? e.target : null;
+                const rect = target?.getBoundingClientRect?.();
+                x = rect ? rect.left + 12 : 24;
+                y = rect ? rect.bottom - 4 : 80;
+            }
+
+            menu.style.left = `${x}px`;
+            menu.style.top = `${y}px`;
             document.body.appendChild(menu);
 
             const rect = menu.getBoundingClientRect();
             if (rect.right > window.innerWidth) {
-                menu.style.left = `${window.innerWidth - rect.width - 10}px`;
+                menu.style.left = `${Math.max(10, window.innerWidth - rect.width - 10)}px`;
             }
             if (rect.bottom > window.innerHeight) {
-                menu.style.top = `${window.innerHeight - rect.height - 10}px`;
+                menu.style.top = `${Math.max(10, window.innerHeight - rect.height - 10)}px`;
             }
+
+            this._contextMenuTrigger = trigger;
 
             items.forEach(item => {
                 if (item.divider || !item.onClick) {
@@ -2417,12 +2841,33 @@
                 }
 
                 menu.querySelector(`[data-context-action="${item.key}"]`)?.addEventListener('click', () => {
+                    const menuTrigger = this._contextMenuTrigger;
                     this.hideContextMenu();
+                    this._pendingModalTrigger = menuTrigger;
                     item.onClick();
+                    setTimeout(() => {
+                        if (this._pendingModalTrigger === menuTrigger) {
+                            this._pendingModalTrigger = null;
+                        }
+                    }, 0);
                 });
             });
 
             document.addEventListener('click', this._boundHideContextMenu);
+            menu.addEventListener('keydown', (e) => {
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                const menuItems = Array.from(menu.querySelectorAll('button:not([disabled])'));
+                if (!menuItems.length) return;
+                e.preventDefault();
+                const current = menuItems.indexOf(document.activeElement);
+                let next = current;
+                if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = menuItems.length - 1;
+                else if (e.key === 'ArrowDown') next = Math.min(menuItems.length - 1, current + 1);
+                else next = Math.max(0, current - 1);
+                menuItems[next]?.focus();
+            });
+            menu.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
         },
 
         contextMenuIcon(name) {
@@ -2432,7 +2877,8 @@
                 download: PDMIcons.svg('download', 16),
                 rename: PDMIcons.svg('pencil', 16),
                 move: PDMIcons.svg('folder-input', 16),
-                delete: PDMIcons.svg('trash-2', 16)
+                delete: PDMIcons.svg('trash-2', 16),
+                permissions: PDMIcons.svg('shield-check', 16)
             };
 
             return icons[name] || '';
@@ -2440,6 +2886,29 @@
 
         showFolderContextMenu(e, folderId) {
             const icon = name => this.contextMenuIcon(name);
+
+            if (folderId === null) {
+                const rootItems = [
+                    {
+                        key: 'open',
+                        label: mstvConfig.i18n.open,
+                        icon: icon('open'),
+                        onClick: () => this.loadBrowser(null, 1, { clearSearchInput: true })
+                    }
+                ];
+
+                if (this.state.canManageRootRules) {
+                    rootItems.push({
+                        key: 'permissions',
+                        label: mstvConfig.i18n.permissions,
+                        icon: icon('permissions'),
+                        onClick: () => this.openFolderPermissions(0, mstvConfig.i18n.rootFolder)
+                    });
+                }
+
+                this.buildContextMenu(e, rootItems);
+                return;
+            }
 
             this.buildContextMenu(e, [
                 {
@@ -2521,9 +2990,14 @@
             this.buildContextMenu(e, items);
         },
 
-                hideContextMenu() {
+        hideContextMenu(restoreFocus = false) {
+            const trigger = this._contextMenuTrigger;
+            this._contextMenuTrigger = null;
             document.querySelectorAll('.context-menu').forEach(menu => menu.remove());
             document.removeEventListener('click', this._boundHideContextMenu);
+            if (restoreFocus === true && trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+                trigger.focus({ preventScroll: true });
+            }
         },
 
         renderStorageIndicator() {
@@ -2564,7 +3038,9 @@
             if (accountNoteEl) accountNoteEl.hidden = !accountQuota;
 
             if (summaryEl) {
-                summaryEl.textContent = `${mstvConfig.i18n.usedByTeamVault}: ${teamVaultText}. ${mstvConfig.i18n.otherUsage}: ${otherText}. ${freeLabelText}: ${freeText}. ${totalLabelText}: ${totalText}.`;
+                summaryEl.textContent = mstvConfig.isAdmin
+                    ? `${mstvConfig.i18n.usedByTeamVault}: ${teamVaultText}. ${mstvConfig.i18n.otherUsage}: ${otherText}. ${freeLabelText}: ${freeText}. ${totalLabelText}: ${totalText}.`
+                    : `${mstvConfig.i18n.usedByTeamVault}: ${teamVaultText}.`;
             }
         },
 
@@ -2788,6 +3264,10 @@
             toggle(this.elements.uploadBtn, this.can('upload'));
             toggle(this.elements.newFolderBtn, this.can('manage'));
             toggle(this.elements.exportBtn, this.can('download'));
+            toggle(
+                this.elements.homePermissionsBtn,
+                this.state.currentFolder === null && !this.state.isSearchMode && this.state.canManageRootRules
+            );
             toggle(this.elements.bulkDownloadBtn, this.can('download'));
             toggle(this.elements.bulkMoveBtn, this.can('manage'));
             toggle(this.elements.bulkDeleteBtn, this.can('delete'));
@@ -2806,6 +3286,7 @@
                     folderName: folderName || '',
                     actions: res.data.available_actions,
                     defaultAccessOpen: !!res.data.default_access_open,
+                    canManageRootRules: !!res.data.can_manage_root_rules,
                     groups: res.data.groups || [],
                     rules: (res.data.rules || []).map(r => ({
                         principal_type: r.principal_type,
