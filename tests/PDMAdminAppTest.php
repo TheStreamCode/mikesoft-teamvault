@@ -331,4 +331,116 @@ final class PDMAdminAppTest extends TestCase
             'An expired REST nonce must surface the dedicated session-expired message.'
         );
     }
+
+    public function testHomeFolderOffersPermissionsInToolbarAndContextMenu(): void
+    {
+        $view = (string) file_get_contents(dirname(__DIR__) . '/admin/views/file-manager-page.php');
+        $source = $this->adminAppSource();
+
+        self::assertStringContainsString('id="pdm-home-permissions-btn"', $view);
+        self::assertStringContainsString("MSTV_Icons::svg('shield-check'", $view);
+        self::assertStringContainsString('pdm-is-hidden', $view);
+        self::assertStringContainsString(
+            "homePermissionsBtn: document.getElementById('pdm-home-permissions-btn')",
+            $source
+        );
+        self::assertStringContainsString(
+            'this.state.canManageRootRules = response.data.can_manage_root_rules === true;',
+            $source
+        );
+        self::assertStringContainsString(
+            'this.openFolderPermissions(0, mstvConfig.i18n.rootFolder)',
+            $source
+        );
+        self::assertStringContainsString(
+            'this.state.currentFolder === null && !this.state.isSearchMode && this.state.canManageRootRules',
+            $source,
+            'The Home permissions toolbar button must be visible only on Home for root rule managers.'
+        );
+        self::assertStringContainsString('if (folderId === null) {', $source);
+        self::assertStringContainsString('this.buildContextMenu(e, rootItems);', $source);
+        self::assertStringContainsString(
+            "key: 'permissions',",
+            $source,
+            'The Home context menu must expose the root permissions action.'
+        );
+    }
+
+    public function testPermissionsDialogOffersHomeShortcutAndHint(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin-app-governance.js');
+
+        self::assertStringContainsString('pdm-perm-configure-home', $source);
+        self::assertStringContainsString('i18n.permConfigureHome', $source);
+        self::assertStringContainsString('i18n.permHomeHint', $source);
+        self::assertStringContainsString('p.folderId === 0', $source);
+        self::assertStringContainsString('const showDefaultOpenWarning = p.defaultAccessOpen && !(p.folderId === 0 && p.rules.length > 0);', $source);
+        self::assertStringContainsString('pdm-perm-action-cell', $source);
+        self::assertStringContainsString('scope="col"', $source);
+        self::assertStringContainsString('this.openFolderPermissions(0, mstvConfig.i18n.rootFolder);', $source);
+        self::assertStringContainsString('canManageRootRules: !!res.data.can_manage_root_rules', $this->adminAppSource());
+    }
+
+    public function testHomePermissionsToolbarButtonStaysReachableOnSmallScreens(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/admin.css');
+
+        self::assertStringContainsString(':not(#pdm-home-permissions-btn)', $css);
+        self::assertStringContainsString('#pdm-home-permissions-btn {', $css);
+        self::assertStringContainsString(
+            '@media (min-width: 769px) and (max-width: 1600px)',
+            $css,
+            'The Home permissions button must collapse before it can crowd the toolbar on laptops.'
+        );
+        self::assertStringContainsString(
+            '.pdm-table-responsive {' . "\n" . '    position: relative;',
+            $css,
+            'Responsive table wrappers must contain visually hidden action headers on mobile.'
+        );
+        self::assertStringContainsString('pdm-perm-action-cell::before', $css);
+    }
+
+    public function testFileManagerNavigationKeyboardAndDialogPolishIsWired(): void
+    {
+        $view = (string) file_get_contents(dirname(__DIR__) . '/admin/views/file-manager-page.php');
+        $source = $this->adminAppSource();
+        $css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/admin.css');
+
+        self::assertStringContainsString('id="pdm-compact-location"', $view);
+        self::assertStringContainsString('id="pdm-sidebar-close"', $view);
+        self::assertStringContainsString('pdm-upload-overlay-close', $view);
+        self::assertStringContainsString('id="pdm-bulk-clear"', $view);
+        self::assertStringContainsString('id="pdm-upload-limit"', $view);
+        self::assertStringContainsString('role="tree"', $view);
+        self::assertStringContainsString('role="treeitem"', $source);
+        self::assertStringContainsString('handleTreeKeydown(e, item)', $source);
+        self::assertStringContainsString('renderCompactLocation()', $source);
+        self::assertStringContainsString('trapFocus(event, container)', $source);
+        self::assertStringContainsString('setBackgroundInert(dialog)', $source);
+        self::assertStringContainsString('syncDialogAccessibility()', $source);
+        self::assertStringContainsString('clearSelection()', $source);
+        self::assertStringContainsString('pdm-details--empty', $source);
+        self::assertStringContainsString('folderRulesBadge({ has_rules: this.state.hasRootRules })', $source);
+        self::assertStringContainsString('i18n.viewOnlyHint', $source);
+        self::assertStringNotContainsString('this.state.currentFolder?.id', $source);
+        self::assertStringContainsString('this.state.currentFolder ?? null', $source);
+        self::assertStringContainsString('.pdm-details.pdm-details--empty', $css);
+        self::assertStringContainsString('.pdm-compact-location', $css);
+    }
+
+    public function testGovernanceScreensUseCustomConfirmAndAutomaticReportLoading(): void
+    {
+        $trash = (string) file_get_contents(dirname(__DIR__) . '/admin/views/trash-page.php');
+        $app = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin-app.js');
+        $governance = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin-app-governance.js');
+        $settings = (string) file_get_contents(dirname(__DIR__) . '/admin/views/settings-page.php');
+
+        self::assertStringNotContainsString('onsubmit=', $trash);
+        self::assertStringContainsString('data-mstv-confirm=', $trash);
+        self::assertStringContainsString('form[data-mstv-confirm]', $app);
+        self::assertStringContainsString('pdm-perm-configure-home-footer', $governance);
+        self::assertStringContainsString("this._reportsRoot.querySelector(selector)?.addEventListener('change', () => this.loadReport());", $governance);
+        self::assertStringContainsString('this.loadReport();', $governance);
+        self::assertStringContainsString('form="mstv-settings-form"', $settings);
+    }
 }

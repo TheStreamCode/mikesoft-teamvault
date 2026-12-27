@@ -46,6 +46,7 @@ Solution manuelle : téléchargez le paquet de version depuis [WordPress.org](ht
 
 - Stockage privé en dehors du flux habituel de la Médiathèque.
 - Contrôles d'accès par capacité, liste d'autorisation facultative, utilisateurs, groupes et dossiers, avec héritage et substitutions explicites au niveau des sous-dossiers.
+- Permissions du dossier Accueil (racine) gérées depuis le gestionnaire de fichiers, héritées par les éléments racine et les dossiers sans règles propres.
 - Opérations sur les dossiers (création, renommage, déplacement, suppression) et téléversements par glisser-déposer validés avec aperçus intégrés, y compris les PDF.
 - Accès en aperçu seul qui bloque les téléchargements et les exports ZIP.
 - Quotas de stockage par utilisateur et par groupe, appliqués avant le téléversement.
@@ -93,7 +94,7 @@ Les fichiers privés ne sont jamais servis par des URL de médias publiques : le
 
 - L'accès au coffre utilise la capacité `manage_private_documents` ; les nouvelles activations l'accordent uniquement aux administrateurs.
 - La liste d'autorisation facultative ajoute une seconde couche d'autorisation pour les utilisateurs sélectionnés.
-- Les autorisations par dossier limitent l'accès aux utilisateurs, groupes et actions accordés, avec héritage depuis les dossiers parents. Les dossiers sans règles conservent le comportement basé sur la capacité, et les administrateurs conservent toujours un accès complet.
+- Les autorisations par dossier limitent l'accès aux utilisateurs, groupes et actions accordés, avec héritage depuis les dossiers parents. Les règles sur Accueil (racine) s'appliquent aux éléments racine et aux dossiers sans règles propres avec un accès uniquement par attribution. Les dossiers sans règles conservent le comportement basé sur la capacité, et les administrateurs conservent toujours un accès complet.
 - Les réglages, groupes, quotas, notifications, rapports, journaux, gestion de la liste d'autorisation, outils de maintenance et contrôles des données à la désinstallation exigent `manage_options`.
 - Le stockage par défaut est `wp-content/uploads/private-documents/` et il est protégé par des fichiers de refus au niveau du serveur : le fichier `.htaccess` généré sur Apache et LiteSpeed, le fichier `web.config` sur IIS et une règle Nginx équivalente qui refuse les requêtes directes. Les téléversements sont refusés lorsque ces fichiers ne peuvent pas être créés.
 - Recommandé : un chemin de stockage personnalisé en dehors de la racine web publique, en particulier sur Nginx, qui ignore `.htaccess`. Le widget de stockage affiche uniquement l'utilisation de TeamVault.

@@ -38,6 +38,7 @@ Manual alternative: download the release package from [WordPress.org](https://wo
 
 - Private storage outside the normal Media Library workflow.
 - Capability, optional whitelist, user, group, and per-folder access controls with inheritance and explicit child overrides.
+- Home (root) folder permissions managed from the File Manager, inherited by root-level items and folders without their own rules.
 - Folder operations (create, rename, move, delete) and validated drag-and-drop uploads with inline previews, including PDFs.
 - Preview-only access that blocks downloads and ZIP exports, plus per-user and per-group storage quotas enforced before upload.
 - Access reports, activity logging, CSV export, and folder-aware email notifications for upload, download, delete, and denied-access events.
@@ -86,7 +87,7 @@ Private files are never served through public media URLs: downloads and previews
 
 - Vault access uses the `manage_private_documents` capability; new activations grant it to Administrators only.
 - Optional whitelist mode adds a second authorization layer for selected users.
-- Per-folder permissions limit access to the granted users, groups, and actions, with inheritance from parent folders. Folders without rules keep the capability-based behavior, and Administrators always keep full access.
+- Per-folder permissions limit access to the granted users, groups, and actions, with inheritance from parent folders. Home (root) rules apply to root-level items and folders without their own rules using grant-only access. Folders without rules keep the capability-based behavior, and Administrators always keep full access.
 - Settings, groups, quotas, notifications, reports, logs, whitelist management, maintenance tools, and uninstall data controls require `manage_options`.
 - Storage defaults to `wp-content/uploads/private-documents/`, protected with server-level deny files: the generated `.htaccess` on Apache and LiteSpeed, `web.config` on IIS, and an equivalent Nginx rule that denies direct requests. Uploads are refused when these files cannot be created.
 - Recommended: a custom storage path outside the public webroot, especially on Nginx, which ignores `.htaccess`. The storage widget shows TeamVault usage and automatically reads the hosting account quota: the cPanel/CloudLinux UAPI on cPanel servers, or the standard `quota` command on other Linux panels that enforce OS quotas. Windows/IIS and hosts that block shell commands fall back to the server volume values.

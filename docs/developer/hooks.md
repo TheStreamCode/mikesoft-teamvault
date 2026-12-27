@@ -407,5 +407,7 @@ add_filter('mstv_notification_recipients', function (array $emails, string $even
   governance REST endpoints by administrators or users whose `manage` grant
   comes from an explicit folder rule (`MSTV_Permissions::has_rule_based_manage()`).
   The browser payload exposes this as a `can_manage_rules` flag alongside the
-  per-folder action map, and the `mstv/v1/search` response now includes
+  per-folder action map, plus a `can_manage_root_rules` flag for the Home
+  (virtual root, folder id 0) permissions dialog and a `has_root_rules` flag
+  for the Home restricted badge. The `mstv/v1/search` response includes
   matching folders (filtered by the view scope) in addition to files.

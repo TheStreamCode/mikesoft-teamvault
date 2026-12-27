@@ -5,7 +5,7 @@ Tags: documents, secure, collaboration, privacy, file-manager
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 3.6.1
+Stable tag: 3.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,7 +33,7 @@ What you can do with TeamVault:
 * Rename, move, preview, download, and delete files from one interface
 * Export a folder or the full library as ZIP
 * Track uploads, downloads, moves, and deletions in the activity log
-* Organize users into groups and grant per-folder permissions (view, upload, download, delete, manage)
+* Organize users into groups and grant per-folder permissions (view, upload, download, delete, manage), including Home (root) folder permissions
 * Allow preview-only access without download for sensitive documents
 * Set per-user or per-group storage quotas
 * Review access reports and export the activity log to CSV
@@ -56,7 +56,7 @@ Privacy and access control:
 
 * Files are stored outside the normal Media Library workflow
 * Access is controlled by the `manage_private_documents` capability, which allows full workspace actions including upload, download, export, rename, move, and delete
-* Optional per-folder permissions limit access to specific users or groups with granular actions and inheritance; folders with no rules keep the capability-based behavior, and administrators always retain full access
+* Optional per-folder permissions limit access to specific users or groups with granular actions and inheritance; Home (root) rules restrict root-level items and folders without their own rules, folders with no rules keep the capability-based behavior, and administrators always retain full access
 * Settings, groups, quotas, notifications, reports, activity logs, whitelist management, and maintenance tools require administrator-level `manage_options` access
 * Optional whitelist mode adds a second authorization layer for selected users
 * Cleanup and reindex tools help recover from migrations with missing binaries
@@ -67,6 +67,7 @@ Key features:
 * Capability-based access control with optional per-user whitelist mode
 * TeamVault groups independent from WordPress roles
 * Per-folder permissions with granular actions (view, upload, download, delete, manage) and inheritance
+* Home (root) permissions managed from the File Manager, inherited by folders without their own rules
 * Preview-only access that blocks download and ZIP export
 * Per-user and per-group storage quotas enforced before upload
 * Access reports by user, file, or folder, with CSV export of the activity log
@@ -128,6 +129,8 @@ Folders must be empty before they can be deleted: remove the files and subfolder
 
 You can create TeamVault groups (independent from WordPress roles) and grant per-folder permissions to users or groups with granular actions: view, upload, download, delete, and manage. Child folders inherit the nearest parent's rules unless they define their own. A folder with no explicit rules keeps the default capability-based behavior, and administrators always retain full access. Granting view without download gives preview-only access, and ZIP export honors the same rule.
 
+To restrict the Home (root) folder, open its permissions from the Permissions button on Home or the Home folder context menu. Rules on Home apply to root-level items and to folders without their own rules. Rules are grant-only: add view and download grants for every user or group that should keep read access, and do not grant upload, delete, or manage to restrict those actions to administrators. Users and groups not listed lose access to Home and unruled folders, while administrators always keep full access.
+
 = Will my existing folders change after upgrading to 2.6? =
 
 No. The governance features are opt-in. Folders without explicit permission rules behave exactly as before, and quotas and notifications start disabled.
@@ -179,6 +182,12 @@ If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/
 7. Settings: interface language, allowed file types, maximum upload size, and preview options.
 
 == Changelog ==
+
+= 3.7.0 =
+* Feature: Home (root) folder permissions can now be managed from the File Manager toolbar, Home context menu, and folder permission dialogs. Rules apply to root-level items and folders without their own rules, with grant-only access and administrator bypass.
+* Improved: File Manager navigation, keyboard access, modal focus handling, upload constraints, preview context, bulk selection, folder opening, and mobile layouts across File Manager, Reports, Quotas, Trash, Import, Settings, and governance screens.
+* Fixed: permission-denied responses for single-file delete and move now return HTTP 403, REST settings updates accept allowed extensions as an array or string, and non-administrators no longer see server-volume storage figures.
+* Translations: added the new interface strings in Italian, French, Spanish, and German.
 
 = 3.6.1 =
 * Feature: a Buy Me a Coffee link in the TeamVault admin menu, after the Activity Log, and next to GitHub Sponsors in the Settings information panel.
@@ -366,6 +375,10 @@ If TeamVault saves you time, you can [buy me a coffee](https://buymeacoffee.com/
 For the full release history, see `changelog.txt` in the plugin package.
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+
+Adds Home (root) folder permissions in the File Manager, improves keyboard and mobile navigation across the admin screens, and fixes permission error responses and settings updates. Existing rules and data are preserved; no configuration changes are required.
 
 = 3.6.1 =
 

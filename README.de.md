@@ -46,6 +46,7 @@ Manuelle Alternative: Lade das Versionspaket von [WordPress.org](https://wordpre
 
 - Privater Speicher außerhalb des normalen Mediathek-Workflows.
 - Zugriffskontrollen über Capability, optionale Whitelist, Benutzer, Gruppen und Ordner, mit Vererbung und expliziten Überschreibungen in Unterordnern.
+- Berechtigungen für den Home-Ordner (Stammverzeichnis) werden im Dateimanager verwaltet und gelten für Elemente auf Stammebene sowie Ordner ohne eigene Regeln.
 - Ordneroperationen (Erstellen, Umbenennen, Verschieben, Löschen) und validierte Drag-and-Drop-Uploads mit Inline-Vorschauen, einschließlich PDFs.
 - Reiner Vorschauzugriff, der Downloads und ZIP-Exporte blockiert.
 - Speicherkontingente pro Benutzer und pro Gruppe, die vor dem Upload durchgesetzt werden.
@@ -93,7 +94,7 @@ Private Dateien werden nie über öffentliche Medien-URLs ausgeliefert: Download
 
 - Der Vault-Zugriff nutzt die Capability `manage_private_documents`; neue Aktivierungen vergeben sie nur an Administratoren.
 - Der optionale Whitelist-Modus fügt eine zweite Autorisierungsebene für ausgewählte Benutzer hinzu.
-- Ordnerberechtigungen beschränken den Zugriff auf die gewährten Benutzer, Gruppen und Aktionen, mit Vererbung von übergeordneten Ordnern. Ordner ohne Regeln behalten das capability-basierte Verhalten, und Administratoren behalten immer vollen Zugriff.
+- Ordnerberechtigungen beschränken den Zugriff auf die gewährten Benutzer, Gruppen und Aktionen, mit Vererbung von übergeordneten Ordnern. Regeln für Home (Stammverzeichnis) gelten für Elemente auf Stammebene und Ordner ohne eigene Regeln mit reiner Berechtigungsvergabe. Ordner ohne Regeln behalten das capability-basierte Verhalten, und Administratoren behalten immer vollen Zugriff.
 - Einstellungen, Gruppen, Kontingente, Benachrichtigungen, Berichte, Protokolle, Whitelist-Verwaltung, Wartungswerkzeuge und Datenkontrollen bei der Deinstallation erfordern `manage_options`.
 - Der Standardspeicher ist `wp-content/uploads/private-documents/` und wird durch serverseitige Deny-Dateien geschützt: die generierte `.htaccess` unter Apache und LiteSpeed, die `web.config` unter IIS und eine äquivalente Nginx-Regel, die direkte Anfragen verweigert. Uploads werden abgelehnt, wenn diese Dateien nicht erstellt werden können.
 - Empfohlen: ein eigener Speicherpfad außerhalb des öffentlichen Webroots, insbesondere bei Nginx, das `.htaccess` ignoriert. Das Speicher-Widget zeigt nur die Nutzung durch TeamVault.

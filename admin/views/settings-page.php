@@ -129,7 +129,7 @@ $mstv_settings_nav = [
         </nav>
 
         <div class="tv-settings-main">
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pdm-settings-form">
+            <form id="mstv-settings-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pdm-settings-form">
                 <input type="hidden" name="action" value="mstv_save_settings">
                 <?php wp_nonce_field('mstv_settings_nonce', 'mstv_settings_nonce'); ?>
 
@@ -137,7 +137,7 @@ $mstv_settings_nav = [
             <h2 class="pdm-section-title"><?php esc_html_e('Interface language', 'mikesoft-teamvault'); ?></h2>
 
             <div class="pdm-field">
-                <label class="pdm-field-label" for="mstv_interface_language">
+                <label class="screen-reader-text" for="mstv_interface_language">
                     <?php esc_html_e('Interface language', 'mikesoft-teamvault'); ?>
                 </label>
                 <p class="pdm-field-desc"><?php esc_html_e('Choose the plugin interface language. Automatic follows the WordPress language.', 'mikesoft-teamvault'); ?></p>
@@ -401,9 +401,6 @@ $mstv_settings_nav = [
             </div>
         </section>
 
-        <div class="pdm-settings-actions">
-            <?php submit_button(__('Save Settings', 'mikesoft-teamvault'), 'primary pdm-btn pdm-btn-primary', 'submit', false); ?>
-        </div>
     </form>
 
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" id="mstv-cleanup-orphans-form" class="pdm-maintenance-form-source">
@@ -436,6 +433,12 @@ $mstv_settings_nav = [
                 — <?php esc_html_e('TeamVault is free and all governance features are included at no cost. Sponsorships keep development going.', 'mikesoft-teamvault'); ?>
             </li>
         </ul>
+    </div>
+
+    <div class="pdm-settings-actions">
+        <button type="submit" form="mstv-settings-form" class="pdm-btn pdm-btn-primary">
+            <?php esc_html_e('Save Settings', 'mikesoft-teamvault'); ?>
+        </button>
     </div>
         </div>
     </div>

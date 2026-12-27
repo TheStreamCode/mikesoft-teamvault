@@ -147,7 +147,7 @@ $mstv_render_folder_options = static function (array $nodes, int $depth) use (&$
                     </select>
                 </div>
 
-                <button type="submit" class="pdm-btn pdm-btn-primary">
+                <button type="submit" class="pdm-btn pdm-btn-secondary">
                     <?php esc_html_e('Import', 'mikesoft-teamvault'); ?>
                 </button>
             </form>
